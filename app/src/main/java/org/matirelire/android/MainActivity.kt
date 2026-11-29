@@ -100,6 +100,7 @@ internal data class DemoTransaction(
     val originalAmount: BigDecimal? = null,
     val fxRate: BigDecimal? = null,
     val splits: List<OperationSplit> = emptyList(),
+    val bank: BankDetails = BankDetails(),
 )
 
 internal data class EntryDraft(
@@ -124,6 +125,7 @@ internal data class EntryDraft(
     val inputCurrency: String = "",
     val fxRate: String = "",
     val splits: List<SplitDraft> = emptyList(),
+    val bank: BankDetails = BankDetails(),
 )
 
 internal data class ReconciliationDraft(val account: Int, val target: String = "", val selected: Set<Long>,
@@ -374,7 +376,7 @@ class DemoViewModel : ViewModel() {
             amount = (row.originalAmount ?: row.amount).abs().toPlainString().replace('.', separator),
             inputCurrency = row.originalCurrency.orEmpty(),
             fxRate = (row.fxRate ?: row.exchangeAmount?.let { Fx.quotient(it.abs(), row.amount.abs()) })?.stripTrailingZeros()?.toPlainString()?.replace('.', separator).orEmpty(),
-            description = row.description, category = row.category, payment = row.payment, editingId = id,
+            description = row.description, category = row.category, payment = row.payment, editingId = id, bank = row.bank,
             splits = row.splits.map { SplitDraft(it.category, it.description, it.amount.toPlainString().replace('.', separator)) },
             repeatFrequency = rules.firstOrNull { it.id == row.seriesId }?.frequency ?: RepeatFrequency.NONE,
             repeatUntil = rules.firstOrNull { it.id == row.seriesId }?.until.orEmpty(),
@@ -477,13 +479,13 @@ class DemoViewModel : ViewModel() {
         destination.intValue = 0; account.intValue = 0; initialized = false; limitReached = false
     }
 
-    internal fun operationFieldsChanged(locale: Locale): Boolean {
+    internal fun operationFieldsChanged(locale: Locale, includeBank: Boolean = true): Boolean {
         val current = draft ?: return false
         val row = transactions.firstOrNull { it.id == current.editingId } ?: return true
         val amount = nativeAmount(current, locale) ?: return true
         val signed = if (current.income) amount else amount.negate()
         val target = row.peerId?.let { id -> transactions.firstOrNull { it.id == id }?.account }
-        return current.account != row.account || signed.compareTo(row.amount) != 0 ||
+        return (includeBank && current.bank.normalized() != row.bank) || current.account != row.account || signed.compareTo(row.amount) != 0 ||
             current.inputCurrency.ifBlank { currencyCode(current.account) } != (row.originalCurrency ?: currencyCode(row.account)) ||
             (row.originalCurrency != null && row.fxRate?.let { oldRate -> entryRate(current, row.originalCurrency, currencyCode(current.account), locale)?.compareTo(oldRate) } != 0) ||
             (row.originalAmount != null && Money.parseAmount(current.amount, locale, Fx.digits(requireNotNull(row.originalCurrency)))?.compareTo(row.originalAmount.abs()) != 0) ||
@@ -495,16 +497,16 @@ class DemoViewModel : ViewModel() {
 
     internal fun needsSeriesScope(locale: Locale): Boolean {
         val row = transactions.firstOrNull { it.id == draft?.editingId } ?: return false
-        return row.seriesId != null && operationFieldsChanged(locale)
+        return row.seriesId != null && operationFieldsChanged(locale, includeBank = false)
     }
 
-    internal fun seriesOnlyEdit(locale: Locale): Boolean {
+    internal fun seriesOnlyEdit(locale: Locale, includeBank: Boolean = true): Boolean {
         val current = draft ?: return false
         val row = transactions.firstOrNull { it.id == current.editingId } ?: return false
         val rule = rules.firstOrNull { it.id == row.seriesId } ?: return false
         val remaining = rule.count?.let { (it - rule.next).coerceAtLeast(0) }
         val countChanged = if (current.repeatCount.isBlank()) remaining != null else current.repeatCount.toIntOrNull() == null || current.repeatCount.toIntOrNull() != remaining
-        return !operationFieldsChanged(locale) && (current.repeatFrequency != rule.frequency || current.repeatUntil != rule.until.orEmpty() || countChanged)
+        return !operationFieldsChanged(locale, includeBank) && (current.repeatFrequency != rule.frequency || current.repeatUntil != rule.until.orEmpty() || countChanged)
     }
 
     private fun saveSeriesOnly(today: java.time.LocalDate): Boolean {
@@ -536,7 +538,7 @@ class DemoViewModel : ViewModel() {
         val storedCategory = if (!splitLines.isNullOrEmpty()) splitLines.first().category
             else if (current.transferTarget != null) current.category.takeIf { it in categories } ?: categories.firstOrNull().orEmpty()
             else current.category
-        if (amount == null || current.description.isBlank() || current.account !in openings.indices ||
+        if (!current.bank.valid(draft = true) || !current.bank.normalized().valid() || amount == null || current.description.isBlank() || current.account !in openings.indices ||
             storedCategory !in categories || current.payment !in payments ||
             (old == null && ((current.splits.isEmpty() && current.transferTarget == null && storedCategory !in referenceChoices(true, current.account, current.income)) ||
                 current.payment !in referenceChoices(false, current.account, current.income))) || current.addingCategory || current.addingPayment ||
@@ -578,7 +580,7 @@ class DemoViewModel : ViewModel() {
             previous?.cleared ?: false, peerId, previous?.seriesId, previous?.occurrence, !preparing, preparing || previous?.readyToConfirm == true,
             exchangeAmount = if (different) (if (current.income) requireNotNull(targetValue).negate() else targetValue) else null,
             originalCurrency = if (foreignOriginal) inputCode else null,
-            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines)
+            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized())
         val nextRules = rules.toMutableList()
         val oldRule = previous?.seriesId?.let { id -> nextRules.firstOrNull { it.id == id } }
         if (oldRule == null && current.repeatFrequency != RepeatFrequency.NONE) {
@@ -602,6 +604,11 @@ class DemoViewModel : ViewModel() {
                     draft = current.copy(attempted = true); return false
                 }
             }
+            if (scope == SeriesEditScope.CURRENT && seriesOnlyEdit(locale, includeBank = false)) {
+                revised = SeriesRevision.updateSettings(revised, current, row, transactions.toList(), today) ?: run {
+                    draft = current.copy(attempted = true); return false
+                }
+            }
             if (row.amountConfirmed) revised = revised.copy(confirmedThrough = maxOf(revised.confirmedThrough, requireNotNull(row.occurrence)))
             nextRules[nextRules.indexOf(oldRule)] = archiveSafeRule(revised)
         }
@@ -610,7 +617,8 @@ class DemoViewModel : ViewModel() {
         if (target != null) {
             val counterpart = row.copy(id = requireNotNull(peerId), account = target, amount = row.exchangeAmount ?: row.amount.negate(),
                 exchangeAmount = if (different) row.amount else null, originalCurrency = null, originalAmount = null, fxRate = null,
-                cleared = peer?.cleared ?: false, peerId = row.id)
+                cleared = peer?.cleared ?: false, peerId = row.id,
+                bank = (peer?.bank ?: BankDetails()).copy(time = row.bank.time))
             val peerIndex = peer?.let { old -> nextRows.indexOfFirst { it.id == old.id } }
             if (peerIndex == null) nextRows.add(counterpart) else nextRows[peerIndex] = counterpart
         }
@@ -959,6 +967,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                                 EntryFinancialFields(model, draft)
                                 EntryCategory(model, draft)
                                 EntrySplits(model, draft)
+                                EntryBankFields(model, draft)
                                 EntryRepeat(model, draft)
                                 if (model.limitReached) Text(stringResource(R.string.vault_data_limit), color = MaterialTheme.colorScheme.error)
                                 if (draft.attempted) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
@@ -970,6 +979,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                             EntryBasics(names, model, draft)
                             EntryCategory(model, draft)
                             EntrySplits(model, draft)
+                                EntryBankFields(model, draft)
                             EntryRepeat(model, draft)
                             if (model.limitReached) Text(stringResource(R.string.vault_data_limit), color = MaterialTheme.colorScheme.error)
                             if (draft.attempted) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)

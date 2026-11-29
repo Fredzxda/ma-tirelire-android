@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Replanification des séries : la prochaine date déplace aussi les prévisions futures, y compris celles masquées par l’anticipation. Les opérations passées, À confirmer, confirmées ou pointées restent inchangées.</string>
-    <string name="release_notes_tests">Sur une série hebdomadaire avec des prévisions futures, choisissez une date plus proche. Vérifiez le déplacement des prévisions, la conservation des montants et des opérations validées, puis l’absence de doublons après réouverture.</string>
+    <string name="release_notes_changes">Informations bancaires facultatives : heure, date de valeur, numéro de chèque et référence du relevé dans la fiche. Conservation dans le coffre et les sauvegardes. Les références restent propres à chaque opération et ne sont pas répétées par les séries.</string>
+    <string name="release_notes_tests">Ouvrez Informations bancaires dans une opération, renseignez les champs puis enregistrez. Rouvrez-la et vérifiez les valeurs. Sur un virement, les références des deux comptes doivent rester distinctes.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>

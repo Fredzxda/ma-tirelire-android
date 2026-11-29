@@ -1,0 +1,8 @@
+<resources>
+    <string name="bank_fields">Bank details</string>
+    <string name="bank_time">Transaction time</string>
+    <string name="bank_value_date">Value date</string>
+    <string name="bank_cheque_number">Cheque number</string>
+    <string name="bank_statement_number">Statement reference</string>
+    <string name="bank_clear">Clear</string>
+</resources>

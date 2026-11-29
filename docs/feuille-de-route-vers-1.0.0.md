@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 16 novembre 2026 : 0.7.12-dev installée et validée par Frédéric ; 0.7.13-dev implémentée, validation détaillée dans son compte rendu.
+État au 29 novembre 2026 : 0.7.18-dev validée par Frédéric ; 0.7.19-dev en validation.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -31,7 +31,8 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| Après 0.7.13-dev ; numéro à confirmer | Champs bancaires et chéquiers | Heure, date de valeur, règles associées aux moyens de paiement, numéros de chèque et de relevé, numérotation/changement/épuisement des chéquiers. |
+| 0.7.20-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
+| 0.7.21-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
@@ -242,3 +243,7 @@ Modification au calendrier de la prochaine échéance à générer, sans changer
 ## 0.7.18-dev — replanifier les prévisions
 
 La prochaine échéance correspond à la première prévision future, y compris différée. Replanifier décale ces prévisions sans changer leurs montants, identifiants ou pointages. Les écritures passées, À confirmer, confirmées et pointées restent protégées ; les paires sont atomiques et les limites conservées. Validation limitée au lot NextDate.
+
+## 0.7.19-dev — informations bancaires
+
+Heure, date de valeur et références de chèque/relevé facultatives dans la fiche. Données par opération, sauvegardées chiffrées ; références propres aux contreparties et non propagées aux séries. Aucun changement des soldes ou des filtres de dates. Gestion automatique des chéquiers et règles de dates de valeur restent aux lots suivants.

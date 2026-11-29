@@ -1,0 +1,8 @@
+<resources>
+    <string name="bank_fields">Informations bancaires</string>
+    <string name="bank_time">Heure de l’opération</string>
+    <string name="bank_value_date">Date de valeur</string>
+    <string name="bank_cheque_number">Numéro de chèque</string>
+    <string name="bank_statement_number">Référence du relevé</string>
+    <string name="bank_clear">Effacer</string>
+</resources>

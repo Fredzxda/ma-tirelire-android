@@ -6,6 +6,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 
 | Changement | Suite | Tests sur téléphone |
 |---|---|---|
+| Informations bancaires | BankFields | 1 test des champs et calendriers |
 | Date suivante des séries | NextDate | 1 test du calendrier |
 | Icônes des catégories | Icons | 3 tests des icônes |
 | Agencement de saisie | Forms | 5 tests de formulaire |

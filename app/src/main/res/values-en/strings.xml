@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Rescheduling now moves future forecasts, including those hidden by anticipation. Past entries, entries needing confirmation, confirmed entries and cleared entries remain unchanged.</string>
-    <string name="release_notes_tests">Move a weekly series closer while future forecasts exist. Check forecast dates, preserved amounts and validated entries, then reopen and check there are no duplicates.</string>
+    <string name="release_notes_changes">Optional bank details: time, value date, cheque number and statement reference in the editor. Kept in the vault and backups. References belong to each transaction and are not repeated by recurring series.</string>
+    <string name="release_notes_tests">Open Bank details, fill the fields and save. Reopen and check persistence. On a transfer, each account keeps its own references.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>
