@@ -30,9 +30,11 @@ Compilation de l’application et de son APK de tests réussie, lint réussi.
 25 tests unitaires ciblés réussis, aucun échec ni test ignoré. Métadonnées APK
 vérifiées : 0.7.18-dev, versionCode 48.
 
-Installation et test téléphone non effectués : le harnais ne trouve pas de
-connexion ADB unique à l’ASUS configuré. Relancer Play -Suite NextDate après
-reconnexion et déverrouillage. Aucun résultat appareil revendiqué pour cet APK.
+Installation 0.7.18-dev vérifiée sur ASUS après reconnexion.
+Le seul test téléphone du lot NextDate a réussi : sélection d’une date plus
+proche alors que des prévisions différées existent, confirmation puis annulation
+sans modification. Application relancée. Les tests utilisent uniquement une
+activité isolée ; aucune ouverture du coffre personnel.
 
 Format du coffre inchangé. Les tests font un aller-retour SnapshotCodec ;
 aucune restauration du coffre personnel n’est effectuée. CI non observée.
