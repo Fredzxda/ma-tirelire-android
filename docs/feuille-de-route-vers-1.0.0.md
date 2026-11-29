@@ -238,3 +238,7 @@ bancaires et chéquiers restent au prochain lot fonctionnel.
 ## 0.7.17-dev — prochaine date des séries
 
 Modification au calendrier de la prochaine échéance à générer, sans changer les écritures enregistrées ou différées. Les dates suivantes suivent la même fréquence. Série arrêtée conservée arrêtée, limites conservées et reprise du calendrier lors d’une édition ultérieure du montant vérifiée.
+
+## 0.7.18-dev — replanifier les prévisions
+
+La prochaine échéance correspond à la première prévision future, y compris différée. Replanifier décale ces prévisions sans changer leurs montants, identifiants ou pointages. Les écritures passées, À confirmer, confirmées et pointées restent protégées ; les paires sont atomiques et les limites conservées. Validation limitée au lot NextDate.

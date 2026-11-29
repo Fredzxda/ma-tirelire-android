@@ -21,7 +21,7 @@ internal fun SeriesNextDateButton(model: DemoViewModel, rule: RecurringRule) {
     val minimum = model.nextSeriesMinimumDate(rule.id)
     TextButton(enabled = minimum != null, modifier = Modifier.testTag("series-next-date-${rule.id}"), onClick = {
         val min = model.nextSeriesMinimumDate(rule.id) ?: return@TextButton
-        val selected = (rule.dateAt(rule.next) ?: min).coerceAtLeast(min).let { candidate ->
+        val selected = (model.nextSeriesEditableDate(rule.id) ?: min).coerceAtLeast(min).let { candidate ->
             rule.until?.let(OperationDates::parse)?.let { candidate.coerceAtMost(it) } ?: candidate
         }
         picker?.dismiss()

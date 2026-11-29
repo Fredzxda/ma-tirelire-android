@@ -1419,7 +1419,7 @@ private fun RecurringRulesDialog(model: DemoViewModel, onDismiss: () -> Unit) {
                     HorizontalDivider()
                     Text(rule.description, fontWeight = FontWeight.Bold)
                     Text(repeatLabel(rule.frequency))
-                    Text(stringResource(R.string.repeat_next, rule.nextDate()?.let { OperationDates.display(it.toString(), locale) }
+                    Text(stringResource(R.string.repeat_next, (if (rule.active) model.nextSeriesEditableDate(rule.id) else null)?.let { OperationDates.display(it.toString(), locale) }
                         ?: stringResource(R.string.repeat_stopped)))
                     SeriesNextDateButton(model, rule)
                     TextButton(onClick = { model.setSeriesActive(rule.id, !rule.active) },

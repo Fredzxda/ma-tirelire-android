@@ -16,6 +16,53 @@ class SeriesNextDateTest {
             payment=if(transfer) "Transfer" else "Card",transferTarget=if(transfer) 1 else null))
         assertTrue(saveEntry(Locale.US,"unused"))
     }
+    @Test fun weeklyHiddenForecastsCanMoveBeforeOldLastDateWithoutDuplicates() {
+        val m=model(frequency=RepeatFrequency.WEEK);val id=m.rules.single().id
+        m.setAnticipation(Anticipation.DAYS_30);m.generateDue(today);m.setAnticipation(Anticipation.DUE)
+        val before=m.exportData();val hidden=before.deferredForecasts.sortedBy { it.occurrence }
+        assertTrue(hidden.size>2)
+        assertEquals(today,m.nextSeriesMinimumDate(id,today))
+        val first=today.plusDays(1)
+        assertTrue(m.setSeriesNextDate(id,first,today))
+        val moved=m.deferredForecasts.sortedBy { it.occurrence }
+        assertEquals(hidden.map { it.id },moved.map { it.id })
+        moved.forEachIndexed { i,row -> assertEquals(hidden[i].copy(date=first.plusWeeks(i.toLong()).toString()),row) }
+        assertEquals(before.transactions,m.transactions.toList())
+        assertEquals(before.rules.single().next,m.rules.single().next)
+        assertEquals(first.plusWeeks(moved.size.toLong()),m.rules.single().nextDate())
+        val restored=SnapshotCodec.decode(SnapshotCodec.encode(m.exportData()))
+        val generated=Recurrences.generate(restored,first.plusWeeks(8)).data
+        val dates=generated.transactions.filter { it.seriesId==id }.map { it.date }
+        assertEquals(dates.size,dates.distinct().size)
+    }
+    @Test fun preparedConfirmedOrClearedOccurrencesStayProtectedAndPairsStayAtomic() {
+        val m=model(transfer=true,frequency=RepeatFrequency.WEEK);val id=m.rules.single().id
+        m.setAnticipation(Anticipation.DAYS_30);m.generateDue(today)
+        val future=m.transactions.filter { it.seriesId==id && it.date>today.toString() }.groupBy { it.occurrence }.values.sortedBy { it.first().date }
+        val protected=future.first()
+        m.transactions.replaceAll { if(it.id==protected.first().id) it.copy(cleared=true) else it }
+        val before=m.transactions.filter { it.id in protected.map { row -> row.id } }
+        val date=LocalDate.parse(protected.first().date).plusDays(1)
+        assertEquals(date,m.nextSeriesMinimumDate(id,today))
+        assertTrue(m.setSeriesNextDate(id,date,today))
+        assertEquals(before,m.transactions.filter { it.id in protected.map { row -> row.id } })
+        val all=(m.transactions+m.deferredForecasts).filter { it.seriesId==id }.groupBy { it.occurrence }
+        assertTrue(all.values.all { it.size==2 && it[0].date==it[1].date && it[0].peerId==it[1].id })
+        SnapshotCodec.encode(m.exportData()).fill(0)
+    }
+    @Test fun reschedulingExhaustedForecastsPreservesCountAndUntilFailuresAreAtomic() {
+        val m=model(frequency=RepeatFrequency.WEEK);val id=m.rules.single().id
+        m.rules[0]=m.rules[0].copy(count=6)
+        m.setAnticipation(Anticipation.DAYS_30);m.generateDue(today)
+        assertFalse(m.rules.single().active)
+        assertNotNull(m.nextSeriesMinimumDate(id,today))
+        assertTrue(m.setSeriesNextDate(id,today.plusDays(1),today))
+        assertEquals(6,m.rules.single().count);assertEquals(6,m.rules.single().next);assertFalse(m.rules.single().active)
+        m.rules[0]=m.rules[0].copy(count=null,until="2026-12-05")
+        val before=m.exportData()
+        assertFalse(m.setSeriesNextDate(id,LocalDate.of(2026,12,4),today))
+        assertEquals(before,m.exportData())
+    }
     @Test fun unchangedFebruaryDateKeepsThirtyFirstAnchor() {
         val m=model(anchor=LocalDate.of(2027,1,31));val before=m.exportData();val rule=m.rules.single()
         assertTrue(m.setSeriesNextDate(rule.id,LocalDate.of(2027,2,28),LocalDate.of(2027,2,1)))
@@ -37,10 +84,11 @@ class SeriesNextDateTest {
         val m=model();m.setAnticipation(Anticipation.DAYS_30);m.generateDue(today)
         m.setAnticipation(Anticipation.DUE)
         val before=m.exportData();assertTrue(before.deferredForecasts.isNotEmpty())
-        assertFalse(m.setSeriesNextDate(m.rules.single().id,LocalDate.of(2026,12,5),today))
+        assertFalse(m.setSeriesNextDate(m.rules.single().id,today.minusDays(1),today))
         assertEquals(before,m.exportData())
         assertTrue(m.setSeriesNextDate(m.rules.single().id,LocalDate.of(2026,12,8),today))
-        assertEquals(before.deferredForecasts,m.deferredForecasts.toList())
+        assertEquals(before.deferredForecasts.map { it.id },m.deferredForecasts.map { it.id })
+        assertTrue(m.deferredForecasts.all { it.date=="2026-12-08" })
     }
     @Test fun pausedSeriesAndLimitsAreRespected() {
         val m=model();val id=m.rules.single().id

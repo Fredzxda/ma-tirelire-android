@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Les séries permettent maintenant de modifier la date de la prochaine échéance à générer, depuis Opérations périodiques. Les écritures déjà enregistrées restent inchangées ; les suivantes repartent de cette date avec la même périodicité.</string>
-    <string name="release_notes_tests">Dans les réglages, ouvrez Opérations périodiques puis Modifier la prochaine échéance. Choisissez une date au calendrier, vérifiez la prochaine date affichée et les suivantes. Les anciennes opérations ne doivent pas changer. Une série arrêtée doit rester arrêtée.</string>
+    <string name="release_notes_changes">Replanification des séries : la prochaine date déplace aussi les prévisions futures, y compris celles masquées par l’anticipation. Les opérations passées, À confirmer, confirmées ou pointées restent inchangées.</string>
+    <string name="release_notes_tests">Sur une série hebdomadaire avec des prévisions futures, choisissez une date plus proche. Vérifiez le déplacement des prévisions, la conservation des montants et des opérations validées, puis l’absence de doublons après réouverture.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>
