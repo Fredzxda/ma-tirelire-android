@@ -138,6 +138,8 @@ class DemoViewModel : ViewModel() {
     internal var operationsMenu by mutableStateOf(OperationsMenu.NONE)
     internal var accountPeriod by mutableStateOf(AccountPeriod())
     internal var searchQuery by mutableStateOf("")
+    internal var operationsScrollPosition: (() -> Pair<Int, Int>)? = null
+    internal var pendingOperationsScroll: Pair<Int, Int>? = null
     internal val transactions = mutableStateListOf<DemoTransaction>()
     internal val destination = mutableIntStateOf(0)
     internal val account = mutableIntStateOf(0)
@@ -460,6 +462,8 @@ class DemoViewModel : ViewModel() {
     }
 
     internal fun clearSensitive() {
+        operationsScrollPosition = null
+        pendingOperationsScroll = null
         searchQuery = ""
         accountPeriod = AccountPeriod()
         operationsMenu = OperationsMenu.NONE

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -69,6 +70,16 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
         PeriodScope.MONTH -> periodTitle
     }
     val visible = TransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery)
+    val listState = remember(account, period, model.searchQuery) {
+        val pending = model.pendingOperationsScroll
+        model.pendingOperationsScroll = null
+        LazyListState(pending?.first ?: 0, pending?.second ?: 0)
+    }
+    DisposableEffect(model, listState) {
+        val provider = { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+        model.operationsScrollPosition = provider
+        onDispose { if (model.operationsScrollPosition === provider) model.operationsScrollPosition = null }
+    }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (showUpcoming) UpcomingDialog(model, account, names) { showUpcoming = false }
     if (showInfo) AlertDialog(onDismissRequest = { showInfo = false },
@@ -206,7 +217,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
             }
         }
         HorizontalDivider()
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("operations-list"),
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("operations-list"), state = listState,
             contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (visible.isEmpty()) item {
                 Text(stringResource(R.string.operations_empty), modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)

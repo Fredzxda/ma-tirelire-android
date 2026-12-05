@@ -19,6 +19,10 @@ class BankDetailsTest {
         assertFalse(json.getJSONArray("transactions").getJSONObject(1).has("bank"))
         assertEquals(data.transactions,SnapshotCodec.decode(bytes).transactions)
     }
+    @Test fun chequeFieldMatchesOnlyChequePaymentNames() {
+        for(name in listOf("Chèque","CHEQUE","Chèques","Cheque","Check","Chèque personnel")) assertTrue(isChequePayment(name))
+        for(name in listOf("Carte","Virement","Cash","","Chéquier")) assertFalse(isChequePayment(name))
+    }
     @Test fun finalValuesAreStrictAndDraftAllowsIntermediateInput() {
         assertTrue(BankDetails("23:59", "2028-02-29", "A-12", "R 20").valid())
         for (bad in listOf(BankDetails("24:00"), BankDetails("1:00"), BankDetails("12:60"),

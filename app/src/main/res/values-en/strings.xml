@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Optional bank details: time, value date, cheque number and statement reference in the editor. Kept in the vault and backups. References belong to each transaction and are not repeated by recurring series.</string>
-    <string name="release_notes_tests">Open Bank details, fill the fields and save. Reopen and check persistence. On a transfer, each account keeps its own references.</string>
+    <string name="release_notes_changes">Search amounts using a comma or decimal point, optional sign and text. Simplified bank details: value date, with cheque number only for cheque payments. Unlocking restores the selected account, filter, search and reading position.</string>
+    <string name="release_notes_tests">On an account other than the first, search an amount, background the app and unlock. Check the account and search, then the target of a new entry. Check that cheque number is shown only for cheque payments.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>

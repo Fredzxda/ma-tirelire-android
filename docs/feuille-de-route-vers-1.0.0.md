@@ -31,8 +31,8 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.7.20-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
-| 0.7.21-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
+| 0.7.21-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
+| 0.7.22-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
@@ -247,3 +247,7 @@ La prochaine échéance correspond à la première prévision future, y compris 
 ## 0.7.19-dev — informations bancaires
 
 Heure, date de valeur et références de chèque/relevé facultatives dans la fiche. Données par opération, sauvegardées chiffrées ; références propres aux contreparties et non propagées aux séries. Aucun changement des soldes ou des filtres de dates. Gestion automatique des chéquiers et règles de dates de valeur restent aux lots suivants.
+
+## 0.7.20-dev — recherche et reprise de session
+
+Recherche exacte par montants, fiche bancaire réduite à date de valeur/numéro de chèque conditionnel, reprise chiffrée du compte, filtre, recherche, menu et position après authentification. Les anciens champs heure/référence de relevé restent lisibles dans les anciennes données sans être proposés dans la fiche. Les chéquiers sont décalés en 0.7.21-dev.

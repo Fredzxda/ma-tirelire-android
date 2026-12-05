@@ -61,7 +61,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private var authenticationCancellation: CancellationSignal? = null
     var pickDirectory: (() -> Unit)? = null
     var pickRestore: (() -> Unit)? = null
-    private var resumeDestination = 0
+    private val navigation = NavigationResume()
     private val aad = "MaTirelire-vault-key-v1".toByteArray()
     private val alias = "matirelire-vault-wrap-v1"
     private var operation = "idle"
@@ -116,7 +116,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
 
     fun lock() {
         showReleaseNotes = false
-        if (unlocked && ::ledger.isInitialized) resumeDestination = ledger.destination.intValue
+        if (unlocked && ::ledger.isInitialized) navigation.capture(ledger) { store.put("navigation", it) }
         epoch++
         automaticUnlock.onLock(allowAutomatic = false)
         unlockGeneration++
@@ -299,11 +299,13 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         val bytes = store.get("ledger")
         try {
             if (restored != null) {
+                navigation.reset { store.put("navigation", it) }
                 ledger.restoreData(restored)
                 val encoded = SnapshotCodec.encode(restored)
                 try { store.put("ledger", encoded) } finally { encoded.fill(0) }
             } else if (bytes != null) ledger.restoreData(SnapshotCodec.decode(bytes))
         } finally { bytes?.fill(0) }
+        navigation.restore(ledger) { store.get("navigation") }
         ledger.onChange = {
             try {
                 val encoded = SnapshotCodec.encode(ledger.exportData())
@@ -314,7 +316,6 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         try { showReleaseNotes = seenRelease?.toString(Charsets.UTF_8) != BuildConfig.VERSION_NAME }
         finally { seenRelease?.fill(0) }
         unlocked = true
-        ledger.destination.intValue = resumeDestination
         needsCode = false
         error = null
         pendingDirectory?.let { uri ->
@@ -398,7 +399,6 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                         val encoded = SnapshotCodec.encode(data)
                         try { store.put("ledger", encoded) } finally { encoded.fill(0) }
                         ledger.restoreData(data)
-                        resumeDestination = 2
                         ledger.destination.intValue = 2
                     })
                 refreshConfig()
@@ -506,6 +506,13 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 operation = "restore-safety-backup"
                 makeBackup(false) // mandatory, verified recovery archive before replacement
                 operation = "restore-replace"
+                navigation.reset { store.put("navigation", it) }
+                ledger.searchQuery = ""
+                ledger.accountPeriod = AccountPeriod()
+                ledger.operationsMenu = OperationsMenu.NONE
+                ledger.operationsScrollPosition = null
+                ledger.pendingOperationsScroll = null
+                ledger.destination.intValue = 0
                 val encoded = SnapshotCodec.encode(data)
                 try { store.put("ledger", encoded); ledger.restoreData(data) } finally { encoded.fill(0) }
                 pendingArchive?.fill(0); pendingArchive = null; restorePending = false

@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version actuelle : 0.7.19-dev.** Le projet est en développement ; la parité
+**Version actuelle : 0.7.20-dev.** Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 
@@ -22,9 +22,9 @@ Android 12 minimum, téléphone et tablette, portrait/paysage, français et angl
 - Ventilation entre catégories/descriptions, résumé des catégories et somme exacte dans la devise du compte.
 - Suggestions locales de descriptions avec reprise des références encore vides.
 - Prévisions hors horizon différées lors de la réduction de l’anticipation, retour sans doublon.
-- Informations bancaires facultatives : heure, date de valeur et références de chèque/relevé.
+- Informations bancaires facultatives : date de valeur et numéro pour les paiements par chèque.
 - Pointage manuel et rapprochement guidé par solde cible, échéances à venir.
-- Recherche textuelle combinée à la période, tri, navigation mensuelle et historique.
+- Recherche textuelle et par montant combinée à la période, tri, navigation mensuelle et historique.
 - Interface compacte avec menus contextuels, indépendante du pointage des séries.
 
 L'application ne demande pas d'accès réseau. Les données financières ne sont pas
@@ -44,7 +44,7 @@ et outils de maintenance font partie des lots restants avant 1.0.0.
 - [Feuille de route jusqu'à 1.0.0](docs/feuille-de-route-vers-1.0.0.md)
 - [Import bancaire prévu : CSV puis OFX/QIF et prévention des doublons](docs/import-releves-bancaires.md)
 - [Modèle visuel de la vue Opérations](docs/design/operations-proposition.md)
-- [Validation de la version actuelle](docs/VALIDATION-0.7.19-dev.md)
+- [Validation de la version actuelle](docs/VALIDATION-0.7.20-dev.md)
 
 La connexion bancaire directe et iOS sont des chantiers ultérieurs distincts.
 Les numéros de versions de la feuille de route sont un découpage proposé,

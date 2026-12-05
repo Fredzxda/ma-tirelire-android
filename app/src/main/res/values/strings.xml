@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Informations bancaires facultatives : heure, date de valeur, numéro de chèque et référence du relevé dans la fiche. Conservation dans le coffre et les sauvegardes. Les références restent propres à chaque opération et ne sont pas répétées par les séries.</string>
-    <string name="release_notes_tests">Ouvrez Informations bancaires dans une opération, renseignez les champs puis enregistrez. Rouvrez-la et vérifiez les valeurs. Sur un virement, les références des deux comptes doivent rester distinctes.</string>
+    <string name="release_notes_changes">Recherche par montant : virgule ou point, signe facultatif et combinaison avec du texte. Informations bancaires simplifiées : date de valeur et numéro uniquement pour Chèque. Après déverrouillage, reprise du compte sélectionné, du filtre, de la recherche et de la position de lecture.</string>
+    <string name="release_notes_tests">Sur un compte autre que le premier, recherchez un montant, passez en arrière-plan puis déverrouillez : vérifiez le compte et la recherche, puis la cible d’une nouvelle saisie. Dans Informations bancaires, vérifiez que le numéro apparaît uniquement pour Chèque.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>

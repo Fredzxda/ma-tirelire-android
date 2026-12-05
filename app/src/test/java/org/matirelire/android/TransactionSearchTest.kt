@@ -17,6 +17,19 @@ class TransactionSearchTest {
         assertEquals(listOf(row), TransactionSearch.filter(listOf(row), "food bus"))
         assertTrue(TransactionSearch.filter(listOf(row), "Hidden legacy").isEmpty())
     }
+    @Test fun amountSearchAcceptsDecimalSeparatorsSignAndTextCombination() {
+        assertEquals(listOf(rows[0]),TransactionSearch.filter(rows,"42,50"))
+        assertEquals(listOf(rows[0]),TransactionSearch.filter(rows,"-42.5 €"))
+        assertEquals(listOf(rows[0]),TransactionSearch.filter(rows,"electricite 42.50"))
+        assertTrue(TransactionSearch.filter(rows,"+42.50").isEmpty())
+        assertEquals(listOf(rows[2]),TransactionSearch.filter(rows,"+100"))
+        assertTrue(TransactionSearch.filter(rows,"42").isEmpty())
+    }
+    @Test fun groupedAndOriginalAmountsAreSearchable() {
+        val row=rows[0].copy(amount=BigDecimal("-1234.56"),originalAmount=BigDecimal("-1500.00"))
+        for(query in listOf("1 234,56","1 234,56 €","1 234,56 €","1,234.56","1.234,56","1500"))
+            assertEquals(listOf(row),TransactionSearch.filter(listOf(row),query))
+    }
     @Test fun ignoresAccentsCaseAndWhitespace() {
         assertEquals(listOf(rows[0]), TransactionSearch.filter(rows, "  ELECTRICITE   ETE  "))
     }
