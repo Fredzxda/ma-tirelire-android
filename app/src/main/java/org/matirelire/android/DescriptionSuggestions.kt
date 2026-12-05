@@ -52,10 +52,11 @@ internal fun DemoViewModel.selectDescription(id: Long) {
 }
 
 private fun DemoViewModel.descriptionDefaults(value: EntryDraft, example: DemoTransaction): EntryDraft {
-    if (value.transferTarget != null) return value
+    val merchant = if (!value.merchantEdited && value.merchant.isBlank()) example.merchant else value.merchant
+    if (value.transferTarget != null) return value.copy(merchant = merchant)
     val category = if (value.category.isBlank() && value.splits.isEmpty() && example.splits.isEmpty() && example.peerId == null &&
         example.category in referenceChoices(true, value.account, value.income)) example.category else value.category
     val payment = if (value.payment.isBlank() &&
         example.payment in referenceChoices(false, value.account, value.income)) example.payment else value.payment
-    return value.copy(category = category, payment = payment)
+    return value.copy(category = category, payment = payment, merchant = merchant)
 }

@@ -5,7 +5,7 @@ import java.util.UUID
 
 internal object RecurrenceCodec {
     fun encode(r: RecurringRule): JSONObject = JSONObject().put("id", r.id).put("anchor", r.anchor)
-        .put("frequency", r.frequency.name).put("account", r.account).put("target", r.target ?: JSONObject.NULL)
+        .apply { if (r.merchant.isNotEmpty()) put("merchant", r.merchant) }.put("frequency", r.frequency.name).put("account", r.account).put("target", r.target ?: JSONObject.NULL)
         .put("targetAmount", r.targetAmount?.toPlainString() ?: JSONObject.NULL).put("originalCurrency", r.originalCurrency ?: JSONObject.NULL)
         .put("originalAmount", r.originalAmount?.toPlainString() ?: JSONObject.NULL).put("fxRate", r.fxRate?.toPlainString() ?: JSONObject.NULL)
         .put("splits", Splits.encode(r.splits)).put("amount", r.amount.toPlainString()).put("description", r.description).put("category", r.category)
@@ -29,7 +29,7 @@ internal object RecurrenceCodec {
         originalCurrency = if (j.isNull("originalCurrency")) null else j.getString("originalCurrency"),
         originalAmount = if (j.isNull("originalAmount")) null else validatedAmount(j.getString("originalAmount")),
         fxRate = if (j.isNull("fxRate")) null else requireNotNull(Fx.rate(j.getString("fxRate"), java.util.Locale.US)),
-        splits = Splits.decode(j.optJSONArray("splits")))
+        splits = Splits.decode(j.optJSONArray("splits")), merchant = j.optString("merchant"))
 
     fun validate(data: LedgerData, schema: Int) {
         require(data.rules.size <= 500 && data.rules.map { it.id }.distinct().size == data.rules.size)
@@ -51,6 +51,7 @@ internal object RecurrenceCodec {
             else require(schema >= 13 && r.target == null && r.originalCurrency != code(r.account) && Fx.valid(r.originalCurrency) && r.originalAmount != null && r.fxRate != null &&
                 Fx.validAmount(r.originalAmount, r.originalCurrency) && r.originalAmount.signum() == r.amount.signum() &&
                 Fx.convert(r.originalAmount, r.fxRate, code(r.account)) == r.amount)
+            require(r.merchant.length <= 100 && (r.merchant.isEmpty() || schema >= 19))
             require(r.description.isNotBlank() && r.description.length <= 100)
             require(r.category in data.categories && r.payment in data.payments)
             require(Regex("-?[0-9]{1,12}([.][0-9]{1,3})?").matches(r.amount.toPlainString()) && r.amount.signum() != 0)

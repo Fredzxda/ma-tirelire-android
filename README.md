@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version actuelle : 0.7.20-dev.** Le projet est en développement ; la parité
+**Version actuelle : 0.7.21-dev.** Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 
@@ -20,7 +20,8 @@ Android 12 minimum, téléphone et tablette, portrait/paysage, français et angl
 - Opérations périodiques : limites, anticipation, prévision/à confirmer/confirmée,
   édition de l'occurrence ou du modèle futur, sans modifier les autres écritures.
 - Ventilation entre catégories/descriptions, résumé des catégories et somme exacte dans la devise du compte.
-- Suggestions locales de descriptions avec reprise des références encore vides.
+- Suggestions locales de descriptions avec reprise des références et du vendeur encore vides.
+- Vendeur facultatif conservé dans les opérations, séries et sauvegardes.
 - Prévisions hors horizon différées lors de la réduction de l’anticipation, retour sans doublon.
 - Informations bancaires facultatives : date de valeur et numéro pour les paiements par chèque.
 - Pointage manuel et rapprochement guidé par solde cible, échéances à venir.
@@ -44,7 +45,7 @@ et outils de maintenance font partie des lots restants avant 1.0.0.
 - [Feuille de route jusqu'à 1.0.0](docs/feuille-de-route-vers-1.0.0.md)
 - [Import bancaire prévu : CSV puis OFX/QIF et prévention des doublons](docs/import-releves-bancaires.md)
 - [Modèle visuel de la vue Opérations](docs/design/operations-proposition.md)
-- [Validation de la version actuelle](docs/VALIDATION-0.7.20-dev.md)
+- [Validation de la version actuelle](docs/VALIDATION-0.7.21-dev.md)
 
 La connexion bancaire directe et iOS sont des chantiers ultérieurs distincts.
 Les numéros de versions de la feuille de route sont un découpage proposé,

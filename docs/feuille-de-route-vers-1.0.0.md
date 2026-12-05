@@ -31,15 +31,15 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.7.21-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
-| 0.7.22-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
+| 0.7.22-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
+| 0.7.23-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
 | 0.8.5-dev | Soldes prévisionnels complets | Solde aujourd'hui, à une date choisie, futur et minimum prévisionnel ; intégrer les écritures et séries, consolider les comptes choisis, distinguer prévision et réalisé. |
-| 0.8.6-dev | Statistiques et graphiques | Revenus/dépenses par période, catégorie, moyen ou compte ; catégories hiérarchiques, dates de valeur, paramètres mémorisés ; exclure les virements internes des flux. |
+| 0.8.6-dev | Statistiques et graphiques | Revenus/dépenses par période, catégorie, vendeur, moyen ou compte ; catégories hiérarchiques, dates de valeur, paramètres mémorisés ; exclure les virements internes des flux. |
 | 0.8.7-dev | Exports | Export des écritures et statistiques, formats régionaux et CSV ; export chiffré par défaut, CSV en clair seulement après avertissement confirmé à chaque export. |
 | 0.8.8-dev | Import bancaire CSV | Choix du compte et des colonnes, date de début incluse et fin facultative, aperçu des écritures existantes et rapprochement anti-doublon avant validation atomique. Traitement local. |
 | 0.8.9-dev | Import OFX/QIF | Formats supplémentaires, références bancaires et anti-doublon entre relevés chevauchants ; association aux saisies, séries et virements existants. |
@@ -251,3 +251,13 @@ Heure, date de valeur et références de chèque/relevé facultatives dans la fi
 ## 0.7.20-dev — recherche et reprise de session
 
 Recherche exacte par montants, fiche bancaire réduite à date de valeur/numéro de chèque conditionnel, reprise chiffrée du compte, filtre, recherche, menu et position après authentification. Les anciens champs heure/référence de relevé restent lisibles dans les anciennes données sans être proposés dans la fiche. Les chéquiers sont décalés en 0.7.21-dev.
+
+## 0.7.21-dev — vendeur facultatif
+
+Champ distinct de la description, prérempli depuis la dernière opération confirmée
+de même description, dans le même compte et le même sens, comme les références.
+Une valeur saisie ou effacée explicitement est respectée. Conservation dans le
+coffre, les brouillons, les sauvegardes et les séries ; choix de portée habituel
+pour une modification de série. Donnée structurée utilisable par les futures
+statistiques par vendeur ; pas de nouveau graphique dans ce lot.
+Les chéquiers passent en 0.7.22-dev et les règles de date de valeur en 0.7.23-dev.

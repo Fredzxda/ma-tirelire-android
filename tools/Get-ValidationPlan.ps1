@@ -4,6 +4,7 @@ function Get-ValidationPlan {
     $units = @(); $devices = @()
     switch ($Suite) {
         'None' { }
+        'Merchant' { $units = @('MerchantTest','SnapshotCodecTest','DescriptionSuggestionsTest'); $devices = @('MerchantDeviceTest') }
         'Usability' { $units = @('TransactionSearchTest','BankDetailsTest','NavigationResumeTest'); $devices = @('UsabilityDeviceTest') }
         'BankFields' { $units = @('BankDetailsTest','SnapshotCodecTest','TransferWorkflowTest','SeriesRevisionTest'); $devices = @('BankFieldsDeviceTest') }
         'NextDate' { $units = @('SeriesNextDateTest','SeriesRevisionTest','RecurrencesTest'); $devices = @('SeriesNextDateDeviceTest') }
@@ -14,8 +15,8 @@ function Get-ValidationPlan {
             'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry',
             'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest') }
+        default { throw 'Choisir explicitement -Suite None, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

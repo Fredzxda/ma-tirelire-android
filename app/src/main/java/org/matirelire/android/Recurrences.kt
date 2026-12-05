@@ -18,6 +18,7 @@ internal data class RecurringRule(
     val scheduleBase: Int = 0, val scheduleOffset: Int = 0, val generatedThrough: String? = null,
     val targetAmount: BigDecimal? = null, val originalCurrency: String? = null, val originalAmount: BigDecimal? = null, val fxRate: BigDecimal? = null,
     val splits: List<OperationSplit> = emptyList(),
+    val merchant: String = "",
 ) {
     fun dateAt(index: Int): LocalDate? = runCatching {
         val start = requireNotNull(OperationDates.parse(anchor))
@@ -67,7 +68,7 @@ internal object Recurrences {
                     val first = DemoTransaction(nextId++, rule.account, rule.description, rule.amount,
                         rule.category, rule.payment, due.toString(), false,
                         if (rule.target == null) null else nextId, rule.id, rule.next, false,
-                        exchangeAmount = rule.targetAmount, originalCurrency = rule.originalCurrency, originalAmount = rule.originalAmount, fxRate = rule.fxRate, splits = rule.splits)
+                        exchangeAmount = rule.targetAmount, originalCurrency = rule.originalCurrency, originalAmount = rule.originalAmount, fxRate = rule.fxRate, splits = rule.splits, merchant = rule.merchant)
                     rows.add(first)
                     if (rule.target != null) rows.add(first.copy(id = nextId++, account = rule.target,
                         amount = rule.targetAmount ?: rule.amount.negate(), peerId = first.id,

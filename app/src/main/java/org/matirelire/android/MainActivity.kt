@@ -101,6 +101,7 @@ internal data class DemoTransaction(
     val fxRate: BigDecimal? = null,
     val splits: List<OperationSplit> = emptyList(),
     val bank: BankDetails = BankDetails(),
+    val merchant: String = "",
 )
 
 internal data class EntryDraft(
@@ -126,6 +127,8 @@ internal data class EntryDraft(
     val fxRate: String = "",
     val splits: List<SplitDraft> = emptyList(),
     val bank: BankDetails = BankDetails(),
+    val merchant: String = "",
+    val merchantEdited: Boolean = false,
 )
 
 internal data class ReconciliationDraft(val account: Int, val target: String = "", val selected: Set<Long>,
@@ -378,7 +381,7 @@ class DemoViewModel : ViewModel() {
             amount = (row.originalAmount ?: row.amount).abs().toPlainString().replace('.', separator),
             inputCurrency = row.originalCurrency.orEmpty(),
             fxRate = (row.fxRate ?: row.exchangeAmount?.let { Fx.quotient(it.abs(), row.amount.abs()) })?.stripTrailingZeros()?.toPlainString()?.replace('.', separator).orEmpty(),
-            description = row.description, category = row.category, payment = row.payment, editingId = id, bank = row.bank,
+            description = row.description, category = row.category, payment = row.payment, editingId = id, bank = row.bank, merchant = row.merchant,
             splits = row.splits.map { SplitDraft(it.category, it.description, it.amount.toPlainString().replace('.', separator)) },
             repeatFrequency = rules.firstOrNull { it.id == row.seriesId }?.frequency ?: RepeatFrequency.NONE,
             repeatUntil = rules.firstOrNull { it.id == row.seriesId }?.until.orEmpty(),
@@ -494,7 +497,7 @@ class DemoViewModel : ViewModel() {
             (row.originalCurrency != null && row.fxRate?.let { oldRate -> entryRate(current, row.originalCurrency, currencyCode(current.account), locale)?.compareTo(oldRate) } != 0) ||
             (row.originalAmount != null && Money.parseAmount(current.amount, locale, Fx.digits(requireNotNull(row.originalCurrency)))?.compareTo(row.originalAmount.abs()) != 0) ||
             (row.exchangeAmount != null && targetAmount(current, locale)?.compareTo(row.exchangeAmount.abs()) != 0) ||
-            current.description.trim() != row.description || current.category != row.category || current.payment != row.payment ||
+            current.description.trim() != row.description || current.merchant.trim() != row.merchant || current.category != row.category || current.payment != row.payment ||
             current.date.ifEmpty { row.date } != row.date || current.transferTarget != target || current.addingCategory || current.addingPayment ||
             Splits.parse(current.splits, amount, currencyCode(current.account), locale, categories) != row.splits
     }
@@ -542,7 +545,7 @@ class DemoViewModel : ViewModel() {
         val storedCategory = if (!splitLines.isNullOrEmpty()) splitLines.first().category
             else if (current.transferTarget != null) current.category.takeIf { it in categories } ?: categories.firstOrNull().orEmpty()
             else current.category
-        if (!current.bank.valid(draft = true) || !current.bank.normalized().valid() || amount == null || current.description.isBlank() || current.account !in openings.indices ||
+        if (current.merchant.length > 100 || !current.bank.valid(draft = true) || !current.bank.normalized().valid() || amount == null || current.description.isBlank() || current.account !in openings.indices ||
             storedCategory !in categories || current.payment !in payments ||
             (old == null && ((current.splits.isEmpty() && current.transferTarget == null && storedCategory !in referenceChoices(true, current.account, current.income)) ||
                 current.payment !in referenceChoices(false, current.account, current.income))) || current.addingCategory || current.addingPayment ||
@@ -584,7 +587,7 @@ class DemoViewModel : ViewModel() {
             previous?.cleared ?: false, peerId, previous?.seriesId, previous?.occurrence, !preparing, preparing || previous?.readyToConfirm == true,
             exchangeAmount = if (different) (if (current.income) requireNotNull(targetValue).negate() else targetValue) else null,
             originalCurrency = if (foreignOriginal) inputCode else null,
-            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized())
+            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized(), merchant = current.merchant.trim())
         val nextRules = rules.toMutableList()
         val oldRule = previous?.seriesId?.let { id -> nextRules.firstOrNull { it.id == id } }
         if (oldRule == null && current.repeatFrequency != RepeatFrequency.NONE) {
@@ -599,7 +602,7 @@ class DemoViewModel : ViewModel() {
             val id = java.util.UUID.randomUUID().toString()
             nextRules.add(RecurringRule(id, row.date, current.repeatFrequency, row.account, target, row.amount,
                 row.description, row.category, row.payment, until = until?.toString(), count = count,
-                targetAmount = row.exchangeAmount, originalCurrency = row.originalCurrency, originalAmount = row.originalAmount, fxRate = row.fxRate, splits = row.splits))
+                targetAmount = row.exchangeAmount, originalCurrency = row.originalCurrency, originalAmount = row.originalAmount, fxRate = row.fxRate, splits = row.splits, merchant = row.merchant))
             row = row.copy(seriesId = id, occurrence = 0)
         } else if (oldRule != null) {
             var revised = oldRule
@@ -1061,6 +1064,8 @@ internal fun EntryFinancialFields(model: DemoViewModel, draft: EntryDraft) {
                 EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
                 EntryPayment(model, draft, Modifier.width(128.dp))
             }
+            PinnedLabelField(draft.merchant, { model.updateDraft(draft.copy(merchant = it, merchantEdited = true)) },
+                stringResource(R.string.entry_merchant), Modifier.fillMaxWidth().testTag("entry-merchant"), maxLength = 100)
             val linked = model.transactions.firstOrNull { it.id == draft.editingId }?.peerId != null
             if (model.isTransferPayment(draft.payment)) TransferTargetPicker(model, draft, linked)
             if (draft.transferTarget != null) Text(stringResource(if (linked) R.string.transfer_edit_hint else R.string.transfer_conversion_hint),

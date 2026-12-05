@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Search amounts using a comma or decimal point, optional sign and text. Simplified bank details: value date, with cheque number only for cheque payments. Unlocking restores the selected account, filter, search and reading position.</string>
-    <string name="release_notes_tests">On an account other than the first, search an amount, background the app and unlock. Check the account and search, then the target of a new entry. Check that cheque number is shown only for cheque payments.</string>
+    <string name="release_notes_changes">Optional merchant on transactions, filled from the latest matching description when empty. Preserved in the vault, backups and recurring series.</string>
+    <string name="release_notes_tests">Enter a merchant, save and reopen the transaction. Choose the same description in a new entry: the merchant should be filled without replacing an existing value.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>
@@ -213,4 +213,5 @@
     <string name="operations_history_short">History</string>
     <string name="operations_undated_short">Review dates</string>
     <string name="operations_search_active">Active</string>
+    <string name="entry_merchant">Merchant (optional)</string>
 </resources>
