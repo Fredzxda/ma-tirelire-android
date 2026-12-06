@@ -70,7 +70,7 @@ class MerchantTest {
         val m=model();m.ensureTransferPayment("Transfer")
         m.updateDraft(m.draft!!.copy(description="Transfer",amount="5",payment="Transfer",transferTarget=1,merchant="Linked"))
         assertTrue(m.saveEntry(Locale.US,today.toString()))
-        assertEquals(listOf("Linked","Linked"),m.transactions.takeLast(2).map { it.merchant })
+        assertEquals(listOf("",""),m.transactions.takeLast(2).map { it.merchant })
         val before=m.transactions.toList();m.beginEntry(today)
         m.updateDraft(m.draft!!.copy(description="Bad",amount="5",category="Food",payment="Card",merchant="x".repeat(101)))
         assertFalse(m.saveEntry(Locale.US,today.toString()));assertEquals(before,m.transactions.toList())

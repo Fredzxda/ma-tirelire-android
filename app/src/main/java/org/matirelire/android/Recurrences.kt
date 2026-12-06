@@ -68,7 +68,7 @@ internal object Recurrences {
                     val first = DemoTransaction(nextId++, rule.account, rule.description, rule.amount,
                         rule.category, rule.payment, due.toString(), false,
                         if (rule.target == null) null else nextId, rule.id, rule.next, false,
-                        exchangeAmount = rule.targetAmount, originalCurrency = rule.originalCurrency, originalAmount = rule.originalAmount, fxRate = rule.fxRate, splits = rule.splits, merchant = rule.merchant)
+                        exchangeAmount = rule.targetAmount, originalCurrency = rule.originalCurrency, originalAmount = rule.originalAmount, fxRate = rule.fxRate, splits = rule.splits, merchant = if (rule.target == null) rule.merchant else "")
                     rows.add(first)
                     if (rule.target != null) rows.add(first.copy(id = nextId++, account = rule.target,
                         amount = rule.targetAmount ?: rule.amount.negate(), peerId = first.id,

@@ -11,8 +11,11 @@ Appliquer aux fiches de saisie, réglages et sélecteurs du projet
 
 ## Portrait validé
 
-- Garder une colonne principale lisible ; ne pas comprimer les champs dans
-  plusieurs colonnes pour gagner artificiellement de la hauteur.
+- Garder une colonne principale lisible. Pour la saisie d’opération, disposition
+  validée le 6 décembre 2026 : Montant / Devise / Moyen sur une ligne,
+  Description / Tiers sur la suivante. Pour un virement, Autre compte se place
+  sous Moyen ; pas de tiers si un compte interne est choisi. Empiler si la largeur
+  ou le texte agrandi empêchent de garder des champs lisibles et atteignables.
 - Dans les réglages de catégories, arbre au-dessus des propriétés sur téléphone,
   avec défilements distincts et hauteur utile pour les deux. Sur tablette large,
   deux panneaux sont possibles. L'en-tête ne doit pas évincer le contenu.
@@ -49,3 +52,10 @@ Appliquer aux fiches de saisie, réglages et sélecteurs du projet
   le défilement des panneaux ; l'étendre si leur organisation change. Un succès
   de compilation ne vaut pas observation sur téléphone. Signaler les variantes
   non essayées et ne pas déclarer un test exécuté lorsqu'ADB est absent.
+
+## Explications
+
+Toute explication générale du fonctionnement appartient à un bouton Informations
+et à son dialogue, comme dans la vue Opérations. Aucun paragraphe pédagogique
+permanent dans les formulaires (y compris les règles de virement). Garder visibles
+les libellés, erreurs, résultats et confirmations nécessaires à l’action.

@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Optional merchant on transactions, filled from the latest matching description when empty. Preserved in the vault, backups and recurring series.</string>
-    <string name="release_notes_tests">Enter a merchant, save and reopen the transaction. Choose the same description in a new entry: the merchant should be filled without replacing an existing value.</string>
+    <string name="release_notes_changes">Parties for expenses and income, independent suggestions and no party on new internal transfers. Compact entry rows. Search by amount prefix and filter by clearing status.</string>
+    <string name="release_notes_tests">Choose a party and check that other fields stay empty. Check portrait and landscape entry, and Other account below Payment. Search 25 to find 25.75, then filter Cleared or Uncleared. Explanations are in Information.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>
@@ -103,7 +103,7 @@
     <string name="transfer_received">Incoming transfer</string>
     <string name="transfer_linked">Linked internal transfer</string>
     <string name="transfer_delete_warning">Transfer %1$s (%2$s) will be deleted in both accounts. Both balances will be recalculated. This action is permanent.</string>
-    <string name="transfer_target_label">Other account (optional)</string>
+    <string name="transfer_target_label">Other account</string>
     <string name="transfer_external">None · external transfer</string>
     <string name="transfer_category_excluded">Internal transfer: excluded from income and expense category reports.</string>
     <string name="transfer_conversion_hint">Selecting another account creates an opposite counterpart. The current direction and clearing are preserved; the counterpart starts uncleared.</string>
@@ -205,7 +205,7 @@
     <string name="operations_search_placeholder">Description, category, payment…</string>
     <string name="operations_empty">No transactions match the selected period and search.</string>
     <string name="repeat_end_label">End date</string>
-    <string name="operations_information">Balances cover the whole account; the total includes recorded forecasts. Confirmation and bank clearing are independent. Search combines with the selected period: choose Full history to search the entire account. Closing the search row keeps its text active; Clear removes it. Tap a transaction to edit it, or its checkbox to change clearing.</string>
+    <string name="operations_information">Balances cover the whole account, including recorded forecasts. Confirmation and bank clearing are independent. Search combines period, text, party and clearing status. Amounts match their prefix: 25 also finds 25.75 and 250.00; a sign selects debit or credit. Closing search preserves its criteria. Touch a transaction to edit it; its checkbox only changes clearing.</string>
     <string name="repeat_unlimited">Unlimited</string>
     <string name="operations_search">Search</string>
     <string name="operations_sort_action">%1$s. Tap to change sorting.</string>
@@ -213,5 +213,13 @@
     <string name="operations_history_short">History</string>
     <string name="operations_undated_short">Review dates</string>
     <string name="operations_search_active">Active</string>
-    <string name="entry_merchant">Merchant (optional)</string>
+    <string name="entry_merchant">Party</string>
+    <string name="entry_information_title">Entry information</string>
+    <string name="entry_party_information">The party is optional: merchant, employer, organization or person. Choosing a party suggestion fills no other field. Internal transfers have no party field. Other account is optional: without a destination account, the transfer remains external.</string>
+    <string name="search_clearing_any">All</string>
+    <string name="search_clearing_cleared">Cleared</string>
+    <string name="search_clearing_uncleared">Uncleared</string>
+    <string name="party_cleanup_backup_required">Old internal-transfer parties are hidden. Configure and create a backup to allow their removal.</string>
+    <string name="party_cleanup_success">Verified backup created. Old internal-transfer parties have been removed.</string>
+    <string name="party_cleanup_deferred">Backup created. The vault changed during backup: party cleanup was postponed.</string>
 </resources>

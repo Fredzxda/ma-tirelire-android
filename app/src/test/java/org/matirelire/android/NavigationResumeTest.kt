@@ -32,7 +32,7 @@ class NavigationResumeTest {
         val period = AccountPeriod(YearMonth.of(2024, 2), PeriodScope.ALL, false)
         model.account.intValue = 1; model.destination.intValue = 1
         model.accountPeriod = period; model.searchQuery = "Fixture query"
-        model.operationsMenu = OperationsMenu.SEARCH
+        model.operationsMenu = OperationsMenu.SEARCH; model.clearingFilter = ClearingFilter.UNCLEARED
         model.operationsScrollPosition = { 12 to 34 }
         navigation.capture(model, store::put)
         assertTrue(store.passed!!.all { it == 0.toByte() })
@@ -45,6 +45,7 @@ class NavigationResumeTest {
         assertEquals(1, model.account.intValue); assertEquals(1, model.destination.intValue)
         assertEquals(period, model.accountPeriod); assertEquals("Fixture query", model.searchQuery)
         assertEquals(OperationsMenu.SEARCH, model.operationsMenu)
+        assertEquals(ClearingFilter.UNCLEARED, model.clearingFilter)
         assertEquals(12 to 34, model.pendingOperationsScroll)
     }
     @Test fun draftAccountTakesPriorityOverSavedSelection() {

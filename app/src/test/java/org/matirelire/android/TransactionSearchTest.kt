@@ -23,7 +23,7 @@ class TransactionSearchTest {
         assertEquals(listOf(rows[0]),TransactionSearch.filter(rows,"electricite 42.50"))
         assertTrue(TransactionSearch.filter(rows,"+42.50").isEmpty())
         assertEquals(listOf(rows[2]),TransactionSearch.filter(rows,"+100"))
-        assertTrue(TransactionSearch.filter(rows,"42").isEmpty())
+        assertEquals(listOf(rows[0]),TransactionSearch.filter(rows,"42"))
     }
     @Test fun groupedAndOriginalAmountsAreSearchable() {
         val row=rows[0].copy(amount=BigDecimal("-1234.56"),originalAmount=BigDecimal("-1500.00"))

@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Vendeur facultatif dans les opérations, repris depuis la dernière saisie de la description choisie si le champ est vide. Conservation dans le coffre, les sauvegardes et les séries.</string>
-    <string name="release_notes_tests">Saisissez un vendeur, enregistrez puis rouvrez l’opération. Choisissez ensuite la même description dans une nouvelle saisie : le vendeur doit être repris sans remplacer une valeur déjà saisie.</string>
+    <string name="release_notes_changes">Tiers pour dépenses et recettes, suggestions indépendantes et aucun tiers sur les nouveaux virements internes. Saisie compacte : montant, devise et moyen, puis description et tiers. Recherche par début de montant et filtre de pointage.</string>
+    <string name="release_notes_tests">Essayez un tiers sans compléter les autres champs. Vérifiez la saisie en portrait et paysage et Autre compte sous Moyen. Recherchez 25 pour retrouver aussi 25,75, puis sélectionnez Pointées ou Non pointées. Les explications se trouvent dans Informations.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>
@@ -103,7 +103,7 @@
     <string name="transfer_received">Virement reçu</string>
     <string name="transfer_linked">Virement interne lié</string>
     <string name="transfer_delete_warning">Le virement %1$s (%2$s) sera supprimé dans les deux comptes. Les deux soldes seront recalculés. Cette action est définitive.</string>
-    <string name="transfer_target_label">Autre compte (facultatif)</string>
+    <string name="transfer_target_label">Autre compte</string>
     <string name="transfer_external">Aucun · virement externe</string>
     <string name="transfer_category_excluded">Virement interne : exclu des statistiques de revenus et dépenses par catégorie.</string>
     <string name="transfer_conversion_hint">Avec un autre compte, une contrepartie opposée sera créée. Le sens et le pointage de l’opération actuelle sont conservés ; la contrepartie ne sera pas pointée.</string>
@@ -205,7 +205,7 @@
     <string name="operations_search_placeholder">Libellé, catégorie, moyen…</string>
     <string name="operations_empty">Aucune opération ne correspond à la période et à la recherche sélectionnées.</string>
     <string name="repeat_end_label">Date de fin</string>
-    <string name="operations_information">Les soldes concernent tout le compte ; le total comprend les prévisions enregistrées. Confirmation et pointage bancaire sont indépendants. La recherche se combine à la période : choisir Tout l’historique pour rechercher dans tout le compte. Fermer la ligne de recherche conserve son texte ; Effacer le supprime. Toucher une opération ouvre sa fiche ; sa case change uniquement son pointage.</string>
+    <string name="operations_information">Les soldes concernent tout le compte ; le total comprend les prévisions enregistrées. Confirmation et pointage bancaire sont indépendants. La recherche se combine à la période : choisir Tout l’historique pour rechercher dans tout le compte. Un montant est recherché par son début (25 retrouve 25,75 et 250,00) ; un signe précise le sens. Le pointage se filtre indépendamment de la confirmation des séries. Fermer la ligne de recherche conserve ses critères ; Effacer le supprime. Toucher une opération ouvre sa fiche ; sa case change uniquement son pointage.</string>
     <string name="repeat_unlimited">Sans limite</string>
     <string name="operations_search">Recherche</string>
     <string name="operations_sort_action">%1$s. Toucher pour changer le tri.</string>
@@ -213,5 +213,13 @@
     <string name="operations_history_short">Historique</string>
     <string name="operations_undated_short">À vérifier</string>
     <string name="operations_search_active">Active</string>
-    <string name="entry_merchant">Vendeur (facultatif)</string>
+    <string name="entry_merchant">Tiers</string>
+    <string name="entry_information_title">Informations sur la saisie</string>
+    <string name="entry_party_information">Le tiers est facultatif : commerce, employeur, organisme ou personne. Choisir une suggestion de tiers ne remplit aucun autre champ. Les virements internes ne proposent pas de tiers. Autre compte est facultatif : sans compte cible, le virement reste externe.</string>
+    <string name="search_clearing_any">Toutes</string>
+    <string name="search_clearing_cleared">Pointées</string>
+    <string name="search_clearing_uncleared">Non pointées</string>
+    <string name="party_cleanup_backup_required">Les anciens tiers des virements internes sont masqués. Configurez puis créez une sauvegarde pour permettre leur suppression.</string>
+    <string name="party_cleanup_success">Sauvegarde vérifiée créée. Les anciens tiers des virements internes ont été retirés.</string>
+    <string name="party_cleanup_deferred">Sauvegarde créée. Le coffre a changé pendant sa création : le nettoyage des tiers est reporté.</string>
 </resources>

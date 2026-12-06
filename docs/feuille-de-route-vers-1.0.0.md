@@ -31,8 +31,8 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.7.22-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
-| 0.7.23-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
+| 0.7.23-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
+| 0.7.24-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
@@ -261,3 +261,13 @@ coffre, les brouillons, les sauvegardes et les séries ; choix de portée habitu
 pour une modification de série. Donnée structurée utilisable par les futures
 statistiques par vendeur ; pas de nouveau graphique dans ce lot.
 Les chéquiers passent en 0.7.22-dev et les règles de date de valeur en 0.7.23-dev.
+
+## 0.7.22-dev — tiers et saisie compacte
+
+Vendeur devient Tiers (dépenses et recettes), avec suggestions indépendantes des
+autres champs. Pas de tiers sur les nouveaux virements internes. Suppression des
+anciennes valeurs autorisée le 6 décembre 2026 uniquement après sauvegarde
+chiffrée vérifiée ; sans sauvegarde, elles restent masquées. Recherche par début
+de montant et pointage combinés au texte et à la période. Formulaire compact et
+explications dans Informations. Chéquiers décalés en 0.7.23-dev, dates de valeur
+en 0.7.24-dev. Les statistiques utiliseront le tiers comme dimension en 0.8.6-dev.

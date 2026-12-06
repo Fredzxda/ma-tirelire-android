@@ -34,7 +34,7 @@ avec autorisation explicite d'implémentation. Cette référence s'applique aux
   ligne, à une rotation ou à l'ouverture du clavier logiciel.
 - Un compte, un filtre et une recherche restent combinables : période ET mots
   recherchés. « Tout l'historique » étend la recherche à toutes les dates.
-  Le texte reste actif quand la ligne est fermée ; montrer un indice discret
+  Le texte et le filtre Toutes/Pointées/Non pointées restent actifs quand la ligne est fermée ; montrer un indice discret
   sur Recherche et la période sur Filtre, sans nouvelle barre permanente.
 - Les explications générales appartiennent au dialogue Informations : soldes
   globaux, prévisions, pointage indépendant, portée du filtre et de la recherche.

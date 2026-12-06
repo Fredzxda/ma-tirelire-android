@@ -325,9 +325,11 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         }
         refreshConfig()
         val config = config()
-        if (backupConfigured && System.currentTimeMillis() - config.optLong("lastAuto") >= 7L * 24 * 60 * 60 * 1000) {
+        val partyCleanup = InternalPartyCleanup.pending(ledger.exportData())
+        if (partyCleanup && !backupConfigured) result(R.string.party_cleanup_backup_required)
+        if (backupConfigured && (partyCleanup || System.currentTimeMillis() - config.optLong("lastAuto") >= 7L * 24 * 60 * 60 * 1000)) {
             // Wait for the first composition to initialize the demonstration if needed.
-            viewModelScope.launch { delay(100); if (unlocked) backupNow(automatic = true) }
+            viewModelScope.launch { delay(100); if (unlocked) backupNow(automatic = !partyCleanup) }
         }
     }
 
@@ -415,9 +417,17 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private fun backupNow(automatic: Boolean) {
         if (!unlocked) return
         work {
-            makeBackup(automatic)
+            val before = ledger.exportData()
+            val pending = InternalPartyCleanup.pending(before)
+            val cleaned = if (pending) InternalPartyCleanup.execute(before, backup = { makeBackup(false) },
+                current = { ledger.exportData() }, replace = { data ->
+                    val encoded = SnapshotCodec.encode(data)
+                    try { store.put("ledger", encoded) } finally { encoded.fill(0) }
+                    ledger.applyPartyCleanup(data)
+                }) else { makeBackup(automatic); false }
             refreshConfig()
-            if (!automatic) result(R.string.vault_backup_success)
+            if (pending) result(if (cleaned) R.string.party_cleanup_success else R.string.party_cleanup_deferred)
+            else if (!automatic) result(R.string.vault_backup_success)
         }
     }
 
@@ -508,6 +518,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 operation = "restore-replace"
                 navigation.reset { store.put("navigation", it) }
                 ledger.searchQuery = ""
+                ledger.clearingFilter = ClearingFilter.ANY
                 ledger.accountPeriod = AccountPeriod()
                 ledger.operationsMenu = OperationsMenu.NONE
                 ledger.operationsScrollPosition = null

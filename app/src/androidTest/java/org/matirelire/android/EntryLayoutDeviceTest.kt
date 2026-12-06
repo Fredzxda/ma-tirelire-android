@@ -48,9 +48,9 @@ class EntryLayoutDeviceTest {
         assertTrue(amount.left < currency.left)
         assertTrue(amount.width > currency.width)
         assertTrue(kotlin.math.abs(amount.top - currency.top) < 4)
-        ui.onNodeWithTag("description-payment-row").performScrollTo()
+        ui.onNodeWithTag("description-party-row").performScrollTo()
         val description = ui.onNodeWithTag("entry-description").fetchSemanticsNode().boundsInRoot
-        val payment = ui.onNodeWithTag("entry-payment").fetchSemanticsNode().boundsInRoot
+        val payment = ui.onNodeWithTag("entry-merchant").fetchSemanticsNode().boundsInRoot
         assertTrue(description.left < payment.left)
         assertTrue(description.width > payment.width)
         ui.onNodeWithTag("entry-last-action").performScrollTo().assertIsDisplayed()
@@ -94,7 +94,7 @@ class EntryLayoutDeviceTest {
             }
         }
         ui.onNodeWithTag("amount-currency-row").assertDoesNotExist()
-        ui.onNodeWithTag("description-payment-row").assertDoesNotExist()
+        ui.onNodeWithTag("description-party-row").assertDoesNotExist()
         ui.onNodeWithTag("entry-last-action").performScrollTo().assertIsDisplayed()
     }
 }

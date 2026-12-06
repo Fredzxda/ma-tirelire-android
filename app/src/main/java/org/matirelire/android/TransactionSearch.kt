@@ -4,7 +4,7 @@ import java.text.Normalizer
 import java.util.Locale
 import java.math.BigDecimal
 
-/** Text words and exact amounts combine; a bare amount matches either debit or credit. */
+/** Text and amount prefixes combine; an unsigned amount matches debit or credit. */
 internal object TransactionSearch {
     private fun normalized(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT).replace('−', '-').replace(' ', ' ').replace(' ', ' ')
@@ -20,19 +20,19 @@ internal object TransactionSearch {
         } else value = value.replace(',', '.')
         return value.takeIf { Regex("[+-]?[0-9]{1,18}(?:[.][0-9]{1,3})?").matches(it) }?.toBigDecimalOrNull()
     }
-    fun filter(rows: List<DemoTransaction>, query: String): List<DemoTransaction> {
+    fun filter(rows: List<DemoTransaction>, query: String, clearing: ClearingFilter = ClearingFilter.ANY): List<DemoTransaction> {
         val compact = grouping.replace(normalized(query)) { it.value.replace(Regex("[ \\u00a0\\u202f]"), "") }
         val tokens = compact.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val hasAmount = tokens.any { number(it) != null }
         val words = tokens.filterNot { hasAmount && it.matches(Regex("\\p{Sc}+")) }
-        if (words.isEmpty()) return rows
-        return rows.filter { row ->
-            val text = normalized((listOf(row.description, if (row.splits.isEmpty()) row.category else "", row.payment) + row.splits.flatMap { listOf(it.category, it.description) }).joinToString(" "))
+        if (words.isEmpty()) return rows.filter(clearing::accepts)
+        return rows.filter(clearing::accepts).filter { row ->
+            val text = normalized((listOf(row.description, if (row.peerId == null) row.merchant else "", if (row.splits.isEmpty()) row.category else "", row.payment) + row.splits.flatMap { listOf(it.category, it.description) }).joinToString(" "))
             words.all { word ->
                 word in text || number(word)?.let { amount ->
                     listOfNotNull(row.amount, row.originalAmount).any {
-                        if ('-' in word || '+' in word) it.compareTo(amount) == 0
-                        else it.abs().compareTo(amount.abs()) == 0
+                        val signMatches = when { '-' in word -> it.signum() < 0; '+' in word -> it.signum() > 0; else -> true }
+                        signMatches && it.abs().toPlainString().startsWith(amount.abs().toPlainString())
                     }
                 } == true
             }

@@ -16,7 +16,7 @@ internal class NavigationResume {
             val payload = JSONObject().put("version", 1).put("account", model.account.intValue)
                 .put("destination", model.destination.intValue).put("month", model.accountPeriod.month.toString())
                 .put("scope", model.accountPeriod.scope.name).put("current", model.accountPeriod.followsCurrent)
-                .put("query", model.searchQuery.take(200)).put("menu", model.operationsMenu.name)
+                .put("clearing", model.clearingFilter.name).put("query", model.searchQuery.take(200)).put("menu", model.operationsMenu.name)
                 .put("index", scroll.first.coerceIn(0, MAX_POSITION)).put("offset", scroll.second.coerceIn(0, MAX_POSITION))
                 .toString().toByteArray(Charsets.UTF_8)
             bytes = payload
@@ -38,11 +38,12 @@ internal class NavigationResume {
                     val month = YearMonth.parse(state.getString("month")); require(month.year in 1..9999)
                     val period = AccountPeriod(month, PeriodScope.valueOf(state.getString("scope")), state.getBoolean("current"))
                     val query = state.getString("query"); require(query.length <= 200)
+                    val clearing = ClearingFilter.valueOf(state.optString("clearing", "ANY"))
                     val menu = OperationsMenu.valueOf(state.getString("menu"))
                     val index = state.getInt("index"); val offset = state.getInt("offset")
                     require(index in 0..MAX_POSITION && offset in 0..MAX_POSITION)
                     account = selected; destination = screen
-                    model.accountPeriod = period; model.searchQuery = query; model.operationsMenu = menu
+                    model.accountPeriod = period; model.searchQuery = query; model.operationsMenu = menu; model.clearingFilter = clearing
                     model.pendingOperationsScroll = index to offset
                 }
             } catch (_: Exception) { /* Malformed navigation cannot prevent opening the ledger. */ }

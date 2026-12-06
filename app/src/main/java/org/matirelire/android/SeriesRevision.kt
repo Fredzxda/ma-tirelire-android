@@ -57,7 +57,7 @@ internal object SeriesRevision {
             amount = if (receiver) row.exchangeAmount ?: row.amount.negate() else row.amount,
             targetAmount = if (receiver && row.exchangeAmount != null) row.amount else row.exchangeAmount,
             originalCurrency = row.originalCurrency, originalAmount = row.originalAmount, fxRate = row.fxRate,
-            description = row.description, category = row.category, payment = row.payment, splits = row.splits, merchant = row.merchant,
+            description = row.description, category = row.category, payment = row.payment, splits = row.splits, merchant = if (draft.transferTarget == null) row.merchant else rule.merchant,
             until = until?.toString(), count = remaining?.let { rule.next + it },
             active = (rule.active || wasExhausted) && remaining != 0,
             scheduleBase = if (calendarChanged) rule.next else rule.scheduleBase,

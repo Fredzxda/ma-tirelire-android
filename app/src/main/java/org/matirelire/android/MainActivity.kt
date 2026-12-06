@@ -141,6 +141,7 @@ class DemoViewModel : ViewModel() {
     internal var operationsMenu by mutableStateOf(OperationsMenu.NONE)
     internal var accountPeriod by mutableStateOf(AccountPeriod())
     internal var searchQuery by mutableStateOf("")
+    internal var clearingFilter by mutableStateOf(ClearingFilter.ANY)
     internal var operationsScrollPosition: (() -> Pair<Int, Int>)? = null
     internal var pendingOperationsScroll: Pair<Int, Int>? = null
     internal val transactions = mutableStateListOf<DemoTransaction>()
@@ -381,7 +382,7 @@ class DemoViewModel : ViewModel() {
             amount = (row.originalAmount ?: row.amount).abs().toPlainString().replace('.', separator),
             inputCurrency = row.originalCurrency.orEmpty(),
             fxRate = (row.fxRate ?: row.exchangeAmount?.let { Fx.quotient(it.abs(), row.amount.abs()) })?.stripTrailingZeros()?.toPlainString()?.replace('.', separator).orEmpty(),
-            description = row.description, category = row.category, payment = row.payment, editingId = id, bank = row.bank, merchant = row.merchant,
+            description = row.description, category = row.category, payment = row.payment, editingId = id, bank = row.bank, merchant = if (row.peerId == null) row.merchant else "",
             splits = row.splits.map { SplitDraft(it.category, it.description, it.amount.toPlainString().replace('.', separator)) },
             repeatFrequency = rules.firstOrNull { it.id == row.seriesId }?.frequency ?: RepeatFrequency.NONE,
             repeatUntil = rules.firstOrNull { it.id == row.seriesId }?.until.orEmpty(),
@@ -420,6 +421,7 @@ class DemoViewModel : ViewModel() {
                 payment = next.payment.takeIf { it in paymentChoices }.orEmpty())
             if (!isTransferPayment(value.payment)) value = value.copy(transferTarget = null)
         }
+        if (value.transferTarget != null) value = value.copy(merchant = "", merchantEdited = false)
         draft = value; onChange?.invoke()
     }
     internal fun selectRepeatEnd(value: String?): Boolean {
@@ -435,6 +437,14 @@ class DemoViewModel : ViewModel() {
     internal fun cancelEntry() { draft = null; onChange?.invoke() }
 
     internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons)
+
+    /** Apply an already persisted cleanup without resetting the current navigation. */
+    internal fun applyPartyCleanup(data: LedgerData) {
+        transactions.clear(); transactions.addAll(data.transactions)
+        deferredForecasts.clear(); deferredForecasts.addAll(data.deferredForecasts)
+        rules.clear(); rules.addAll(data.rules)
+        draft = data.draft
+    }
 
     internal fun restoreData(data: LedgerData) {
         pendingAccountAction = null
@@ -468,6 +478,7 @@ class DemoViewModel : ViewModel() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
         searchQuery = ""
+        clearingFilter = ClearingFilter.ANY
         accountPeriod = AccountPeriod()
         operationsMenu = OperationsMenu.NONE
         transactionOrder = TransactionOrder.ORIGINAL
@@ -497,7 +508,7 @@ class DemoViewModel : ViewModel() {
             (row.originalCurrency != null && row.fxRate?.let { oldRate -> entryRate(current, row.originalCurrency, currencyCode(current.account), locale)?.compareTo(oldRate) } != 0) ||
             (row.originalAmount != null && Money.parseAmount(current.amount, locale, Fx.digits(requireNotNull(row.originalCurrency)))?.compareTo(row.originalAmount.abs()) != 0) ||
             (row.exchangeAmount != null && targetAmount(current, locale)?.compareTo(row.exchangeAmount.abs()) != 0) ||
-            current.description.trim() != row.description || current.merchant.trim() != row.merchant || current.category != row.category || current.payment != row.payment ||
+            current.description.trim() != row.description || (current.transferTarget == null && current.merchant.trim() != row.merchant) || current.category != row.category || current.payment != row.payment ||
             current.date.ifEmpty { row.date } != row.date || current.transferTarget != target || current.addingCategory || current.addingPayment ||
             Splits.parse(current.splits, amount, currencyCode(current.account), locale, categories) != row.splits
     }
@@ -587,7 +598,7 @@ class DemoViewModel : ViewModel() {
             previous?.cleared ?: false, peerId, previous?.seriesId, previous?.occurrence, !preparing, preparing || previous?.readyToConfirm == true,
             exchangeAmount = if (different) (if (current.income) requireNotNull(targetValue).negate() else targetValue) else null,
             originalCurrency = if (foreignOriginal) inputCode else null,
-            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized(), merchant = current.merchant.trim())
+            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized(), merchant = if (target == null) current.merchant.trim() else previous?.merchant.orEmpty())
         val nextRules = rules.toMutableList()
         val oldRule = previous?.seriesId?.let { id -> nextRules.firstOrNull { it.id == id } }
         if (oldRule == null && current.repeatFrequency != RepeatFrequency.NONE) {
@@ -946,6 +957,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(if (draft.editingId == null) R.string.new_transaction else R.string.edit_transaction),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        EntryHelp(draft, linked = toDelete?.peerId != null)
                         if (toDelete?.peerId != null) TextButton(onClick = { detach = true }) { Text(stringResource(R.string.currency_detach)) }
                         if (draft.editingId != null) IconButton(onClick = { confirmDelete = true }) {
                             Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.delete_action),
@@ -1041,35 +1053,39 @@ private fun EntryDirection(model: DemoViewModel, draft: EntryDraft) {
     }
 }
 
-/** Companion selectors keep most of each row available for financial input. */
+/** Compact rows, stacked only when available width or enlarged text requires it. */
 @Composable
 internal fun EntryFinancialFields(model: DemoViewModel, draft: EntryDraft) {
+    val linked = model.transactions.firstOrNull { it.id == draft.editingId }?.peerId != null
+    val transfer = model.isTransferPayment(draft.payment)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.3f
+        val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (stacked) {
                 EntryAmount(model, draft, Modifier.fillMaxWidth())
                 EntryAmountCurrency(model, draft, Modifier.fillMaxWidth())
-            } else Row(Modifier.fillMaxWidth().testTag("amount-currency-row"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                EntryAmount(model, draft, Modifier.weight(1f))
-                EntryAmountCurrency(model, draft, Modifier.width(96.dp))
+                EntryPayment(model, draft, Modifier.fillMaxWidth())
+                if (transfer) TransferTargetPicker(model, draft, linked)
+                EntryDescriptionSuggestions(model, draft, Modifier.fillMaxWidth())
+                if (draft.transferTarget == null) EntryParty(model, draft, Modifier.fillMaxWidth())
+            } else {
+                Row(Modifier.fillMaxWidth().testTag("amount-currency-payment-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                    EntryAmount(model, draft, Modifier.weight(1f))
+                    EntryAmountCurrency(model, draft, Modifier.width(80.dp))
+                    EntryPayment(model, draft, Modifier.width(112.dp))
+                }
+                if (transfer) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                        EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
+                        Box(Modifier.width(112.dp)) { TransferTargetPicker(model, draft, linked) }
+                    }
+                    if (draft.transferTarget == null) EntryParty(model, draft, Modifier.fillMaxWidth())
+                } else Row(Modifier.fillMaxWidth().testTag("description-party-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                    EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
+                    EntryParty(model, draft, Modifier.weight(0.8f))
+                }
             }
             EntryCurrencyFields(model, draft, showSelector = false)
-            if (stacked) {
-                EntryDescriptionSuggestions(model, draft, Modifier.fillMaxWidth())
-                EntryPayment(model, draft, Modifier.fillMaxWidth())
-            } else Row(Modifier.fillMaxWidth().testTag("description-payment-row"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
-                EntryPayment(model, draft, Modifier.width(128.dp))
-            }
-            PinnedLabelField(draft.merchant, { model.updateDraft(draft.copy(merchant = it, merchantEdited = true)) },
-                stringResource(R.string.entry_merchant), Modifier.fillMaxWidth().testTag("entry-merchant"), maxLength = 100)
-            val linked = model.transactions.firstOrNull { it.id == draft.editingId }?.peerId != null
-            if (model.isTransferPayment(draft.payment)) TransferTargetPicker(model, draft, linked)
-            if (draft.transferTarget != null) Text(stringResource(if (linked) R.string.transfer_edit_hint else R.string.transfer_conversion_hint),
-                style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -1334,11 +1350,10 @@ private fun EntryDate(model: DemoViewModel, draft: EntryDraft) {
 private fun TransferTargetPicker(model: DemoViewModel, draft: EntryDraft, linked: Boolean) {
     var expanded by remember { mutableStateOf(false) }
     Column {
-        Text(stringResource(R.string.transfer_target_label), style = MaterialTheme.typography.labelLarge)
         Box {
-            OutlinedButton(onClick = { expanded = true }, enabled = !linked, modifier = Modifier.fillMaxWidth()) {
-                Text(draft.transferTarget?.let { model.accountNames[it] } ?: stringResource(R.string.transfer_external))
-            }
+            EntryCompactSelector(stringResource(R.string.transfer_target_label),
+                draft.transferTarget?.let { model.accountNames[it] } ?: stringResource(R.string.transfer_external),
+                { expanded = true }, Modifier.fillMaxWidth().testTag("entry-transfer-target"), enabled = !linked)
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.transfer_external)) }, onClick = {
                     model.updateDraft(draft.copy(transferTarget = null)); expanded = false

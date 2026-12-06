@@ -69,8 +69,8 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
         PeriodScope.UNDATED -> stringResource(R.string.operations_undated_short)
         PeriodScope.MONTH -> periodTitle
     }
-    val visible = TransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery)
-    val listState = remember(account, period, model.searchQuery) {
+    val visible = TransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery, model.clearingFilter)
+    val listState = remember(account, period, model.searchQuery, model.clearingFilter) {
         val pending = model.pendingOperationsScroll
         model.pendingOperationsScroll = null
         LazyListState(pending?.first ?: 0, pending?.second ?: 0)
@@ -160,7 +160,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                             style = MaterialTheme.typography.labelSmall, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.testTag("menu-filter-caption"))
-                        if (entry == OperationsMenu.SEARCH && model.searchQuery.isNotBlank())
+                        if (entry == OperationsMenu.SEARCH && (model.searchQuery.isNotBlank() || model.clearingFilter != ClearingFilter.ANY))
                             Text(stringResource(R.string.operations_search_active), style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1, modifier = Modifier.testTag("menu-search-active")
                                     .semantics { contentDescription = model.searchQuery })
@@ -176,6 +176,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                         OutlinedTextField(value = model.searchQuery, onValueChange = { model.searchQuery = it.take(200) },
                             modifier = Modifier.weight(1f).testTag("operations-query"), singleLine = true,
                             placeholder = { Text(stringResource(R.string.operations_search_placeholder), style = MaterialTheme.typography.bodyMedium) })
+                        ClearingFilterSelector(model)
                         TextButton(onClick = { model.searchQuery = "" }, modifier = Modifier.testTag("operations-clear-query")) {
                             Text(stringResource(R.string.search_clear))
                         }
