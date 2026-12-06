@@ -64,12 +64,16 @@ class PartiesDeviceTest {
             onAccount={},onToggle={},onReconcile={},onEdit={},onNew={},model=m) } }
         ui.onNodeWithTag("operations-query").performTextInput("25")
         ui.onNodeWithTag("operation-1").assertExists();ui.onNodeWithTag("operation-2").assertExists()
-        ui.onNodeWithTag("operations-clearing-filter").performClick();ui.onNodeWithTag("clearing-UNCLEARED").performClick()
+        ui.onNodeWithTag("operations-clearing-filter").performClick();ui.onNodeWithTag("clearing-UNCLEARED").performScrollTo().assertIsDisplayed().performClick()
+        ui.runOnIdle { assertEquals(ClearingFilter.UNCLEARED,m.clearingFilter) }
+        ui.waitUntil(5_000) { ui.onAllNodesWithTag("operation-1").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithTag("operation-1").assertDoesNotExist();ui.onNodeWithTag("operation-2").assertExists()
-        ui.onNodeWithTag("operations-clearing-filter").performClick();ui.onNodeWithTag("clearing-CLEARED").performClick()
+        ui.onNodeWithTag("operations-clearing-filter").performClick();ui.onNodeWithTag("clearing-CLEARED").performScrollTo().assertIsDisplayed().performClick()
+        ui.runOnIdle { assertEquals(ClearingFilter.CLEARED,m.clearingFilter) }
+        ui.waitUntil(5_000) { ui.onAllNodesWithTag("operation-2").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithTag("operation-1").assertExists();ui.onNodeWithTag("operation-2").assertDoesNotExist()
         ui.runOnIdle { m.operationsMenu=OperationsMenu.NONE }
-        ui.onNodeWithTag("menu-search-active").assertExists()
+        ui.onNodeWithTag("menu-search-active", useUnmergedTree = true).assertExists()
         ui.onNodeWithTag("operation-2").assertDoesNotExist()
     }
 }

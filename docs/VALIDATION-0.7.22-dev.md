@@ -43,9 +43,13 @@ Résultats locaux : compilation des deux APK et lint réussis. 27 tests unitaire
 ciblés réussis (Parties : 4, nettoyage : 4, Merchant : 5, recherche : 8,
 navigation : 6). Dix plans du harnais vérifiés et les deux skills validés.
 APK produit : 0.7.22-dev, code 52.
-Installation et tests téléphone non effectués : ASUS absent de la vérification
-ADB bornée. Aucun test appareil exécuté ; les deux scénarios restent à lancer
-après reconnexion. CI non observée.
+Installation vérifiée sur ASUS : 0.7.22-dev (code 52). Les deux scénarios
+téléphone sont réussis et l’application a été relancée. Le scénario formulaire
+a passé lors du lancement du lot. Le scénario recherche a ensuite été rejoué
+seul après corrections du test : arbre sémantique non fusionné pour l’indicateur,
+défilement de l’option en paysage/clavier ouvert et attente du rendu filtré.
+Aucune modification du code applicatif après validation locale, aucun rejeu des
+tests unitaires inchangés ni du formulaire déjà passé. CI non observée.
 
 ## Vérifications utilisateur
 
