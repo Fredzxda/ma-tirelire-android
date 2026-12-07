@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version actuelle : 0.7.22-dev.** Le projet est en développement ; la parité
+**Version actuelle : 0.7.23-dev.** Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 
@@ -24,6 +24,7 @@ Android 12 minimum, téléphone et tablette, portrait/paysage, français et angl
 - Tiers facultatif pour dépenses et recettes, suggestions indépendantes et exclusion des virements internes.
 - Prévisions hors horizon différées lors de la réduction de l’anticipation, retour sans doublon.
 - Informations bancaires facultatives : date de valeur et numéro pour les paiements par chèque.
+- Chéquiers par compte : numéros proposés, réservation à la sauvegarde, changement et épuisement.
 - Pointage manuel et rapprochement guidé par solde cible, échéances à venir.
 - Recherche textuelle, par début de montant et pointage combinée à la période, tri, navigation mensuelle et historique.
 - Interface compacte avec menus contextuels, indépendante du pointage des séries.
@@ -45,7 +46,7 @@ et outils de maintenance font partie des lots restants avant 1.0.0.
 - [Feuille de route jusqu'à 1.0.0](docs/feuille-de-route-vers-1.0.0.md)
 - [Import bancaire prévu : CSV puis OFX/QIF et prévention des doublons](docs/import-releves-bancaires.md)
 - [Modèle visuel de la vue Opérations](docs/design/operations-proposition.md)
-- [Validation de la version actuelle](docs/VALIDATION-0.7.22-dev.md)
+- [Validation de la version actuelle](docs/VALIDATION-0.7.23-dev.md)
 
 La connexion bancaire directe et iOS sont des chantiers ultérieurs distincts.
 Les numéros de versions de la feuille de route sont un découpage proposé,

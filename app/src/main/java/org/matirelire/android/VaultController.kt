@@ -58,6 +58,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private val automaticUnlock = AutomaticUnlock()
     private var job: Job? = null
     private var authenticating = false
+    private val authenticationAttempts = AuthenticationAttempts()
     private var authenticationCancellation: CancellationSignal? = null
     var pickDirectory: (() -> Unit)? = null
     var pickRestore: (() -> Unit)? = null
@@ -125,6 +126,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         needsCode = false
         job?.cancel(); job = null
         busy = false
+        authenticationAttempts.invalidate()
         authenticationCancellation?.cancel(); authenticationCancellation = null
         authenticating = false
         pendingInner?.fill(0); pendingInner = null
@@ -153,11 +155,23 @@ class VaultController(application: Application) : AndroidViewModel(application) 
 
     private fun authenticate(activity: FragmentActivity, cipher: Cipher,
         onSuccess: (Cipher) -> Unit, onFailure: () -> Unit = {}) {
-        val ticket = epoch
+        val ticket = authenticationAttempts.begin()
+        error = null
+        feedback = null
         authenticating = true
         busy = true
+        var failed = false
+        fun releaseFailure() {
+            if (!failed) { failed = true; onFailure() }
+        }
+        fun finishAttempt(): Boolean {
+            if (!authenticationAttempts.finish(ticket)) return false
+            authenticating = false; busy = false; authenticationCancellation = null
+            return true
+        }
         val callback = object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    if (!authenticationAttempts.isCurrent(ticket)) { releaseFailure(); return }
                     val creating = !exists
                     activity.lifecycleScope.launch {
                         var completed = false
@@ -165,13 +179,12 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                             // Credential UI can deliver its result before the host resumes.
                             // Wait for visibility instead of discarding a legitimate result.
                             activity.lifecycle.withStateAtLeast(Lifecycle.State.RESUMED) {
-                                if (ticket == epoch) {
-                                    authenticating = false; busy = false; authenticationCancellation = null
+                                if (finishAttempt()) {
                                     // Some credential implementations omit the returned CryptoObject.
                                     // Reuse the EXACT operation passed to Android: Keystore still
                                     // enforces authentication on doFinal, so no boolean bypass exists.
-                                    onSuccess(result.cryptoObject?.cipher ?: cipher)
                                     completed = true
+                                    onSuccess(result.cryptoObject?.cipher ?: cipher)
                                 }
                             }
                         } catch (failure: CancellationException) {
@@ -182,16 +195,16 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                             message(if (creating) R.string.vault_create_error else R.string.vault_unlock_error)
                         } finally {
                             if (!completed) {
-                                onFailure()
-                                authenticating = false; busy = false; authenticationCancellation = null
+                                releaseFailure()
+                                finishAttempt()
                             }
                         }
                     }
                 }
                 override fun onAuthenticationError(code: Int, text: CharSequence) {
-                    authenticating = false; busy = false; authenticationCancellation = null
-                    onFailure()
-                    if (ticket == epoch) message(R.string.vault_auth_cancelled)
+                    val current = finishAttempt()
+                    releaseFailure()
+                    if (current) message(R.string.vault_auth_cancelled)
                 }
             }
         // Use the platform API supported by our minimum Android 12. Both choices
@@ -206,7 +219,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
             nativePrompt.authenticate(BiometricPrompt.CryptoObject(cipher), cancellation,
                 ContextCompat.getMainExecutor(activity), callback)
         } catch (e: Exception) {
-            authenticating = false; busy = false; authenticationCancellation = null; onFailure(); throw e
+            finishAttempt(); releaseFailure(); throw e
         }
     }
 
@@ -258,6 +271,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     fun unlock(activity: FragmentActivity) {
         if (!exists || unlocked || busy || authenticating) return
         error = null
+        feedback = null
         try {
             val bytes = store.readEnvelope()
             val cipher = KeyEnvelope.prepareDecryption(wrappingKey(), bytes)

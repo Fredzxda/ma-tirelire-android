@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Parties for expenses and income, independent suggestions and no party on new internal transfers. Compact entry rows. Search by amount prefix and filter by clearing status.</string>
-    <string name="release_notes_tests">Choose a party and check that other fields stay empty. Check portrait and landscape entry, and Other account below Payment. Search 25 to find 25.75, then filter Cleared or Uncleared. Explanations are in Information.</string>
+    <string name="release_notes_changes">Chequebooks per account: number ranges, active book, proposed next number and exhaustion tracking. Reserved numbers cannot be reused after deletion. Fixed an old cancellation message appearing after a successful unlock.</string>
+    <string name="release_notes_tests">Create a chequebook in Settings and choose Cheque for an expense. Cancel and try again: the number should stay the same. Save and check the next number. Cancel Android authentication, retry successfully and check that no old cancellation message appears.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>
@@ -222,4 +222,18 @@
     <string name="party_cleanup_backup_required">Old internal-transfer parties are hidden. Configure and create a backup to allow their removal.</string>
     <string name="party_cleanup_success">Verified backup created. Old internal-transfer parties have been removed.</string>
     <string name="party_cleanup_deferred">Backup created. The vault changed during backup: party cleanup was postponed.</string>
+    <string name="books_title">Chequebooks</string>
+    <string name="books_book">Chequebook</string>
+    <string name="books_name">Chequebook name</string>
+    <string name="books_first">First number</string>
+    <string name="books_last">Last number</string>
+    <string name="books_add">Add and use</string>
+    <string name="books_use">Use this chequebook</string>
+    <string name="books_active">Active chequebook</string>
+    <string name="books_next">Next number: %1$s</string>
+    <string name="books_exhausted">Chequebook exhausted</string>
+    <string name="books_manual">Manual entry</string>
+    <string name="books_invalid">Check the name and numbers: 1 to 10,000 cheques, with no overlapping range on this account.</string>
+    <string name="books_number_invalid">Number already used, reserved, outside the range or chequebook exhausted. Check the number or choose another book.</string>
+    <string name="books_information">A chequebook belongs to one account and proposes the next number for cheque expenses. Numbers are reserved only when saving; cancelling an entry consumes none. Deleting a transaction never frees reserved numbers. Entering a higher number also reserves skipped numbers. A number inside a known range is assigned to that book, including in manual entry. Received cheques and generated recurring forecasts consume no number. Books are kept in the encrypted vault and backups.</string>
 </resources>

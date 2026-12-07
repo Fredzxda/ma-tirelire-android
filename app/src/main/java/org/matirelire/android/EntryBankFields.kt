@@ -17,7 +17,7 @@ import java.time.LocalDate
 /** Optional, memory-only editor state; financial values belong to the encrypted draft. */
 @Composable
 internal fun EntryBankFields(model: DemoViewModel, draft: EntryDraft) {
-    var open by referenceMemory(model,"bank-fields-${draft.editingId ?: "new"}-open") { draft.bank.valueDate.isNotEmpty() || (isChequePayment(draft.payment) && draft.bank.chequeNumber.isNotEmpty()) }
+    var open by referenceMemory(model,"bank-fields-${draft.editingId ?: "new"}-open-${isChequePayment(draft.payment)}") { draft.bank.chequebookId != null || draft.bank.valueDate.isNotEmpty() || (isChequePayment(draft.payment) && draft.bank.chequeNumber.isNotEmpty()) }
     val context=LocalContext.current
     val locale=LocalConfiguration.current.locales[0]
     val valueLabel=stringResource(R.string.bank_value_date)
@@ -37,8 +37,10 @@ internal fun EntryBankFields(model: DemoViewModel, draft: EntryDraft) {
                 show();window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
         },Modifier.fillMaxWidth().testTag("bank-value-date"))
+        if (isChequePayment(draft.payment)) EntryChequebook(model,draft)
         if (isChequePayment(draft.payment)) PinnedLabelField(draft.bank.chequeNumber,{model.updateDraft(draft.copy(bank=draft.bank.copy(chequeNumber=it)))},stringResource(R.string.bank_cheque_number),
             Modifier.fillMaxWidth().testTag("bank-cheque-number"),maxLength=40)
 
     }
+    if(model.chequeProblem) Text(stringResource(R.string.books_number_invalid),color=MaterialTheme.colorScheme.error)
 }

@@ -152,6 +152,9 @@ class DemoViewModel : ViewModel() {
     internal var onChange: (() -> Unit)? = null
     internal val archivedAccounts = androidx.compose.runtime.mutableStateListOf<Int>()
     internal var pendingAccountAction by mutableStateOf<AccountAction?>(null)
+    internal val chequebooks = mutableStateListOf<Chequebook>()
+    internal var chequeProblem by mutableStateOf(false)
+        private set
     internal val accountCurrencies = mutableStateListOf<String>()
     internal val localRates = androidx.compose.runtime.mutableStateMapOf<String, String>()
     internal val accountNames = mutableStateListOf<String>()
@@ -366,6 +369,7 @@ class DemoViewModel : ViewModel() {
 
     internal fun beginEntry(today: java.time.LocalDate = java.time.LocalDate.now()) {
         if (draft == null) {
+            chequeProblem = false
             if (isArchived(account.intValue)) return
             referenceUiStates.keys.removeAll { it.startsWith("entry-category") }
             draft = EntryDraft(account = account.intValue, date = today.toString())
@@ -411,6 +415,7 @@ class DemoViewModel : ViewModel() {
 
     internal fun updateDraft(next: EntryDraft) {
         val previous = draft ?: return
+        chequeProblem = false
         var value = next.copy(attempted = false)
         if (previous.account != next.account || previous.transferTarget != next.transferTarget)
             value = value.copy(inputCurrency = "", fxRate = "")
@@ -421,6 +426,10 @@ class DemoViewModel : ViewModel() {
                 payment = next.payment.takeIf { it in paymentChoices }.orEmpty())
             if (!isTransferPayment(value.payment)) value = value.copy(transferTarget = null)
         }
+        if (value.bank.chequebookId != null && (previous.account != value.account || value.income || value.transferTarget != null || !isChequePayment(value.payment)))
+            value = value.copy(bank = value.bank.copy(chequebookId = null, chequeNumber = if(previous.account != value.account) "" else value.bank.chequeNumber))
+        if (value.bank.chequeNumber.isBlank() && (previous.payment != value.payment || previous.account != value.account || previous.income != value.income))
+            value = Chequebooks.propose(value, chequebooks, transactions + deferredForecasts)
         if (value.transferTarget != null) value = value.copy(merchant = "", merchantEdited = false)
         draft = value; onChange?.invoke()
     }
@@ -434,9 +443,9 @@ class DemoViewModel : ViewModel() {
         updateDraft(current.copy(repeatUntil = value.orEmpty(), repeatCount = if (value == null) current.repeatCount else ""))
         return true
     }
-    internal fun cancelEntry() { draft = null; onChange?.invoke() }
+    internal fun cancelEntry() { chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons)
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList())
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -449,6 +458,7 @@ class DemoViewModel : ViewModel() {
     internal fun restoreData(data: LedgerData) {
         pendingAccountAction = null
         referenceUiStates.clear()
+        chequebooks.clear(); chequebooks.addAll(data.chequebooks); chequeProblem = false
         transactions.clear(); transactions.addAll(data.transactions)
         deferredForecasts.clear(); deferredForecasts.addAll(data.deferredForecasts)
         archivedAccounts.clear(); archivedAccounts.addAll(data.archivedAccounts.sorted())
@@ -477,6 +487,7 @@ class DemoViewModel : ViewModel() {
     internal fun clearSensitive() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
+        chequebooks.clear(); chequeProblem = false
         searchQuery = ""
         clearingFilter = ClearingFilter.ANY
         accountPeriod = AccountPeriod()
@@ -544,7 +555,10 @@ class DemoViewModel : ViewModel() {
 
     internal fun saveEntry(locale: Locale, date: String, scope: SeriesEditScope = SeriesEditScope.CURRENT,
         today: java.time.LocalDate = java.time.LocalDate.now()): Boolean {
-        val current = completedDescriptionDraft(draft ?: return false)
+        chequeProblem = false
+        val initial = draft ?: return false
+        val completed = completedDescriptionDraft(initial)
+        val current = if (completed.payment != initial.payment) Chequebooks.propose(completed, chequebooks, transactions + deferredForecasts) else completed
         if (isArchived(current.account) || current.transferTarget?.let(::isArchived) == true) return false
         if (current == draft && seriesOnlyEdit(locale)) return saveSeriesOnly(today)
         val old = transactions.firstOrNull { it.id == current.editingId }
@@ -591,6 +605,9 @@ class DemoViewModel : ViewModel() {
         if (previous != null && target != null && peer == null && (nextId <= 0 || nextId == Long.MAX_VALUE)) return false
         val rowId = previous?.id ?: nextId
         val peerId = if (target == null) null else peer?.id ?: (if (previous == null) nextId + 1 else nextId)
+        val reservation = Chequebooks.reserve(chequebooks.toList(), transactions + deferredForecasts, current, previous) ?: run {
+            chequeProblem = true; draft = current.copy(attempted = true); return false
+        }
         var row = DemoTransaction(rowId,
             current.account, current.description.trim(), if (current.income) amount else amount.negate(),
             storedCategory, current.payment,
@@ -598,7 +615,7 @@ class DemoViewModel : ViewModel() {
             previous?.cleared ?: false, peerId, previous?.seriesId, previous?.occurrence, !preparing, preparing || previous?.readyToConfirm == true,
             exchangeAmount = if (different) (if (current.income) requireNotNull(targetValue).negate() else targetValue) else null,
             originalCurrency = if (foreignOriginal) inputCode else null,
-            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = current.bank.normalized(), merchant = if (target == null) current.merchant.trim() else previous?.merchant.orEmpty())
+            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = reservation.bank, merchant = if (target == null) current.merchant.trim() else previous?.merchant.orEmpty())
         val nextRules = rules.toMutableList()
         val oldRule = previous?.seriesId?.let { id -> nextRules.firstOrNull { it.id == id } }
         if (oldRule == null && current.repeatFrequency != RepeatFrequency.NONE) {
@@ -641,8 +658,9 @@ class DemoViewModel : ViewModel() {
             if (peerIndex == null) nextRows.add(counterpart) else nextRows[peerIndex] = counterpart
         }
         // Validate the complete pair before exposing it or invoking persistence.
-        val checked = SnapshotCodec.encode(exportData().copy(transactions = nextRows, draft = null, rules = nextRules))
+        val checked = SnapshotCodec.encode(exportData().copy(transactions = nextRows, draft = null, rules = nextRules, chequebooks = reservation.books))
         checked.fill(0)
+        chequebooks.clear(); chequebooks.addAll(reservation.books)
         transactions.clear(); transactions.addAll(nextRows)
         rules.clear(); rules.addAll(nextRules); recurrenceEpoch++
         account.intValue = current.account
@@ -876,6 +894,7 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
                 Text(stringResource(R.string.order_hint), style = MaterialTheme.typography.bodySmall)
             }
         }
+        ChequebookSettings(model)
         CurrencySettings(model)
         AnticipationSettings(model, enabled = !vault.busy)
         Card(Modifier.fillMaxWidth()) {
@@ -989,7 +1008,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                                 EntryBankFields(model, draft)
                                 EntryRepeat(model, draft)
                                 if (model.limitReached) Text(stringResource(R.string.vault_data_limit), color = MaterialTheme.colorScheme.error)
-                                if (draft.attempted) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
+                                if (draft.attempted && !model.chequeProblem) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     } else {
@@ -1001,7 +1020,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                                 EntryBankFields(model, draft)
                             EntryRepeat(model, draft)
                             if (model.limitReached) Text(stringResource(R.string.vault_data_limit), color = MaterialTheme.colorScheme.error)
-                            if (draft.attempted) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
+                            if (draft.attempted && !model.chequeProblem) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

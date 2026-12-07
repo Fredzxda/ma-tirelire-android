@@ -31,7 +31,6 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.7.23-dev | Chéquiers | Numérotation, changement et épuisement des chéquiers, sans réutilisation silencieuse des numéros. |
 | 0.7.24-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
@@ -271,3 +270,14 @@ chiffrée vérifiée ; sans sauvegarde, elles restent masquées. Recherche par d
 de montant et pointage combinés au texte et à la période. Formulaire compact et
 explications dans Informations. Chéquiers décalés en 0.7.23-dev, dates de valeur
 en 0.7.24-dev. Les statistiques utiliseront le tiers comme dimension en 0.8.6-dev.
+
+## 0.7.23-dev — chéquiers et reprise de l’authentification
+
+Chéquiers par compte, plage et zéros initiaux, chéquier actif, prochain numéro
+proposé, réservation seulement lors de l’enregistrement et épuisement. Les
+numéros réservés ne sont jamais libérés par suppression. Numéros des chèques
+reçus distincts des chéquiers personnels ; prévisions sans numéro automatique.
+Conservation chiffrée et sauvegarde versionnée (format 20 lorsqu’un chéquier existe).
+Le message d’une authentification annulée est effacé au nouvel essai ; un retour
+d’un ancien prompt ne peut pas modifier la tentative courante.
+La prochaine évolution fonctionnelle reste la 0.7.24-dev : règles de date de valeur.
