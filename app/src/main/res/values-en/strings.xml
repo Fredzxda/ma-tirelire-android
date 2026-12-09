@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Chequebooks per account: number ranges, active book, proposed next number and exhaustion tracking. Reserved numbers cannot be reused after deletion. Fixed an old cancellation message appearing after a successful unlock.</string>
-    <string name="release_notes_tests">Create a chequebook in Settings and choose Cheque for an expense. Cancel and try again: the number should stay the same. Save and check the next number. Cancel Android authentication, retry successfully and check that no old cancellation message appears.</string>
+    <string name="release_notes_changes">Local value-date rules by payment method and direction, calendar or working days, with a configurable calendar. Explicit proposals preserve manual dates. Resume without unlocking after less than 30 seconds away; screen off or expired delay closes the vault.</string>
+    <string name="release_notes_tests">Set a value-date rule in Settings and accept its proposal on an entry with no value date. Check that manual dates stay unchanged. Switch apps and return after 5 seconds, then after more than 30 seconds. Turn the screen off too: unlocking must then be required.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>

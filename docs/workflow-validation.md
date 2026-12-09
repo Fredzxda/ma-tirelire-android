@@ -6,6 +6,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 
 | Changement | Suite | Tests sur téléphone |
 |---|---|---|
+| Dates de valeur et reprise de session | ValueDates | 2 tests de composants synthétiques ; délai en tests JVM |
 | Chéquiers et nouvelle tentative Android | Chequebooks | 2 tests de chéquiers ; authentification réelle par Frédéric |
 | Tiers, formulaire compact, pointage et nettoyage après sauvegarde | Parties | 2 tests de composants ciblés |
 | Vendeur, suggestions et compatibilité sauvegarde | Merchant | 1 test de formulaire portrait/paysage |

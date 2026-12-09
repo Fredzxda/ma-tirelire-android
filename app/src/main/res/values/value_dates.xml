@@ -1,0 +1,12 @@
+<resources>
+    <string name="value_rules">Dates de valeur</string>
+    <string name="value_information">Informations</string>
+    <string name="value_info">Chaque règle locale concerne un moyen de paiement et un sens. Aucun délai bancaire n’est fourni. Le délai (−365 à +365) part de la date de l’opération, sans compter ce jour. Zéro conserve ce jour, même fermé. En jours ouvrés, les jours de semaine cochés et les dates exclues ne comptent pas ; au moins un jour de semaine doit rester ouvert. Les délais calendaires ignorent ce calendrier. La proposition reste à vérifier et s’applique uniquement sur demande à une date de valeur vide. Une saisie manuelle est conservée. Changer les règles ne recalcule jamais les opérations enregistrées ; les virements internes ne reçoivent pas de proposition.</string>
+    <string name="value_enabled">Règle active</string>
+    <string name="value_delay">Délai : %1$d jours</string>
+    <string name="value_working">Jours ouvrés</string>
+    <string name="value_closed_weekdays">Jours de semaine non ouvrés</string>
+    <string name="value_closed_dates">Dates non ouvrées</string>
+    <string name="value_add_date">Ajouter une date</string>
+    <string name="value_apply">Proposer : %1$s</string>
+</resources>

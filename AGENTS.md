@@ -70,3 +70,10 @@
   les résultats de tâches Gradle inchangées, ne pas relancer après documentation
   seule. Logs sur disque, ne remonter que bilan et erreurs pertinentes. Éviter
   les sous-agents pour petites évolutions ; contexte minimal si délégation utile.
+
+- Reprise courte décidée le 9 décembre 2026 : masque immédiat de l’interface,
+  session authentifiée gardée seulement en mémoire pour une absence strictement
+  inférieure à 30 s. Horloge monotone, contrôle avant réaffichage, fermeture sur
+  écran éteint/verrouillage du téléphone et après expiration. Aucun droit de
+  reprise persisté après mort du processus. Les tests de délai utilisent une
+  horloge simulée ; ne pas multiplier les attentes sur téléphone.

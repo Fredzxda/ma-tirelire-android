@@ -31,7 +31,6 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.7.24-dev | Règles de date de valeur | Délais associés aux moyens de paiement, calendriers et dates proposées à vérifier. |
 | 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
@@ -281,3 +280,15 @@ Conservation chiffrée et sauvegarde versionnée (format 20 lorsqu’un chéquie
 Le message d’une authentification annulée est effacé au nouvel essai ; un retour
 d’un ancien prompt ne peut pas modifier la tentative courante.
 La prochaine évolution fonctionnelle reste la 0.7.24-dev : règles de date de valeur.
+
+## 0.7.24-dev — dates de valeur et reprise rapide
+
+Règles locales par moyen de paiement et sens, délai calendaire ou ouvré, jours
+hebdomadaires et dates exclues personnalisables. Proposition explicite seulement
+sur date de valeur vide ; aucune réécriture de l’historique ni des dates manuelles.
+Calendrier partagé dans le coffre, aucune règle bancaire prédéfinie.
+
+Reprise sans nouvelle authentification avant 30 s d’absence, en conservant la
+session en mémoire et l’interface masquée. Écran éteint ou délai expiré ferme le
+coffre ; contrôle de l’horloge monotone avant tout réaffichage. Prochain lot :
+0.8.0-dev, modèles de saisie et macros.

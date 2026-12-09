@@ -24,9 +24,18 @@ import java.util.Date
 /** The gate is never a cosmetic pause screen: only the controller can open it. */
 @Composable
 fun VaultGate(controller: VaultController, activity: FragmentActivity, content: @Composable () -> Unit) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner,controller) {
+        val observer = LifecycleEventObserver { _, event -> when(event) {
+            Lifecycle.Event.ON_PAUSE -> controller.onBackground()
+            else -> Unit
+        } }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     // Await RESUMED, including after the SAF picker. Controller state survives
     // rotation and suppresses repeated prompts after cancellation/authentication.
-    LaunchedEffect(controller.unlockGeneration, controller.unlocked, controller.busy, controller.needsCode, controller.exists) {
+    LaunchedEffect(controller.unlockGeneration, controller.unlocked, controller.busy, controller.needsCode, controller.exists, controller.concealed) {
         activity.lifecycle.withStateAtLeast(Lifecycle.State.RESUMED) {
             controller.unlockAutomatically(activity)
         }
@@ -42,64 +51,66 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
         controller.pickDirectory = { directoryPicker.launch(null) }
         controller.pickRestore = { restorePicker.launch(arrayOf("*/*")) }
     }
-    controller.feedback?.let { message ->
-        if (controller.unlocked || !controller.exists) {
-            AlertDialog(onDismissRequest = controller::dismissFeedback,
-                text = { Text(stringResource(message)) },
-                confirmButton = { TextButton(onClick = controller::dismissFeedback) { Text(stringResource(android.R.string.ok)) } })
+    VaultSessionMask(controller.concealed) {
+        controller.feedback?.let { message ->
+            if (controller.unlocked || !controller.exists) {
+                AlertDialog(onDismissRequest = controller::dismissFeedback,
+                    text = { Text(stringResource(message)) },
+                    confirmButton = { TextButton(onClick = controller::dismissFeedback) { Text(stringResource(android.R.string.ok)) } })
+            }
         }
-    }
-    if (controller.unlocked) {
-        content()
-        return
-    }
-    var code by remember { mutableStateOf("") }
-    var confirmation by remember { mutableStateOf("") }
-    ClearSecretsOnStop { code = ""; confirmation = "" }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
-                .verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
-            PrototypeNote()
-            if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            when {
-                controller.needsCode -> {
-                    Text(stringResource(R.string.vault_extra_required))
-                    SecretField(code, { code = it }, R.string.vault_extra_code, !controller.busy)
-                    Button(onClick = { controller.submitExtraCode(code); code = "" },
-                        enabled = !controller.busy && code.isNotBlank()) {
-                        Text(stringResource(R.string.vault_continue))
+        if (controller.unlocked) {
+            content()
+            return@VaultSessionMask
+        }
+        var code by remember { mutableStateOf("") }
+        var confirmation by remember { mutableStateOf("") }
+        ClearSecretsOnStop { code = ""; confirmation = "" }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+                    .verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.headlineMedium)
+                PrototypeNote()
+                if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                when {
+                    controller.needsCode -> {
+                        Text(stringResource(R.string.vault_extra_required))
+                        SecretField(code, { code = it }, R.string.vault_extra_code, !controller.busy)
+                        Button(onClick = { controller.submitExtraCode(code); code = "" },
+                            enabled = !controller.busy && code.isNotBlank()) {
+                            Text(stringResource(R.string.vault_continue))
+                        }
                     }
-                }
-                !controller.exists && controller.restorePending -> {
-                    RestorePicker(controller)
-                    RestoreForm(controller, activity)
-                }
-                controller.exists -> {
-                    Text(stringResource(R.string.vault_locked_description))
-                    if (controller.restorePending) Text(stringResource(R.string.vault_restore_unlock_first))
-                    else if (controller.directorySelected) Text(stringResource(R.string.vault_directory_unlock_first))
-                    Button(onClick = { controller.unlock(activity) }, enabled = !controller.busy) {
-                        Text(stringResource(R.string.vault_unlock_phone))
+                    !controller.exists && controller.restorePending -> {
+                        RestorePicker(controller)
+                        RestoreForm(controller, activity)
                     }
-                }
-                else -> {
-                    Text(stringResource(R.string.vault_create_description))
-                    Text(stringResource(R.string.vault_optional_code_hint), style = MaterialTheme.typography.bodySmall)
-                    SecretField(code, { code = it }, R.string.vault_optional_code, !controller.busy)
-                    if (code.isNotEmpty()) SecretField(confirmation, { confirmation = it }, R.string.vault_confirm_code, !controller.busy)
-                    val codeMatches = code.isEmpty() || code == confirmation
-                    if (!codeMatches && confirmation.isNotEmpty()) Text(stringResource(R.string.vault_mismatch), color = MaterialTheme.colorScheme.error)
-                    Button(onClick = { controller.create(activity, code); code = ""; confirmation = "" },
-                        enabled = !controller.busy && codeMatches) {
-                        Text(stringResource(R.string.vault_create))
+                    controller.exists -> {
+                        Text(stringResource(R.string.vault_locked_description))
+                        if (controller.restorePending) Text(stringResource(R.string.vault_restore_unlock_first))
+                        else if (controller.directorySelected) Text(stringResource(R.string.vault_directory_unlock_first))
+                        Button(onClick = { controller.unlock(activity) }, enabled = !controller.busy) {
+                            Text(stringResource(R.string.vault_unlock_phone))
+                        }
                     }
-                    OutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
-                        Text(stringResource(R.string.vault_restore_pick))
+                    else -> {
+                        Text(stringResource(R.string.vault_create_description))
+                        Text(stringResource(R.string.vault_optional_code_hint), style = MaterialTheme.typography.bodySmall)
+                        SecretField(code, { code = it }, R.string.vault_optional_code, !controller.busy)
+                        if (code.isNotEmpty()) SecretField(confirmation, { confirmation = it }, R.string.vault_confirm_code, !controller.busy)
+                        val codeMatches = code.isEmpty() || code == confirmation
+                        if (!codeMatches && confirmation.isNotEmpty()) Text(stringResource(R.string.vault_mismatch), color = MaterialTheme.colorScheme.error)
+                        Button(onClick = { controller.create(activity, code); code = ""; confirmation = "" },
+                            enabled = !controller.busy && codeMatches) {
+                            Text(stringResource(R.string.vault_create))
+                        }
+                        OutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
+                            Text(stringResource(R.string.vault_restore_pick))
+                        }
                     }
                 }
             }

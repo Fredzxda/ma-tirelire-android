@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Chéquiers par compte : plage de numéros, chéquier actif, prochain numéro proposé et suivi de l’épuisement. Les numéros réservés ne sont pas réutilisés après suppression. Correction du message d’authentification annulée après un déverrouillage réussi.</string>
-    <string name="release_notes_tests">Dans Réglages, créez un chéquier puis choisissez Chèque pour une dépense. Annulez puis recommencez : le numéro doit rester le même. Enregistrez puis vérifiez le suivant. Annulez une authentification, recommencez puis validez : aucun ancien message d’annulation ne doit apparaître.</string>
+    <string name="release_notes_changes">Règles locales de date de valeur par moyen de paiement et sens, en jours calendaires ou ouvrés. Calendrier personnalisable, proposition à accepter et dates manuelles conservées. Reprise sans déverrouillage après une absence de moins de 30 secondes ; écran éteint ou délai expiré : coffre fermé.</string>
+    <string name="release_notes_tests">Dans Réglages, définissez une règle puis utilisez Proposer dans les informations bancaires d’une opération sans date de valeur. Vérifiez qu’une date manuelle reste intacte. Changez d’application puis revenez après 5 secondes, puis après plus de 30 secondes. Éteignez aussi l’écran : le déverrouillage doit alors être demandé.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>

@@ -37,6 +37,11 @@ internal fun EntryBankFields(model: DemoViewModel, draft: EntryDraft) {
                 show();window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
         },Modifier.fillMaxWidth().testTag("bank-value-date"))
+        ValueDates.propose(draft, model.valueDateSettings)?.let { proposed ->
+            TextButton(onClick={model.acceptValueDateProposal()},modifier=Modifier.testTag("value-date-proposal")) {
+                Text(stringResource(R.string.value_apply,OperationDates.display(proposed,locale)))
+            }
+        }
         if (isChequePayment(draft.payment)) EntryChequebook(model,draft)
         if (isChequePayment(draft.payment)) PinnedLabelField(draft.bank.chequeNumber,{model.updateDraft(draft.copy(bank=draft.bank.copy(chequeNumber=it)))},stringResource(R.string.bank_cheque_number),
             Modifier.fillMaxWidth().testTag("bank-cheque-number"),maxLength=40)

@@ -85,7 +85,10 @@ internal fun DemoViewModel.saveReference(category: Boolean, old: String, name: S
             if (category) payments else nextNames, openings.indices, transfer) }.isFailure) return false
     rewriteReference(category, old, next)
     names[names.indexOf(old)] = next
-    if (!category) renameTransferPayment(old, next)
+    if (!category) {
+        renameTransferPayment(old, next)
+        valueDateSettings = valueDateSettings.copy(rules = valueDateSettings.rules.map { if (it.payment == old) it.copy(payment = next) else it })
+    }
     referenceOptions.clear(); referenceOptions.putAll(metadata)
     onChange?.invoke()
     return true
@@ -105,6 +108,14 @@ internal fun DemoViewModel.removeReference(category: Boolean, name: String, repl
     if (category) metadata.replaceAll { _, value -> if (value.parent == name) value.copy(parent = parent) else value }
     if (replacement != null) rewriteReference(category, name, replacement)
     names.remove(name)
+    if (!category) {
+        // Existing replacement rules win; otherwise carry each direction over.
+        val retained = valueDateSettings.rules.filterNot { it.payment == name }
+        val moved = if (replacement == null) emptyList() else valueDateSettings.rules.filter { source ->
+            source.payment == name && retained.none { it.payment == replacement && it.income == source.income }
+        }.map { it.copy(payment = replacement) }
+        valueDateSettings = valueDateSettings.copy(rules = retained + moved)
+    }
     referenceOptions.clear(); referenceOptions.putAll(metadata)
     onChange?.invoke()
     return true

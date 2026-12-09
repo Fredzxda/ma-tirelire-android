@@ -1,0 +1,12 @@
+<resources>
+    <string name="value_rules">Value dates</string>
+    <string name="value_information">Information</string>
+    <string name="value_info">Each local rule applies to one payment method and direction. No bank delays are supplied. The delay (−365 to +365) starts at the operation date, excluding that day. Zero keeps that day, even when closed. Working days skip checked weekdays and excluded dates; at least one weekday must remain open. Calendar delays ignore this calendar. Check each suggestion before applying it explicitly to an empty value date. Manual dates are preserved. Changing rules never recalculates saved operations; internal transfers receive no suggestion.</string>
+    <string name="value_enabled">Rule enabled</string>
+    <string name="value_delay">Delay: %1$d days</string>
+    <string name="value_working">Working days</string>
+    <string name="value_closed_weekdays">Closed weekdays</string>
+    <string name="value_closed_dates">Closed dates</string>
+    <string name="value_add_date">Add date</string>
+    <string name="value_apply">Suggest: %1$s</string>
+</resources>

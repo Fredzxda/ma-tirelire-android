@@ -75,6 +75,13 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (::vault.isInitialized) {
+            if (isTopResumedActivity) vault.onForeground() else vault.onBackground()
+        }
+    }
+
     override fun onStop() {
         if (!isChangingConfigurations && ::vault.isInitialized) vault.onBackground()
         super.onStop()
@@ -152,6 +159,7 @@ class DemoViewModel : ViewModel() {
     internal var onChange: (() -> Unit)? = null
     internal val archivedAccounts = androidx.compose.runtime.mutableStateListOf<Int>()
     internal var pendingAccountAction by mutableStateOf<AccountAction?>(null)
+    internal var valueDateSettings by mutableStateOf(ValueDateSettings())
     internal val chequebooks = mutableStateListOf<Chequebook>()
     internal var chequeProblem by mutableStateOf(false)
         private set
@@ -445,7 +453,7 @@ class DemoViewModel : ViewModel() {
     }
     internal fun cancelEntry() { chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList())
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings)
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -458,6 +466,7 @@ class DemoViewModel : ViewModel() {
     internal fun restoreData(data: LedgerData) {
         pendingAccountAction = null
         referenceUiStates.clear()
+        valueDateSettings = data.valueDateSettings
         chequebooks.clear(); chequebooks.addAll(data.chequebooks); chequeProblem = false
         transactions.clear(); transactions.addAll(data.transactions)
         deferredForecasts.clear(); deferredForecasts.addAll(data.deferredForecasts)
@@ -487,6 +496,7 @@ class DemoViewModel : ViewModel() {
     internal fun clearSensitive() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
+        valueDateSettings = ValueDateSettings()
         chequebooks.clear(); chequeProblem = false
         searchQuery = ""
         clearingFilter = ClearingFilter.ANY
@@ -894,6 +904,7 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
                 Text(stringResource(R.string.order_hint), style = MaterialTheme.typography.bodySmall)
             }
         }
+        ValueDateSettingsButton(model)
         ChequebookSettings(model)
         CurrencySettings(model)
         AnticipationSettings(model, enabled = !vault.busy)

@@ -2,6 +2,11 @@ package org.matirelire.android
 
 import android.app.Application
 import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.os.PowerManager
+import android.os.SystemClock
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -56,6 +61,23 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private var epoch = 0L
     var unlockGeneration by mutableIntStateOf(0); private set
     private val automaticUnlock = AutomaticUnlock()
+    var concealed by mutableStateOf(true); private set
+    private var foregroundActive = false
+    private val sessionGrace = SessionGrace()
+    private var graceJob: Job? = null
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            // Android may merge deferred OFF/ON broadcasts while cached; either event ends grace.
+            if(intent?.action == Intent.ACTION_SCREEN_OFF || intent?.action == Intent.ACTION_SCREEN_ON || intent?.action == Intent.ACTION_USER_PRESENT) {
+                lock(); concealed = !foregroundActive || !deviceAvailable(); automaticUnlock.onLock()
+            }
+        }
+    }
+    init {
+        ContextCompat.registerReceiver(app,screenOff,IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) },ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+    private fun deviceAvailable() = app.getSystemService(PowerManager::class.java).isInteractive &&
+        !app.getSystemService(KeyguardManager::class.java).isDeviceLocked
     private var job: Job? = null
     private var authenticating = false
     private val authenticationAttempts = AuthenticationAttempts()
@@ -96,12 +118,40 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     }
 
     fun unlockAutomatically(activity: FragmentActivity) {
+        if (!foregroundActive || concealed || !deviceAvailable()) return
         if (automaticUnlock.shouldRequest(exists, unlocked, busy, needsCode)) unlock(activity)
     }
 
+    private fun conceal() {
+        if(unlocked && !concealed && ::ledger.isInitialized) {
+            runCatching { ledger.operationsScrollPosition?.invoke() }.getOrNull()?.let { ledger.pendingOperationsScroll = it }
+        }
+        concealed = true
+    }
+
+    fun onForeground() {
+        foregroundActive = true
+        if(!deviceAvailable()) { lock(); concealed = true; automaticUnlock.onLock(); return }
+        if(unlocked && sessionGrace.pending && !sessionGrace.mayResume(SystemClock.elapsedRealtime())) {
+            lock(); automaticUnlock.onLock()
+        }
+        graceJob?.cancel(); graceJob = null; sessionGrace.reset()
+        concealed = false
+    }
+
     fun onBackground() {
-        // Android's credential UI may stop the host; it never exposes an open ledger.
-        if (!authenticating) { lock(); automaticUnlock.onLock() }
+        foregroundActive = false
+        conceal()
+        // Android's credential UI may stop the host; it does not open a grace session.
+        if(authenticating) return
+        if(!unlocked || !deviceAvailable()) { lock(); concealed = true; automaticUnlock.onLock(); return }
+        sessionGrace.leave(SystemClock.elapsedRealtime())
+        if(graceJob?.isActive == true) return
+        graceJob = viewModelScope.launch {
+            delay(sessionGrace.remaining(SystemClock.elapsedRealtime()))
+            graceJob = null
+            if(sessionGrace.pending) { lock(); concealed = true; automaticUnlock.onLock() }
+        }
     }
 
     fun openReleaseNotes() { if (unlocked) showReleaseNotes = true }
@@ -116,6 +166,8 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     }
 
     fun lock() {
+        graceJob?.cancel(); graceJob = null; sessionGrace.reset()
+        concealed = !foregroundActive
         showReleaseNotes = false
         if (unlocked && ::ledger.isInitialized) navigation.capture(ledger) { store.put("navigation", it) }
         epoch++
@@ -329,6 +381,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         val seenRelease = store.get("releaseSeen")
         try { showReleaseNotes = seenRelease?.toString(Charsets.UTF_8) != BuildConfig.VERSION_NAME }
         finally { seenRelease?.fill(0) }
+        graceJob?.cancel(); graceJob = null; sessionGrace.reset(); concealed = !foregroundActive
         unlocked = true
         needsCode = false
         error = null
@@ -345,6 +398,8 @@ class VaultController(application: Application) : AndroidViewModel(application) 
             // Wait for the first composition to initialize the demonstration if needed.
             viewModelScope.launch { delay(100); if (unlocked) backupNow(automatic = !partyCleanup) }
         }
+        // A successful prompt may return while another resumed window is topmost.
+        if (!foregroundActive) onBackground()
     }
 
     private fun config(): JSONObject {
@@ -550,5 +605,5 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    override fun onCleared() { lock(); pendingArchive?.fill(0); super.onCleared() }
+    override fun onCleared() { runCatching { app.unregisterReceiver(screenOff) }; lock(); pendingArchive?.fill(0); super.onCleared() }
 }
