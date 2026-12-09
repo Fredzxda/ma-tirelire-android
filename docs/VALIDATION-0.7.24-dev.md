@@ -69,9 +69,11 @@ Les dix tests de garde/authentification ont été rejoués après la correction 
 pause sans STOP. Après les hooks top-resumed, compilation des deux APK et lint
 réussis ; aucune logique de calcul ni test de garde modifiés ensuite. Douze plans
 du harnais vérifiés, relecture indépendante de la reprise effectuée.
-APK produit : 0.7.24-dev, code 54. Installation et deux tests téléphone non exécutés :
-ASUS absent de la vérification ADB bornée. Aucun test appareil déclaré réussi.
-Les parcours natifs de reprise/écran éteint restent manuels. CI non observée.
+APK produit et installation vérifiée sur ASUS : 0.7.24-dev, code 54.
+Deux tests d’interface synthétiques réussis : réglages de date de valeur et masque
+avec conservation du brouillon. Application relancée ; résultats locaux inchangés
+réutilisés sans rejeu des tests unitaires. Les parcours natifs de reprise à 5/30 s,
+d’extinction de l’écran et de multifenêtre restent manuels. CI non observée.
 
 ## Essais utilisateur
 
