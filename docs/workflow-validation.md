@@ -41,3 +41,17 @@ Les journaux restent sur disque ; bilan et erreurs utiles seulement en chat.
 Limiter la délégation, transmettre un contexte minimal et conserver un état
 de reprise court. Aucun pourcentage de réduction du quota n’est garanti : le
 temps de calcul local et l’usage du modèle sont des coûts distincts.
+
+## Corrections locales — précision du 10 décembre 2026
+
+- Partir du cas signalé et du code réellement appelé ; vérifier les signatures
+  et setters avant modification. Ne pas élargir automatiquement le correctif
+  à des fonctionnalités ou cas annexes.
+- Ajouter la régression qui reproduit le manque ; réutiliser les tests voisins
+  existants. Un scénario appareil suffit si lui seul est affecté. Tout élargissement
+  doit répondre à un risque concret du changement, expliqué avant son exécution.
+- Garder préparation, scripts et compte rendu proportionnés : un correctif local
+  ne justifie pas un nouveau protocole détaillé. Une courte note de validation suffit.
+- Mesurer séparément le temps de compilation/lint et celui des tests. La réduction
+  des tokens passe aussi par moins d’exploration, de code annexe et de relances,
+  même lorsque les tests eux-mêmes ne prennent que quelques secondes.
