@@ -292,3 +292,13 @@ Reprise sans nouvelle authentification avant 30 s d’absence, en conservant la
 session en mémoire et l’interface masquée. Écran éteint ou délai expiré ferme le
 coffre ; contrôle de l’horloge monotone avant tout réaffichage. Prochain lot :
 0.8.0-dev, modèles de saisie et macros.
+
+## 0.7.25-dev — correctif du moyen Chèque
+
+Créer un chéquier ajoute le moyen Chèque si nécessaire, ou réutilise une variante
+existante reconnue et la rend disponible pour les dépenses du compte choisi.
+Le chéquier et son moyen sont validés et enregistrés ensemble. Les coffres issus
+des versions précédentes avec un chéquier mais aucun moyen Chèque sont réparés
+à l’ouverture, sans changer l’historique ni les curseurs. Le nom du chéquier reste
+un choix distinct dans Informations bancaires, après sélection du moyen Chèque.
+Le prochain lot fonctionnel reste 0.8.0-dev, modèles de saisie et macros.

@@ -75,7 +75,39 @@ internal object Chequebooks {
     }
 }
 
-internal fun DemoViewModel.addChequebook(account: Int, name: String, first: String, last: String): Boolean {
+private data class ChequePaymentUpdate(val payments: List<String>, val options: Map<String, ReferenceOptions>)
+
+private fun DemoViewModel.chequePaymentUpdate(account: Int, defaultName: String): ChequePaymentUpdate? {
+    val candidates = payments.filter { isChequePayment(it) && !isTransferPayment(it) }
+    val selectable = referenceChoices(false,account,false)
+    val existing = candidates.firstOrNull { it in selectable } ?: candidates.firstOrNull()
+    val name = existing ?: run {
+        if(payments.size >= 500) { reportReferenceLimit(); return null }
+        val base = (if(isChequePayment(defaultName)) defaultName.trim() else "Chèque").take(50)
+        var proposed = base; var suffix = 2
+        while(payments.any { it.equals(proposed,ignoreCase=true) }) proposed = "$base (${suffix++})"
+        proposed
+    }
+    val key = ReferenceCatalog.key(false,name)
+    val previous = referenceOptions[key] ?: ReferenceOptions()
+    // Creating a book explicitly enables cheque expenses for this account, preserving other scopes.
+    val visible = previous.copy(hidden=false,kind=if(previous.kind==ReferenceKind.INCOME) ReferenceKind.ANY else previous.kind,
+        accounts=if(previous.accounts.isEmpty()) emptySet() else previous.accounts+account)
+    val options = referenceOptions.toMutableMap().apply { if(visible==ReferenceOptions()) remove(key) else put(key,visible) }
+    return ChequePaymentUpdate(if(existing==null) payments.toList()+name else payments.toList(),options)
+}
+
+/** Repair older books only when no cheque payment exists; explicit hiding is left intact. */
+internal fun DemoViewModel.ensureChequebookPayment(defaultName: String) {
+    if(chequebooks.isEmpty() || payments.any { isChequePayment(it) && !isTransferPayment(it) }) return
+    val change = chequePaymentUpdate(chequebooks.first().account,defaultName) ?: return
+    SnapshotCodec.encode(exportData().copy(payments=change.payments,referenceOptions=change.options)).fill(0)
+    payments.clear();payments.addAll(change.payments)
+    referenceOptions.clear();referenceOptions.putAll(change.options)
+    onChange?.invoke()
+}
+
+internal fun DemoViewModel.addChequebook(account: Int, name: String, first: String, last: String, chequePaymentName: String = "Chèque"): Boolean {
     if(isArchived(account) || account !in openings.indices || chequebooks.size >= 500) return false
     val start = Chequebooks.number(first) ?: return false; val end = Chequebooks.number(last) ?: return false
     if (first.trim().length > 12 || last.trim().length > 12 || end < start || end - start >= 10_000 || name.trim().isEmpty() || name.trim().length > 60 || name.any(Character::isISOControl)) return false
@@ -84,8 +116,12 @@ internal fun DemoViewModel.addChequebook(account: Int, name: String, first: Stri
     val cursor = maxOf(start, (historical ?: (start - 1)) + 1)
     val book = Chequebook(UUID.randomUUID().toString(),account,name.trim(),first.trim(),last.trim(),cursor)
     val next = chequebooks.map { if(it.account == account) it.copy(active = false) else it } + book
-    val check = runCatching { SnapshotCodec.encode(exportData().copy(chequebooks = next)) }.getOrNull() ?: return false
-    check.fill(0); chequebooks.clear(); chequebooks.addAll(next); onChange?.invoke(); return true
+    val payment = chequePaymentUpdate(account,chequePaymentName) ?: return false
+    val check = runCatching { SnapshotCodec.encode(exportData().copy(chequebooks = next,payments=payment.payments,referenceOptions=payment.options)) }.getOrNull() ?: return false
+    check.fill(0)
+    payments.clear();payments.addAll(payment.payments)
+    referenceOptions.clear();referenceOptions.putAll(payment.options)
+    chequebooks.clear(); chequebooks.addAll(next); onChange?.invoke(); return true
 }
 internal fun DemoViewModel.activateChequebook(id: String) {
     val book = chequebooks.firstOrNull { it.id == id } ?: return

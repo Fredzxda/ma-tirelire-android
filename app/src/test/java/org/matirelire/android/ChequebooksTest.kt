@@ -9,9 +9,9 @@ import org.junit.Test
 
 class ChequebooksTest {
     private val today=LocalDate.of(2026,12,7)
-    private fun model()=DemoViewModel().apply {
+    private fun model(withCheque: Boolean = true)=DemoViewModel().apply {
         initialize(listOf(DemoTransaction(1,0,"Fixture",BigDecimal("-1.00"),"Food","Card",today.toString())))
-        ensureAccountNames(listOf("Current","Savings"));addPayment("Chèque")
+        ensureAccountNames(listOf("Current","Savings"));if(withCheque) addPayment("Chèque")
     }
     private fun entry(m: DemoViewModel) {
         m.beginEntry(today);m.selectDraftPayment("Chèque")
@@ -102,4 +102,45 @@ class ChequebooksTest {
         assertTrue(m.deleteAccount(0));assertEquals("Kept",m.chequebooks.single().name);assertEquals(0,m.chequebooks.single().account)
         assertEquals(m.exportData(),SnapshotCodec.decode(SnapshotCodec.encode(m.exportData())))
     }
+    @Test fun creatingBookWithoutChequeCreatesOneSelectablePaymentAtomically() {
+        val m=model(false);val rows=m.transactions.toList();var saves=0;m.onChange={saves++}
+        assertTrue(m.addChequebook(0,"Book","0001","0003"))
+        assertEquals(1,saves);assertEquals(1,m.payments.count(::isChequePayment))
+        assertTrue("Chèque" in m.referenceChoices(false,0,false))
+        assertEquals(rows,m.transactions.toList());assertEquals(1L,m.chequebooks.single().next)
+        assertTrue(m.addChequebook(0,"Other","0010","0011"));assertEquals(1,m.payments.count(::isChequePayment))
+        entry(m);assertEquals("0010",m.draft!!.bank.chequeNumber)
+    }
+    @Test fun existingChequeAliasesAreReusedAndCreationEnablesTheBookAccount() {
+        val m=model(false);m.addPayment("Check")
+        m.referenceOptions[ReferenceCatalog.key(false,"Check")]=ReferenceOptions(kind=ReferenceKind.INCOME,hidden=true,accounts=setOf(1))
+        assertTrue(m.addChequebook(0,"Book","0001","0003","Cheque"))
+        assertEquals(listOf("Check"),m.payments.filter(::isChequePayment))
+        assertTrue("Check" in m.referenceChoices(false,0,false))
+        assertTrue("Check" in m.referenceChoices(false,1,true))
+        SnapshotCodec.encode(m.exportData()).fill(0)
+    }
+    @Test fun legacyBookRepairAddsPaymentOnceWithoutChangingNumbersOrHistory() {
+        val original=model(false);assertTrue(original.addChequebook(0,"Book","0001","0003"))
+        val legacy=original.exportData().copy(payments=listOf("Card"))
+        val m=DemoViewModel();m.restoreData(SnapshotCodec.decode(SnapshotCodec.encode(legacy)))
+        var saves=0;m.onChange={saves++};m.ensureChequebookPayment("Cheque")
+        assertEquals(1,saves);assertTrue("Cheque" in m.referenceChoices(false,0,false))
+        assertEquals(legacy.transactions,m.transactions.toList());assertEquals(legacy.chequebooks,m.chequebooks.toList())
+        m.ensureChequebookPayment("Chèque");assertEquals(1,saves);assertEquals(1,m.payments.count(::isChequePayment))
+        assertEquals(m.exportData(),SnapshotCodec.decode(SnapshotCodec.encode(m.exportData())))
+    }
+    @Test fun legacyRepairDoesNotUndoExplicitHidingWhenChequeAlreadyExists() {
+        val m=model();m.addChequebook(0,"Book","0001","0003")
+        val hidden=ReferenceOptions(hidden=true);m.referenceOptions[ReferenceCatalog.key(false,"Chèque")]=hidden
+        var saves=0;m.onChange={saves++};m.ensureChequebookPayment("Cheque")
+        assertEquals(0,saves);assertEquals(hidden,m.referenceOptions[ReferenceCatalog.key(false,"Chèque")])
+    }
+    @Test fun rejectedCreationNeverAddsAPaymentOrBook() {
+        val m=model(false);assertFalse(m.addChequebook(0,"","0001","0003"))
+        assertEquals(listOf("Card"),m.payments.toList());assertTrue(m.chequebooks.isEmpty())
+        repeat(499) { m.addPayment("Method $it") };val before=m.exportData()
+        assertFalse(m.addChequebook(0,"Book","0001","0003"));assertEquals(before,m.exportData());assertTrue(m.limitReached)
+    }
+
 }

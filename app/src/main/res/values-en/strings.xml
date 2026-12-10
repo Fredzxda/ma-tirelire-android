@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Local value-date rules by payment method and direction, calendar or working days, with a configurable calendar. Explicit proposals preserve manual dates. Resume without unlocking after less than 30 seconds away; screen off or expired delay closes the vault.</string>
-    <string name="release_notes_tests">Set a value-date rule in Settings and accept its proposal on an entry with no value date. Check that manual dates stay unchanged. Switch apps and return after 5 seconds, then after more than 30 seconds. Turn the screen off too: unlocking must then be required.</string>
+    <string name="release_notes_changes">Creating a chequebook now makes the Cheque payment method available for its account. Vaults containing books without a cheque payment are repaired on opening, preserving transactions and numbers.</string>
+    <string name="release_notes_tests">Without a Cheque payment method, add a book and open an expense: choose Cheque in Payment, then check the book and number under Bank details. For existing books, check that Cheque is now available.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>
@@ -236,4 +236,5 @@
     <string name="books_invalid">Check the name and numbers: 1 to 10,000 cheques, with no overlapping range on this account.</string>
     <string name="books_number_invalid">Number already used, reserved, outside the range or chequebook exhausted. Check the number or choose another book.</string>
     <string name="books_information">A chequebook belongs to one account and proposes the next number for cheque expenses. Numbers are reserved only when saving; cancelling an entry consumes none. Deleting a transaction never frees reserved numbers. Entering a higher number also reserves skipped numbers. A number inside a known range is assigned to that book, including in manual entry. Received cheques and generated recurring forecasts consume no number. Books are kept in the encrypted vault and backups.</string>
+    <string name="books_payment_name">Cheque</string>
 </resources>

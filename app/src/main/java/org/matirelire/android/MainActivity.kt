@@ -374,6 +374,7 @@ class DemoViewModel : ViewModel() {
 
     internal fun addCategory(text: String): String? = addReference(categories, text)
     internal fun addPayment(text: String): String? = addReference(payments, text)
+    internal fun reportReferenceLimit() { limitReached = true }
 
     internal fun beginEntry(today: java.time.LocalDate = java.time.LocalDate.now()) {
         if (draft == null) {
@@ -712,6 +713,7 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity) {
     )
     model.ensureAccountNames(listOf(stringResource(R.string.current_account), stringResource(R.string.savings_account)))
     model.ensureTransferPayment(transfer)
+    model.ensureChequebookPayment(stringResource(R.string.books_payment_name))
     LaunchedEffect(model.recurrenceEpoch) {
         while (kotlinx.coroutines.currentCoroutineContext().isActive) {
             if (!vault.busy && model.reconciliation == null && model.draft == null) model.generateDue()

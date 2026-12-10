@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Règles locales de date de valeur par moyen de paiement et sens, en jours calendaires ou ouvrés. Calendrier personnalisable, proposition à accepter et dates manuelles conservées. Reprise sans déverrouillage après une absence de moins de 30 secondes ; écran éteint ou délai expiré : coffre fermé.</string>
-    <string name="release_notes_tests">Dans Réglages, définissez une règle puis utilisez Proposer dans les informations bancaires d’une opération sans date de valeur. Vérifiez qu’une date manuelle reste intacte. Changez d’application puis revenez après 5 secondes, puis après plus de 30 secondes. Éteignez aussi l’écran : le déverrouillage doit alors être demandé.</string>
+    <string name="release_notes_changes">Créer un chéquier rend désormais le moyen de paiement Chèque disponible pour son compte. Les coffres ayant déjà un chéquier sans moyen Chèque sont réparés à l’ouverture, sans changer les opérations ni les numéros.</string>
+    <string name="release_notes_tests">Depuis un coffre sans moyen Chèque, ajoutez un chéquier puis ouvrez une dépense : choisissez Chèque dans Moyen et vérifiez le chéquier et son numéro dans Informations bancaires. Pour un chéquier déjà créé, vérifiez que Chèque est maintenant proposé.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>
@@ -236,4 +236,5 @@
     <string name="books_invalid">Vérifiez le nom et les numéros : plage de 1 à 10 000 chèques, sans chevauchement avec un autre chéquier du compte.</string>
     <string name="books_number_invalid">Numéro déjà utilisé, réservé, hors plage ou chéquier épuisé. Vérifiez le numéro ou choisissez un autre chéquier.</string>
     <string name="books_information">Un chéquier appartient à un compte et propose le prochain numéro pour une dépense par chèque. Le numéro est réservé seulement à l’enregistrement ; annuler la saisie ne le consomme pas. Une suppression ne libère pas les numéros réservés. Saisir un numéro plus élevé réserve aussi les numéros sautés. Un numéro situé dans une plage connue est rattaché à ce chéquier, même en saisie libre. Les chèques reçus et les prévisions périodiques ne consomment pas de numéro. Les données sont conservées dans le coffre et les sauvegardes.</string>
+    <string name="books_payment_name">Chèque</string>
 </resources>

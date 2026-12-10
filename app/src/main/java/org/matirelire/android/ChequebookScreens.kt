@@ -76,7 +76,8 @@ private fun BookFormContent(model: DemoViewModel, form: BookForm, change: (BookF
         PinnedLabelField(form.first,{change(form.copy(first=it,failed=false))},stringResource(R.string.books_first),Modifier.fillMaxWidth().testTag("books-first"),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),maxLength=12)
         PinnedLabelField(form.last,{change(form.copy(last=it,failed=false))},stringResource(R.string.books_last),Modifier.fillMaxWidth().testTag("books-last"),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),maxLength=12)
         if(form.failed) Text(stringResource(R.string.books_invalid),color=MaterialTheme.colorScheme.error)
-        Button(onClick={change(if(model.addChequebook(form.account,form.name,form.first,form.last)) BookForm(form.account) else form.copy(failed=true))},modifier=Modifier.testTag("books-add")) {
+        val chequePaymentName = stringResource(R.string.books_payment_name)
+        Button(onClick={change(if(model.addChequebook(form.account,form.name,form.first,form.last,chequePaymentName)) BookForm(form.account) else form.copy(failed=true))},modifier=Modifier.testTag("books-add")) {
             Text(stringResource(R.string.books_add))
         }
     }

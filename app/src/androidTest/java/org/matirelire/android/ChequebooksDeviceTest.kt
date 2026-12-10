@@ -4,6 +4,9 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.*
@@ -19,7 +22,7 @@ class ChequebooksDeviceTest {
     @Before fun awake() { ui.runOnUiThread { ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
     private fun model()=DemoViewModel().apply {
         initialize(listOf(DemoTransaction(1,0,"Fixture",BigDecimal("-1.00"),"Food","Card",LocalDate.now().toString())))
-        ensureAccountNames(listOf("Current","Savings"));addPayment("Chèque")
+        ensureAccountNames(listOf("Current","Savings"))
     }
     private fun rotate(request: Int, expected: Int) {
         val previous=ui.activity
@@ -47,16 +50,21 @@ class ChequebooksDeviceTest {
         ui.onNodeWithTag("books-close").performScrollTo().assertIsDisplayed().performClick()
     }
     @Test fun chequeNumberProposedCancelledAndConsumedOnlyWhenSaving() {
-        val m=model();m.addChequebook(0,"Fixture book","0001","0002");m.beginEntry();m.selectDraftPayment("Chèque")
-        ui.setContent { MaterialTheme { Column { m.draft?.let { EntryBankFields(m,it) } } } }
-        ui.onNodeWithTag("entry-chequebook").assertExists()
-        ui.onNodeWithTag("bank-cheque-number").assertTextContains("0001")
+        val m=model();assertTrue(m.payments.none(::isChequePayment))
+        assertTrue(m.addChequebook(0,"Fixture book","0001","0002"));m.beginEntry()
+        ui.setContent { MaterialTheme { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { m.draft?.let {
+            EntryFinancialFields(m,it);EntryBankFields(m,it)
+        } } } }
+        ui.onNodeWithTag("entry-payment").performScrollTo().performClick()
+        ui.onNodeWithText("Chèque").performScrollTo().performClick()
+        ui.onNodeWithTag("entry-chequebook").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("bank-cheque-number").performScrollTo().assertTextContains("0001")
         ui.runOnIdle {
             assertEquals(1L,m.chequebooks.single().next);m.cancelEntry();m.beginEntry();m.selectDraftPayment("Chèque")
             m.updateDraft(m.draft!!.copy(amount="10",description="Fixture cheque",category="Food"))
             assertTrue(m.saveEntry(Locale.US,LocalDate.now().toString()))
             m.beginEntry();m.selectDraftPayment("Chèque");assertEquals(2L,m.chequebooks.single().next)
         }
-        ui.onNodeWithTag("bank-cheque-number").assertTextContains("0002")
+        ui.onNodeWithTag("bank-cheque-number").performScrollTo().assertTextContains("0002")
     }
 }
