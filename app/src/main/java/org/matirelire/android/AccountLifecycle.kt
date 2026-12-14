@@ -107,6 +107,7 @@ internal fun DemoViewModel.deleteAccount(index: Int): Boolean {
         openings = data.openings.filterIndexed { i, _ -> i != index },
         accountNames = data.accountNames.filterIndexed { i, _ -> i != index },
         accountCurrencies = data.accountCurrencies.filterIndexed { i, _ -> i != index },
+        entryTemplates = data.entryTemplates.filter { it.account != index && it.target != index }.map { it.copy(account = shifted(it.account), target = it.target?.let(::shifted)) },
         chequebooks = data.chequebooks.filter { it.account != index }.map { it.copy(account = shifted(it.account)) },
         archivedAccounts = data.archivedAccounts.filter { it != index }.map(::shifted).toSet(),
         rules = nextRules, draft = nextDraft, referenceOptions = nextOptions).partitionForecasts(deferredIds)

@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Creating a chequebook now makes the Cheque payment method available for its account. Vaults containing books without a cheque payment are repaired on opening, preserving transactions and numbers.</string>
-    <string name="release_notes_tests">Without a Cheque payment method, add a book and open an expense: choose Cheque in Payment, then check the book and number under Bank details. For existing books, check that Cheque is now available.</string>
+    <string name="release_notes_changes">Entry templates and macros: reusable fields, short codes, optional automatic saving and encrypted storage.</string>
+    <string name="release_notes_tests">In a form, open Templates and macros, remember and reuse a template. Check today’s date, account, fields and replacement. Test a transfer macro and backups.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>

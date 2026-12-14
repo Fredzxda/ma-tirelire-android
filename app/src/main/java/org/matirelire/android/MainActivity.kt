@@ -160,6 +160,9 @@ class DemoViewModel : ViewModel() {
     internal val archivedAccounts = androidx.compose.runtime.mutableStateListOf<Int>()
     internal var pendingAccountAction by mutableStateOf<AccountAction?>(null)
     internal var valueDateSettings by mutableStateOf(ValueDateSettings())
+    internal val entryTemplates = mutableStateListOf<EntryTemplate>()
+    internal var templateUi by mutableStateOf(TemplateUi())
+    internal fun setTemplateDraft(value: EntryDraft) { draft = value; onChange?.invoke() }
     internal val chequebooks = mutableStateListOf<Chequebook>()
     internal var chequeProblem by mutableStateOf(false)
         private set
@@ -187,7 +190,7 @@ class DemoViewModel : ViewModel() {
         val value = if (Fx.valid(current.currency)) Money.parseOpening(current.opening, locale, Fx.digits(current.currency)) else null
         if (name.isEmpty() || name.length > 60 || value == null ||
             (current.index != null && current.currency != currencyCode(current.index) &&
-                ((transactions + deferredForecasts).any { it.account == current.index } || rules.any { it.account == current.index || it.target == current.index } || openings[current.index].signum() != 0 || draft?.account == current.index || draft?.transferTarget == current.index)) ||
+                (entryTemplates.any { it.account == current.index || it.target == current.index } || (transactions + deferredForecasts).any { it.account == current.index } || rules.any { it.account == current.index || it.target == current.index } || openings[current.index].signum() != 0 || draft?.account == current.index || draft?.transferTarget == current.index)) ||
             accountNames.withIndex().any { it.index != current.index && it.value.equals(name, true) } ||
             (current.index == null && accountNames.size >= 50) ||
             (current.index != null && current.index !in openings.indices)) {
@@ -452,9 +455,9 @@ class DemoViewModel : ViewModel() {
         updateDraft(current.copy(repeatUntil = value.orEmpty(), repeatCount = if (value == null) current.repeatCount else ""))
         return true
     }
-    internal fun cancelEntry() { chequeProblem = false; draft = null; onChange?.invoke() }
+    internal fun cancelEntry() { templateUi = TemplateUi(); chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings)
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList())
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -467,6 +470,8 @@ class DemoViewModel : ViewModel() {
     internal fun restoreData(data: LedgerData) {
         pendingAccountAction = null
         referenceUiStates.clear()
+        templateUi = TemplateUi()
+        entryTemplates.clear(); entryTemplates.addAll(data.entryTemplates)
         valueDateSettings = data.valueDateSettings
         chequebooks.clear(); chequebooks.addAll(data.chequebooks); chequeProblem = false
         transactions.clear(); transactions.addAll(data.transactions)
@@ -497,6 +502,7 @@ class DemoViewModel : ViewModel() {
     internal fun clearSensitive() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
+        templateUi = TemplateUi(); entryTemplates.clear()
         valueDateSettings = ValueDateSettings()
         chequebooks.clear(); chequeProblem = false
         searchQuery = ""
@@ -1015,6 +1021,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                                     EntryDirection(model, draft)
                                     EntryDate(model, draft)
                                 }
+                                EntryTemplateButton(model)
                                 EntryFinancialFields(model, draft)
                                 EntryCategory(model, draft)
                                 EntrySplits(model, draft)
@@ -1027,6 +1034,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                     } else {
                         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            EntryTemplateButton(model)
                             EntryBasics(names, model, draft)
                             EntryCategory(model, draft)
                             EntrySplits(model, draft)
@@ -1040,6 +1048,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
             }
         }
     }
+    EntryTemplateDialog(model)
     if (confirmDelete && toDelete != null) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text(stringResource(R.string.delete_transaction)) },

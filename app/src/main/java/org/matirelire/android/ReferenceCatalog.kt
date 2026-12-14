@@ -98,7 +98,7 @@ internal fun DemoViewModel.removeReference(category: Boolean, name: String, repl
     val names = if (category) categories else payments
     if (name !in names || names.size <= 1 || (!category && name == transferPayment)) return false
     if (replacement != null && (replacement !in names || replacement == name || (!category && replacement == transferPayment))) return false
-    val used = (transactions + deferredForecasts).any { (if (category) it.category else it.payment) == name || (category && it.splits.any { line -> line.category == name }) } ||
+    val used = entryTemplates.any { (if (category) it.category else it.payment) == name || (category && it.splits.any { line -> line.category == name }) } || (transactions + deferredForecasts).any { (if (category) it.category else it.payment) == name || (category && it.splits.any { line -> line.category == name }) } ||
         rules.any { (if (category) it.category else it.payment) == name || (category && it.splits.any { line -> line.category == name }) } ||
         draft?.let { (if (category) it.category else it.payment) == name || (category && it.splits.any { line -> line.category == name }) } == true
     if (used && replacement == null) return false
@@ -122,6 +122,12 @@ internal fun DemoViewModel.removeReference(category: Boolean, name: String, repl
 }
 
 private fun DemoViewModel.rewriteReference(category: Boolean, old: String, next: String) {
+    entryTemplates.indices.forEach { i ->
+        val t = entryTemplates[i]
+        entryTemplates[i] = if (category) t.copy(category = if (t.category == old) next else t.category,
+            splits = t.splits.map { if (it.category == old) it.copy(category = next) else it })
+        else if (t.payment == old) t.copy(payment = next) else t
+    }
     fun rewriteRow(row: DemoTransaction): DemoTransaction = if (category) row.copy(
         category = if (row.category == old) next else row.category,
         splits = row.splits.map { if (it.category == old) it.copy(category = next) else it })

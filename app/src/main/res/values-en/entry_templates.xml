@@ -1,0 +1,15 @@
+<resources>
+  <string name="templates_title">Templates and macros</string>
+  <string name="templates_save_current">Remember this form</string>
+  <string name="templates_name">Template name</string>
+  <string name="templates_shortcut">Short code (optional)</string>
+  <string name="templates_auto">Save automatically when used</string>
+  <string name="templates_replace">Confirm replacement</string>
+  <string name="templates_replace_warning">This name already exists. Confirming replaces its template, without changing transactions.</string>
+  <string name="templates_find">Name or short code</string>
+  <string name="templates_error">Incomplete or unavailable template, or invalid values. Check the form, name and unique short code.</string>
+  <string name="templates_info">Information</string>
+  <string name="templates_close">Close</string>
+  <string name="templates_delete_warning">Delete this template? Existing transactions will be kept.</string>
+  <string name="templates_help">Remembering the form stores its fields, splits and account. Each use sets today’s date; recurrence, clearing and bank details are not copied. The next cheque is proposed from the active chequebook. A template replaces a new transaction form and cannot be applied to an existing transaction. To edit a template, use it, adjust the form and remember it under the same name. Archived accounts disable their templates; deleting an account removes its templates and those targeting it. Automatic saving uses the usual checks; on failure the form stays open. Short codes are searched here, without external Android shortcuts.</string>
+</resources>

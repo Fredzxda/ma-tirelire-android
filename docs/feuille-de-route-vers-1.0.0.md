@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 29 novembre 2026 : 0.7.18-dev validée par Frédéric ; 0.7.19-dev en validation.
+État au 14 décembre 2026 : 0.7.25-dev validée par Frédéric ; 0.8.0-dev livrée, validation utilisateur à venir.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -31,7 +31,7 @@ non-régression et les validations finales de sécurité/récupération.
 
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
-| 0.8.0-dev | Modèles de saisie et macros | Préremplir description, compte, catégorie, moyen, montant/signe et éventuel virement ; options de validation/raccourcis historiques à détailler. |
+| 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
 | 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
@@ -302,3 +302,14 @@ des versions précédentes avec un chéquier mais aucun moyen Chèque sont répa
 à l’ouverture, sans changer l’historique ni les curseurs. Le nom du chéquier reste
 un choix distinct dans Informations bancaires, après sélection du moyen Chèque.
 Le prochain lot fonctionnel reste 0.8.0-dev, modèles de saisie et macros.
+
+## 0.8.0-dev — modèles de saisie et macros
+
+Modèles locaux chiffrés, champs partiels et ventilation, compte/sens/devise,
+virements, tiers, codes courts et validation automatique facultative. Réutilisation
+à la date du jour, sans série ni pointage recopiés. Remplacement et suppression
+confirmés, références et cycle de vie des comptes intégrés. Schéma 22 si catalogue
+non vide ; anciens schémas conservés en lecture. Validation ciblée : 54 tests JVM,
+lint sans erreur, un scénario ASUS en paysage réussi et relancement confirmé.
+Voir [le périmètre, les adaptations et les limites](modeles-macros-0.8.0.md).
+Le prochain lot proposé est 0.8.1-dev : rappels et alertes.

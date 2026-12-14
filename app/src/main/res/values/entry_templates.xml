@@ -1,0 +1,15 @@
+<resources>
+  <string name="templates_title">Modèles et macros</string>
+  <string name="templates_save_current">Mémoriser la fiche</string>
+  <string name="templates_name">Nom du modèle</string>
+  <string name="templates_shortcut">Code court (facultatif)</string>
+  <string name="templates_auto">Enregistrer automatiquement à l’utilisation</string>
+  <string name="templates_replace">Confirmer le remplacement</string>
+  <string name="templates_replace_warning">Ce nom existe déjà. Confirmer remplacera son modèle, sans changer les opérations.</string>
+  <string name="templates_find">Nom ou code court</string>
+  <string name="templates_error">Modèle incomplet, indisponible ou valeurs invalides. Vérifiez la fiche, le nom et le code court unique.</string>
+  <string name="templates_info">Informations</string>
+  <string name="templates_close">Fermer</string>
+  <string name="templates_delete_warning">Supprimer ce modèle ? Les opérations existantes seront conservées.</string>
+  <string name="templates_help">Mémoriser la fiche conserve ses champs, sa ventilation et son compte. La date devient celle du jour à chaque utilisation ; série, pointage et informations bancaires ne sont pas copiés. Le prochain chèque est proposé depuis le chéquier actif. Un modèle remplace la fiche de nouvelle opération et ne peut pas être appliqué à une opération existante. Pour modifier un modèle, utilisez-le, ajustez la fiche et mémorisez-la sous le même nom. Les comptes archivés rendent leurs modèles indisponibles ; supprimer un compte retire ses modèles et ceux qui le ciblent. La validation automatique utilise les contrôles habituels ; en cas d’erreur la fiche reste ouverte. Les codes courts se recherchent ici, sans raccourci Android externe.</string>
+</resources>

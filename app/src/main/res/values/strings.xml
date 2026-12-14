@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Créer un chéquier rend désormais le moyen de paiement Chèque disponible pour son compte. Les coffres ayant déjà un chéquier sans moyen Chèque sont réparés à l’ouverture, sans changer les opérations ni les numéros.</string>
-    <string name="release_notes_tests">Depuis un coffre sans moyen Chèque, ajoutez un chéquier puis ouvrez une dépense : choisissez Chèque dans Moyen et vérifiez le chéquier et son numéro dans Informations bancaires. Pour un chéquier déjà créé, vérifiez que Chèque est maintenant proposé.</string>
+    <string name="release_notes_changes">Modèles de saisie et macros : champs réutilisables, codes courts, validation automatique facultative et conservation chiffrée.</string>
+    <string name="release_notes_tests">Dans une fiche, ouvrir Modèles et macros, mémoriser puis réutiliser un modèle. Vérifier la date du jour, le compte, les champs et le remplacement. Tester une macro de virement et les sauvegardes.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>
