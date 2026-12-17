@@ -6,6 +6,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 
 | Changement | Suite | Tests sur téléphone |
 |---|---|---|
+| Recherche et champs de mémorisation des modèles | TemplateInput | 1 scénario existant étendu, tests JVM EntryTemplatesTest uniquement |
 | Modèles de saisie et macros | Templates | 1 scénario de création, recherche, réutilisation et paysage |
 | Dates de valeur et reprise de session | ValueDates | 2 tests de composants synthétiques ; délai en tests JVM |
 | Moyen Chèque et lien aux chéquiers | ChequePayment | 1 test du sélecteur de paiement puis du numéro |

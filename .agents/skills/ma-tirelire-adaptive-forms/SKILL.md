@@ -59,3 +59,15 @@ Toute explication générale du fonctionnement appartient à un bouton Informati
 et à son dialogue, comme dans la vue Opérations. Aucun paragraphe pédagogique
 permanent dans les formulaires (y compris les règles de virement). Garder visibles
 les libellés, erreurs, résultats et confirmations nécessaires à l’action.
+
+## Délégation proportionnée au coût
+
+Frédéric autorise le choix d’un modèle adapté pour réduire la consommation de
+jetons. Consulter les modèles disponibles et confier les sous-tâches simples et
+bien délimitées (documentation, analyse ciblée, contrôles déterministes) à un
+modèle rapide et économique ; réserver un modèle plus capable aux décisions
+complexes de sécurité, de comptabilité ou de migration. Ne déléguer que si le
+coût total estimé, contexte et coordination compris, est inférieur au traitement
+direct. Transmettre uniquement le contexte utile, désigner un responsable par
+fichier et demander un bilan bref. La délégation n’élargit ni les tests ni les
+permissions ; le parent vérifie et assume le résultat.

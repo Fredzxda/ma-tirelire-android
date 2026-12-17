@@ -12,4 +12,6 @@
   <string name="templates_close">Fermer</string>
   <string name="templates_delete_warning">Supprimer ce modèle ? Les opérations existantes seront conservées.</string>
   <string name="templates_help">Mémoriser la fiche conserve ses champs, sa ventilation et son compte. La date devient celle du jour à chaque utilisation ; série, pointage et informations bancaires ne sont pas copiés. Le prochain chèque est proposé depuis le chéquier actif. Un modèle remplace la fiche de nouvelle opération et ne peut pas être appliqué à une opération existante. Pour modifier un modèle, utilisez-le, ajustez la fiche et mémorisez-la sous le même nom. Les comptes archivés rendent leurs modèles indisponibles ; supprimer un compte retire ses modèles et ceux qui le ciblent. La validation automatique utilise les contrôles habituels ; en cas d’erreur la fiche reste ouverte. Les codes courts se recherchent ici, sans raccourci Android externe.</string>
+  <string name="templates_shortcut_format">Le code court accepte au maximum 8 lettres ou chiffres, sans espace.</string>
+  <string name="templates_shortcut_duplicate">Ce code court est déjà utilisé par un autre modèle.</string>
 </resources>

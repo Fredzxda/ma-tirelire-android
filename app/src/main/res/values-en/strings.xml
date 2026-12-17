@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Entry templates and macros: reusable fields, short codes, optional automatic saving and encrypted storage.</string>
-    <string name="release_notes_tests">In a form, open Templates and macros, remember and reuse a template. Check today’s date, account, fields and replacement. Test a transfer macro and backups.</string>
+    <string name="release_notes_changes">Template fix: search is separate from the short code, fills the template name, and shows specific short-code errors.</string>
+    <string name="release_notes_tests">In Templates and macros, search for a long name then choose Remember this form: the name is filled and the short code stays empty. Check errors for codes longer than 8 characters and duplicate codes.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>

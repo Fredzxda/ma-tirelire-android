@@ -12,4 +12,6 @@
   <string name="templates_close">Close</string>
   <string name="templates_delete_warning">Delete this template? Existing transactions will be kept.</string>
   <string name="templates_help">Remembering the form stores its fields, splits and account. Each use sets today’s date; recurrence, clearing and bank details are not copied. The next cheque is proposed from the active chequebook. A template replaces a new transaction form and cannot be applied to an existing transaction. To edit a template, use it, adjust the form and remember it under the same name. Archived accounts disable their templates; deleting an account removes its templates and those targeting it. Automatic saving uses the usual checks; on failure the form stays open. Short codes are searched here, without external Android shortcuts.</string>
+  <string name="templates_shortcut_format">Use at most 8 letters or digits for the short code, without spaces.</string>
+  <string name="templates_shortcut_duplicate">This short code is already used by another template.</string>
 </resources>

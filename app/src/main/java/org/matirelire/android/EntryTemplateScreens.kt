@@ -24,6 +24,11 @@ import androidx.compose.ui.window.SecureFlagPolicy
     val state = model.templateUi
     if (!state.open) return
     val locale = LocalConfiguration.current.locales[0]
+    val shortcutError = when (state.shortcutProblem(model.entryTemplates)) {
+        TemplateShortcutProblem.FORMAT -> R.string.templates_shortcut_format
+        TemplateShortcutProblem.DUPLICATE -> R.string.templates_shortcut_duplicate
+        null -> null
+    }
     Dialog(onDismissRequest = { model.templateUi = TemplateUi() }, properties = DialogProperties(
         securePolicy = SecureFlagPolicy.SecureOn, usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(12.dp), shape = MaterialTheme.shapes.large) {
@@ -31,26 +36,28 @@ import androidx.compose.ui.window.SecureFlagPolicy
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row {
                     Text(stringResource(R.string.templates_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { model.templateUi = state.copy(saving = !state.saving, error = false) }) {
+                    TextButton(onClick = { model.templateUi = if (state.saving) state.copy(saving = false, error = false) else state.startSaving() }, modifier = Modifier.testTag("template-remember")) {
                         Text(stringResource(if (state.saving) R.string.cancel else R.string.templates_save_current))
                     }
                 }
                 if (state.saving) {
                     OutlinedTextField(state.name, { model.templateUi = state.copy(name = it.take(60), error = false, replaceId = null) },
                         label = { Text(stringResource(R.string.templates_name)) }, modifier = Modifier.fillMaxWidth().testTag("template-name"))
-                    OutlinedTextField(state.shortcut, { model.templateUi = state.copy(shortcut = it.take(8), error = false) },
+                    OutlinedTextField(state.shortcut, { model.templateUi = state.copy(shortcut = it, error = false) },
+                        isError = shortcutError != null,
+                        supportingText = { if (shortcutError != null) Text(stringResource(shortcutError)) },
                         label = { Text(stringResource(R.string.templates_shortcut)) }, modifier = Modifier.fillMaxWidth().testTag("template-shortcut"))
                     Row { Checkbox(state.autoSave, { model.templateUi = state.copy(autoSave = it) }); Text(stringResource(R.string.templates_auto)) }
                     TextButton(onClick = {
                         val existing = model.entryTemplates.firstOrNull { it.name.equals(state.name.trim(), true) }
                         if (existing != null && state.replaceId != existing.id) model.templateUi = state.copy(replaceId = existing.id)
                         else if (!model.saveTemplate(locale, existing?.id)) model.templateUi = state.copy(error = true)
-                    }, modifier = Modifier.testTag("template-save")) { Text(stringResource(if (state.replaceId == null) R.string.save else R.string.templates_replace)) }
+                    }, enabled = shortcutError == null, modifier = Modifier.testTag("template-save")) { Text(stringResource(if (state.replaceId == null) R.string.save else R.string.templates_replace)) }
                     if (state.replaceId != null) Text(stringResource(R.string.templates_replace_warning))
                 } else {
-                    OutlinedTextField(state.shortcut, { model.templateUi = state.copy(shortcut = it, error = false) },
+                    OutlinedTextField(state.query, { model.templateUi = state.copy(query = it, error = false) },
                         label = { Text(stringResource(R.string.templates_find)) }, modifier = Modifier.fillMaxWidth().testTag("template-search"))
-                    model.entryTemplates.filter { it.name.contains(state.shortcut, true) || it.shortcut.contains(state.shortcut, true) }.forEach { t ->
+                    model.entryTemplates.filter { it.name.contains(state.query, true) || it.shortcut.contains(state.query, true) }.forEach { t ->
                         Row(Modifier.fillMaxWidth()) {
                             TextButton(onClick = { if (!model.applyTemplate(t.id, locale)) model.templateUi = state.copy(error = true) },
                                 enabled = model.draft?.editingId == null && !model.isArchived(t.account) && t.target?.let(model::isArchived) != true,

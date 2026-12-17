@@ -16,7 +16,18 @@ internal data class EntryTemplate(val id: String, val name: String, val account:
 
 internal data class TemplateUi(val open: Boolean = false, val saving: Boolean = false,
     val name: String = "", val shortcut: String = "", val autoSave: Boolean = false,
-    val error: Boolean = false, val replaceId: String? = null, val deleteId: String? = null)
+    val error: Boolean = false, val replaceId: String? = null, val deleteId: String? = null,
+    val query: String = "") {
+    fun startSaving() = copy(saving = true, name = name.ifBlank { query.trim().take(60) }, error = false, replaceId = null)
+    fun shortcutProblem(templates: List<EntryTemplate>): TemplateShortcutProblem? {
+        val code = shortcut.trim()
+        if (code.length > 8 || code.any { !it.isLetterOrDigit() }) return TemplateShortcutProblem.FORMAT
+        if (code.isNotEmpty() && templates.any { it.shortcut.equals(code, true) && !it.name.equals(name.trim(), true) })
+            return TemplateShortcutProblem.DUPLICATE
+        return null
+    }
+}
+internal enum class TemplateShortcutProblem { FORMAT, DUPLICATE }
 
 internal object EntryTemplates {
     const val MAX = 256

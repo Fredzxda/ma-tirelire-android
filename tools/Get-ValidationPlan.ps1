@@ -4,6 +4,7 @@ function Get-ValidationPlan {
     $units = @(); $devices = @()
     switch ($Suite) {
         'None' { }
+        'TemplateInput' { $units = @('EntryTemplatesTest'); $devices = @('EntryTemplatesDeviceTest#saveFindApplyAndLandscapeControlsRemainReachable') }
         'Templates' { $units = @('EntryTemplatesTest','SnapshotCodecTest','ReferenceCatalogTest','AccountLifecycleTest','ChequebooksTest'); $devices = @('EntryTemplatesDeviceTest') }
         'ValueDates' { $units = @('ValueDatesTest','SessionGraceTest','AuthenticationAttemptsTest','AutomaticUnlockTest','SnapshotCodecTest','ReferenceCatalogTest','BankDetailsTest'); $devices = @('ValueDatesDeviceTest','SessionMaskDeviceTest') }
         'ChequePayment' { $units = @('ChequebooksTest'); $devices = @('ChequebooksDeviceTest#chequeNumberProposedCancelledAndConsumedOnlyWhenSaving') }
@@ -21,7 +22,7 @@ function Get-ValidationPlan {
             'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
         'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
+        default { throw 'Choisir explicitement -Suite None, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

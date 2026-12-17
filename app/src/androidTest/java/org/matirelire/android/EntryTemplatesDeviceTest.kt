@@ -30,8 +30,14 @@ class EntryTemplatesDeviceTest {
         }
         ui.setContent { MaterialTheme { Column(Modifier.fillMaxSize()) { EntryTemplateButton(m);EntryTemplateDialog(m) } } }
         ui.onNodeWithTag("entry-templates").performClick()
-        ui.runOnIdle { m.templateUi=m.templateUi.copy(saving=true) }
-        ui.onNodeWithTag("template-name").performScrollTo().performTextInput("Lunch template")
+        ui.onNodeWithTag("template-search").performScrollTo().performTextInput("Lunch template")
+        ui.onNodeWithTag("template-remember").performScrollTo().performClick()
+        ui.onNodeWithTag("template-name").performScrollTo().assertTextContains("Lunch template")
+        ui.runOnIdle { assertEquals("",m.templateUi.shortcut);assertEquals("Lunch template",m.templateUi.name) }
+        ui.onNodeWithTag("template-shortcut").performTextInput("123456789")
+        ui.onNodeWithTag("template-save").performScrollTo().assertIsNotEnabled()
+        ui.onNodeWithText(ui.activity.getString(R.string.templates_shortcut_format)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("template-shortcut").performScrollTo().performTextClearance()
         ui.onNodeWithTag("template-shortcut").performScrollTo().performTextInput("L")
         ui.onNodeWithTag("template-save").performScrollTo().performClick()
         ui.onNodeWithTag("template-search").performScrollTo().performTextInput("L")

@@ -77,3 +77,19 @@ manuelles ; les variantes tablette et texte agrandi ne sont pas revendiquées.
 - Portrait réel, grands textes, tablette et restauration d’une vraie archive
   restent à observer par l’utilisateur. Le test de sauvegarde est un aller-retour
   du codec, pas une restauration d’archive sur appareil.
+
+## Correctif 0.8.0-fix1-dev — 17 décembre 2026
+
+La recherche possède son propre état. Ouvrir « Mémoriser la fiche » reprend
+la recherche dans le nom du modèle (60 caractères maximum), sans la copier dans
+le code court. Un nom déjà saisi reste conservé. Les codes courts de plus de huit
+caractères, avec des caractères interdits ou déjà utilisés par un autre modèle
+affichent une erreur précise dans le champ et bloquent son enregistrement.
+Le format du coffre et les modèles existants restent inchangés.
+
+Validation ciblée : compilation des deux APK, lint sans erreur et 11 tests JVM
+EntryTemplatesTest réussis. Installation de la version (code 57) confirmée.
+Le scénario ASUS ciblé reste en attente du déverrouillage demandé ; il n’a pas
+été exécuté. Pas de suite complète ; CI non exécutée ici. build.gradle.kts local
+préexistant préservé hors du commit. Les skills versionnés et installés autorisent
+désormais une délégation selon la difficulté et le coût total estimé.

@@ -16,6 +16,19 @@ class EntryTemplatesTest {
         updateDraft(draft!!.copy(amount="25,75", description="Lunch", category="Food", payment="Card", merchant="Cafe"))
         templateUi = TemplateUi(open=true, saving=true, name="Lunch", shortcut="L")
     }
+    @Test fun searchSeedsOnlyNameAndShortCodeErrorsAreSpecific() {
+        val query = "A long template name searched before remembering the transaction"
+        val state = TemplateUi(open = true, query = query).startSaving()
+        assertEquals(query.take(60),state.name);assertEquals("",state.shortcut)
+        assertEquals(query,state.query)
+        assertEquals("Chosen name",state.copy(name="Chosen name",saving=false).startSaving().name)
+        assertEquals(TemplateShortcutProblem.FORMAT,state.copy(shortcut="123456789").shortcutProblem(emptyList()))
+        assertEquals(TemplateShortcutProblem.FORMAT,state.copy(shortcut="A-B").shortcutProblem(emptyList()))
+        val m=model();assertTrue(m.saveTemplate(Locale.FRANCE))
+        assertEquals(TemplateShortcutProblem.DUPLICATE,state.copy(shortcut="l").shortcutProblem(m.entryTemplates))
+        assertNull(state.copy(name="Lunch",shortcut="l").shortcutProblem(m.entryTemplates))
+        assertNull(state.shortcutProblem(emptyList()))
+    }
     @Test fun reusableFieldsAreLocalisedAndDateBankRecurrenceAndEditIdentityAreNotCopied() {
         val m=model()
         m.updateDraft(m.draft!!.copy(date="2026-01-02",repeatFrequency=RepeatFrequency.MONTH,
