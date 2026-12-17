@@ -1,0 +1,25 @@
+<resources>
+  <string name="alert_title">Rappels et alertes</string>
+  <string name="alert_channel">Rappels privés</string>
+  <string name="alert_notification">Ouvrez Ma Tirelire pour consulter vos rappels et alertes.</string>
+  <string name="alert_information">Informations</string>
+  <string name="alert_close">Fermer</string>
+  <string name="alert_enabled">Activer les rappels et alertes</string>
+  <string name="alert_recurring">Échéances périodiques à confirmer</string>
+  <string name="alert_operations">Opérations futures non pointées</string>
+  <string name="alert_lead">Anticipation : %1$d jours</string>
+  <string name="alert_time">Heure souhaitée : %1$s</string>
+  <string name="alert_threshold">Seuil par compte</string>
+  <string name="alert_threshold_value">Seuil (%1$s)</string>
+  <string name="alert_remove_threshold">Retirer le seuil</string>
+  <string name="alert_invalid_threshold">Saisissez un montant valide dans la devise du compte, avec son signe si nécessaire.</string>
+  <string name="alert_delivery_enabled">Notifications autorisées par Android</string>
+  <string name="alert_delivery_disabled">Notifications inactives : autorisation ou programmation à vérifier</string>
+  <string name="alert_permission">Autoriser les notifications</string>
+  <string name="alert_android_settings">Réglages Android</string>
+  <string name="alert_to_review">À surveiller : %1$d</string>
+  <string name="alert_account_low">Seuil franchi : %1$s</string>
+  <string name="alert_list_limited">Liste limitée aux 50 premières écritures de chaque groupe.</string>
+  <string name="alert_test">Tester une notification</string>
+  <string name="alert_info">Les réglages et seuils sont chiffrés dans le coffre et inclus dans ses sauvegardes. Les rappels concernent les échéances non confirmées des séries actives, ainsi que les opérations ordinaires futures non pointées. Les virements liés ne sont comptés qu’une fois. Les seuils utilisent le solde à la date considérée, sans les prévisions périodiques non confirmées. Confirmation et pointage restent indépendants. Une notification générique au maximum par jour est programmée pour les 30 prochains jours lors du déverrouillage ou d’une modification. Aucun libellé, montant, compte, compteur ni identifiant financier n’est transmis à Android. Seuls les horaires et un repère générique du jour de livraison sont confiés au système. Les alertes de seuil utilisent les dates d’opération ; elles sont suspendues pour un compte contenant une date illisible. Si l’heure souhaitée est déjà passée, la liste reste consultable et la prochaine notification est programmée à une heure future. Android peut décaler la livraison ; après redémarrage, arrêt forcé, changement de fuseau ou plus de 30 jours sans ouverture, ouvrez le coffre pour reprogrammer les rappels. Les changements effectués ailleurs restent inconnus jusqu’à cette ouverture. Les autorisations Android doivent être accordées sur chaque appareil, y compris après restauration. Toucher une notification ouvre l’application avec sa protection habituelle, sans confirmer ni pointer une opération.</string>
+</resources>

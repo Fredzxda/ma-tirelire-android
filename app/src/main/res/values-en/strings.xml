@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Template fix: search is separate from the short code, fills the template name, and shows specific short-code errors.</string>
-    <string name="release_notes_tests">In Templates and macros, search for a long name then choose Remember this form: the name is filled and the short code stays empty. Check errors for codes longer than 8 characters and duplicate codes.</string>
+    <string name="release_notes_changes">Reminders and alerts: recurring dates, future transactions, advance notice, preferred time and account thresholds. Generic notifications and encrypted settings.</string>
+    <string name="release_notes_tests">Settings → Reminders and alerts: enable, allow notifications and test the generic message. Set advance notice and a threshold. Check the list, backup and protected return from a notification.</string>
     <string name="account_add">Add account</string>
     <string name="account_edit">Account settings</string>
     <string name="account_configure">Configure %1$s</string>

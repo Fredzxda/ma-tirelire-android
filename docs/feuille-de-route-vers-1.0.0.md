@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 14 décembre 2026 : 0.7.25-dev validée par Frédéric ; 0.8.0-dev livrée, validation utilisateur à venir.
+État au 17 décembre 2026 : 0.8.1-dev livrée, validation utilisateur à venir.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -32,7 +32,7 @@ non-régression et les validations finales de sécurité/récupération.
 | Version | Reste à implémenter | Résultat attendu |
 |---|---|---|
 | 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
-| 0.8.1-dev | Rappels et alertes | Rappels d'opérations/échéances, seuils de découvert, réglages de notifications ; contenu générique protégeant les informations financières. |
+| 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte et notifications génériques. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
@@ -313,3 +313,15 @@ non vide ; anciens schémas conservés en lecture. Validation ciblée : 54 tests
 lint sans erreur, un scénario ASUS en paysage réussi et relancement confirmé.
 Voir [le périmètre, les adaptations et les limites](modeles-macros-0.8.0.md).
 Le prochain lot proposé est 0.8.1-dev : rappels et alertes.
+
+## 0.8.1-dev — rappels et alertes
+
+Rappels configurables d’opérations futures et d’échéances des séries actives,
+anticipation et heure locale, seuil dans la devise de chaque compte actif.
+Réglages chiffrés et sauvegardés (schéma 23). Le receiver Android ne déchiffre
+rien : messages génériques et ouverture par la protection habituelle.
+Préparation des 30 prochains jours au déverrouillage et après modification,
+notifications regroupées par jour. Après redémarrage/arrêt forcé, ouvrir le coffre
+pour reprogrammer les rappels. Validation et limites :
+[rappels-alertes-0.8.1.md](rappels-alertes-0.8.1.md).
+Le prochain lot proposé reste 0.8.2-dev : recherche avancée.

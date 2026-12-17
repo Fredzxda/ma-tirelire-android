@@ -1,0 +1,25 @@
+<resources>
+  <string name="alert_title">Reminders and alerts</string>
+  <string name="alert_channel">Private reminders</string>
+  <string name="alert_notification">Open Ma Tirelire to review your reminders and alerts.</string>
+  <string name="alert_information">Information</string>
+  <string name="alert_close">Close</string>
+  <string name="alert_enabled">Enable reminders and alerts</string>
+  <string name="alert_recurring">Recurring occurrences awaiting confirmation</string>
+  <string name="alert_operations">Uncleared future transactions</string>
+  <string name="alert_lead">Advance notice: %1$d days</string>
+  <string name="alert_time">Preferred time: %1$s</string>
+  <string name="alert_threshold">Account threshold</string>
+  <string name="alert_threshold_value">Threshold (%1$s)</string>
+  <string name="alert_remove_threshold">Remove threshold</string>
+  <string name="alert_invalid_threshold">Enter a valid amount in the account currency, including its sign if needed.</string>
+  <string name="alert_delivery_enabled">Notifications allowed by Android</string>
+  <string name="alert_delivery_disabled">Notifications inactive: check permission or scheduling</string>
+  <string name="alert_permission">Allow notifications</string>
+  <string name="alert_android_settings">Android settings</string>
+  <string name="alert_to_review">To review: %1$d</string>
+  <string name="alert_account_low">Threshold crossed: %1$s</string>
+  <string name="alert_list_limited">Showing the first 50 transactions in each group.</string>
+  <string name="alert_test">Test a notification</string>
+  <string name="alert_info">Settings and thresholds are encrypted in the vault and included in backups. Reminders cover unconfirmed occurrences of active series and uncleared future ordinary transactions. Linked transfers count once. Thresholds use the balance at the evaluated date, excluding unconfirmed recurring forecasts. Confirmation and clearing remain independent. At most one generic notification per day is scheduled for the next 30 days when the vault is unlocked or changed. No financial description, amount, account, count or identifier is sent to Android; only alarm times and a generic delivery-day marker are entrusted to the system. Thresholds use transaction dates; they are suspended for accounts containing an unreadable date. If the preferred time has passed, the list remains available and the next notification is scheduled for a future time. Android may delay delivery. After a reboot, force-stop, time-zone change, or more than 30 days without opening, open the vault to reschedule. External changes remain unknown until then. Android notification permission must be granted on each device, including after restore. Tapping a notification opens the app through its usual protection and never confirms or clears a transaction.</string>
+</resources>

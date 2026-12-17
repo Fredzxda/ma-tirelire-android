@@ -1,0 +1,65 @@
+package org.matirelire.android
+
+import android.app.Notification
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import java.math.BigDecimal
+import java.time.LocalDate
+import org.junit.*
+import org.junit.Assert.*
+
+class AlertsDeviceTest {
+    @get:Rule val ui=createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @Test fun settingsStayReachableAndNotificationContainsNoFinancialData() {
+        val old=ui.activity
+        if(old.resources.configuration.orientation!=Configuration.ORIENTATION_LANDSCAPE) {
+            ui.runOnUiThread { old.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            ui.waitUntil(10000) { ui.activity !== old && ui.activity.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && ui.activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }
+        }
+        ui.runOnUiThread {ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
+        val m=DemoViewModel().apply {
+            initialize(listOf(DemoTransaction(1,0,"Private fixture",BigDecimal("-1.00"),"Food","Card",LocalDate.now().plusDays(1).toString())))
+            ensureAccountNames(listOf("Private account","Savings"))
+        }
+        var closeCount=0
+        ui.setContent {MaterialTheme {AlertsDialog(m,false,{}, {}, {},false) {closeCount++}}}
+        ui.onNodeWithTag("alerts-enabled").performScrollTo().performClick()
+        ui.onNodeWithTag("alerts-days").performScrollTo().performClick()
+        ui.onNodeWithTag("alerts-days-7").performClick()
+        ui.onNodeWithTag("alerts-threshold").performScrollTo().performTextInput("invalid")
+        ui.onNodeWithTag("alerts-threshold-save").performScrollTo().performClick()
+        ui.onNodeWithText(ui.activity.getString(R.string.alert_invalid_threshold)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("alerts-threshold").performScrollTo().performTextClearance()
+        ui.onNodeWithTag("alerts-threshold").performTextInput("-10")
+        ui.onNodeWithTag("alerts-threshold-save").performScrollTo().performClick()
+        ui.onNodeWithTag("alerts-close").performScrollTo().assertIsDisplayed()
+        ui.runOnIdle {
+            assertTrue(m.alertSettings.enabled);assertEquals(7,m.alertSettings.leadDays)
+            assertEquals("-10",m.alertSettings.thresholds[0])
+            val n=ReminderDelivery.notification(ui.activity)
+            assertEquals(Notification.VISIBILITY_SECRET,n.visibility)
+            assertTrue(n.contentIntent.isImmutable)
+            assertEquals(ui.activity.getString(R.string.alert_notification),n.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+            assertEquals(ui.activity.getString(R.string.app_name),n.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+            assertFalse(n.extras.toString().contains("Private"));assertNull(n.actions)
+            // A synthetic delivery-day marker, unrelated to the user's real notification days.
+            val fakeDay=LocalDate.of(2000,1,1)
+            val fakeIntent=android.content.Intent(ui.activity,ReminderReceiver::class.java)
+                .setAction("org.matirelire.android.REMINDER_DAY_DELIVERED")
+                .setData(android.net.Uri.parse("matirelire-reminder://delivered/$fakeDay"))
+            try {
+                assertFalse(ReminderDelivery.deliveredToday(ui.activity,fakeDay))
+                ReminderDelivery.rememberDelivery(ui.activity,fakeDay)
+                assertTrue(ReminderDelivery.deliveredToday(ui.activity,fakeDay))
+                assertFalse(ReminderDelivery.deliveredToday(ui.activity,fakeDay.plusDays(1)))
+            } finally {ReminderDelivery.releaseDay(ui.activity,fakeIntent)}
+            assertFalse(ReminderDelivery.deliveredToday(ui.activity,fakeDay))
+            assertEquals(1,m.transactions.size);assertFalse(m.transactions.single().cleared)
+        }
+        ui.onNodeWithTag("alerts-close").performClick();ui.runOnIdle {assertEquals(1,closeCount)}
+        ui.runOnUiThread {ui.activity.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED}
+    }
+}

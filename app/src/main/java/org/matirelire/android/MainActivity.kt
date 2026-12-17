@@ -160,6 +160,12 @@ class DemoViewModel : ViewModel() {
     internal val archivedAccounts = androidx.compose.runtime.mutableStateListOf<Int>()
     internal var pendingAccountAction by mutableStateOf<AccountAction?>(null)
     internal var valueDateSettings by mutableStateOf(ValueDateSettings())
+    internal var alertSettings by mutableStateOf(AlertSettings())
+        private set
+    internal fun setAlertSettings(value: AlertSettings): Boolean {
+        if (runCatching { value.validate(openings.indices, ::currencyCode) }.isFailure) return false
+        alertSettings = value; onChange?.invoke(); return true
+    }
     internal val entryTemplates = mutableStateListOf<EntryTemplate>()
     internal var templateUi by mutableStateOf(TemplateUi())
     internal fun setTemplateDraft(value: EntryDraft) { draft = value; onChange?.invoke() }
@@ -190,7 +196,7 @@ class DemoViewModel : ViewModel() {
         val value = if (Fx.valid(current.currency)) Money.parseOpening(current.opening, locale, Fx.digits(current.currency)) else null
         if (name.isEmpty() || name.length > 60 || value == null ||
             (current.index != null && current.currency != currencyCode(current.index) &&
-                (entryTemplates.any { it.account == current.index || it.target == current.index } || (transactions + deferredForecasts).any { it.account == current.index } || rules.any { it.account == current.index || it.target == current.index } || openings[current.index].signum() != 0 || draft?.account == current.index || draft?.transferTarget == current.index)) ||
+                (current.index in alertSettings.thresholds || entryTemplates.any { it.account == current.index || it.target == current.index } || (transactions + deferredForecasts).any { it.account == current.index } || rules.any { it.account == current.index || it.target == current.index } || openings[current.index].signum() != 0 || draft?.account == current.index || draft?.transferTarget == current.index)) ||
             accountNames.withIndex().any { it.index != current.index && it.value.equals(name, true) } ||
             (current.index == null && accountNames.size >= 50) ||
             (current.index != null && current.index !in openings.indices)) {
@@ -457,7 +463,7 @@ class DemoViewModel : ViewModel() {
     }
     internal fun cancelEntry() { templateUi = TemplateUi(); chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList())
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings)
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -470,6 +476,7 @@ class DemoViewModel : ViewModel() {
     internal fun restoreData(data: LedgerData) {
         pendingAccountAction = null
         referenceUiStates.clear()
+        alertSettings = data.alertSettings
         templateUi = TemplateUi()
         entryTemplates.clear(); entryTemplates.addAll(data.entryTemplates)
         valueDateSettings = data.valueDateSettings
@@ -502,6 +509,7 @@ class DemoViewModel : ViewModel() {
     internal fun clearSensitive() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
+        alertSettings = AlertSettings()
         templateUi = TemplateUi(); entryTemplates.clear()
         valueDateSettings = ValueDateSettings()
         chequebooks.clear(); chequeProblem = false
@@ -912,6 +920,7 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
                 Text(stringResource(R.string.order_hint), style = MaterialTheme.typography.bodySmall)
             }
         }
+        AlertsButton(model, vault)
         ValueDateSettingsButton(model)
         ChequebookSettings(model)
         CurrencySettings(model)

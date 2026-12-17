@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Correction des modèles : recherche indépendante du code court, reprise dans le nom du modèle et erreurs précises sur le code court.</string>
-    <string name="release_notes_tests">Dans Modèles et macros, rechercher un nom long puis choisir Mémoriser la fiche : le nom est repris, le code court reste vide. Vérifier les messages pour un code de plus de 8 caractères et un code déjà utilisé.</string>
+    <string name="release_notes_changes">Rappels et alertes : échéances, opérations futures, anticipation, heure et seuils par compte. Notifications génériques, réglages chiffrés.</string>
+    <string name="release_notes_tests">Réglages → Rappels et alertes : activer, autoriser les notifications et tester le message générique. Régler anticipation et seuil. Vérifier la liste, la sauvegarde et le retour protégé après notification.</string>
     <string name="account_add">Ajouter un compte</string>
     <string name="account_edit">Configurer le compte</string>
     <string name="account_configure">Configurer %1$s</string>

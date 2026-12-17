@@ -42,6 +42,34 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private val app = application
     private val store = VaultStore(app)
     private lateinit var ledger: DemoViewModel
+    private var alertJob: Job? = null
+    private var alertsDirty = false
+    var alertScheduleProblem by mutableStateOf(false); private set
+    internal fun refreshAlerts() {
+        alertJob?.cancel()
+        if (!unlocked || !::ledger.isInitialized) return
+        alertsDirty = true
+        if (!ledger.alertSettings.enabled) {
+            alertScheduleProblem = runCatching { ReminderDelivery.replace(app, emptyList(), ledger.alertSettings) }.isFailure
+            alertsDirty = false
+            return
+        }
+        alertJob = viewModelScope.launch {
+            delay(400)
+            val data = ledger.exportData()
+            try {
+                val dates = withContext(Dispatchers.Default) {
+                    val planningContext = currentCoroutineContext()
+                    AlertPlanner.notificationDays(data, java.time.LocalDate.now(), checkCancelled = { planningContext.ensureActive() })
+                }
+                ensureActive()
+                if (unlocked) ReminderDelivery.replace(app, dates, data.alertSettings)
+                alertScheduleProblem = false
+                alertsDirty = false
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { runCatching { ReminderDelivery.cancelSchedule(app) }; alertScheduleProblem = true }
+        }
+    }
     var showReleaseNotes by mutableStateOf(false); private set
     var exists by mutableStateOf(store.exists); private set
     var unlocked by mutableStateOf(false); private set
@@ -166,6 +194,18 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     }
 
     fun lock() {
+        val flushAlerts = unlocked && ::ledger.isInitialized && alertsDirty
+        alertJob?.cancel(); alertJob = null
+        if (flushAlerts) {
+            // Flush a pending change before closing the session, even on immediate screen-off.
+            concealed = true
+            alertScheduleProblem = runCatching {
+                val data = ledger.exportData()
+                ReminderDelivery.replace(app, AlertPlanner.notificationDays(data, java.time.LocalDate.now()), data.alertSettings)
+            }.isFailure
+            if (alertScheduleProblem) runCatching { ReminderDelivery.cancelSchedule(app) }
+        }
+        alertsDirty = false
         graceJob?.cancel(); graceJob = null; sessionGrace.reset()
         concealed = !foregroundActive
         showReleaseNotes = false
@@ -376,13 +416,16 @@ class VaultController(application: Application) : AndroidViewModel(application) 
             try {
                 val encoded = SnapshotCodec.encode(ledger.exportData())
                 try { store.put("ledger", encoded) } finally { encoded.fill(0) }
-            } catch (_: Exception) { lock(); message(R.string.vault_save_error) }
+                refreshAlerts()
+            } catch (_: Exception) { alertsDirty = false; runCatching { ReminderDelivery.cancelSchedule(app) }; lock(); message(R.string.vault_save_error) }
         }
         val seenRelease = store.get("releaseSeen")
         try { showReleaseNotes = seenRelease?.toString(Charsets.UTF_8) != BuildConfig.VERSION_NAME }
         finally { seenRelease?.fill(0) }
         graceJob?.cancel(); graceJob = null; sessionGrace.reset(); concealed = !foregroundActive
         unlocked = true
+        runCatching { ReminderDelivery.clearNotification(app) }
+        refreshAlerts()
         needsCode = false
         error = null
         pendingDirectory?.let { uri ->
@@ -470,6 +513,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                         val encoded = SnapshotCodec.encode(data)
                         try { store.put("ledger", encoded) } finally { encoded.fill(0) }
                         ledger.restoreData(data)
+                        refreshAlerts()
                         ledger.destination.intValue = 2
                     })
                 refreshConfig()
@@ -594,7 +638,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 ledger.pendingOperationsScroll = null
                 ledger.destination.intValue = 0
                 val encoded = SnapshotCodec.encode(data)
-                try { store.put("ledger", encoded); ledger.restoreData(data) } finally { encoded.fill(0) }
+                try { store.put("ledger", encoded); ledger.restoreData(data); refreshAlerts() } finally { encoded.fill(0) }
                 pendingArchive?.fill(0); pendingArchive = null; restorePending = false
                 refreshConfig()
                 result(R.string.vault_restore_success)
