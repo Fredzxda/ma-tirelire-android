@@ -22,7 +22,8 @@ try {
     Write-Output "JDK valide (java, javac, jlink) : $jdk"
     # Windows PowerShell can turn native stderr into errors; inspect exit code explicitly.
     $ErrorActionPreference = 'Continue'
-    & .\gradlew.bat $gradleJava --console=plain @Tasks 2>&1 |
+    # Pass the flag and value separately through the Windows batch wrapper.
+    & .\gradlew.bat $gradleJava --console plain @Tasks 2>&1 |
         Out-File -LiteralPath $logPath -Encoding utf8 -ErrorAction Stop
     $code = $LASTEXITCODE
     $seconds = [int]$timer.Elapsed.TotalSeconds

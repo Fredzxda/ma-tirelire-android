@@ -44,12 +44,13 @@ try {
             'echo arg1=[%~1]',
             'echo arg2=[%~2]',
             'echo arg3=[%~3]',
+            'echo arg4=[%~4]',
             'exit /b %MATI_FAKE_EXIT%'
         )
     } else {
         Set-Content -LiteralPath $wrapper -Encoding Ascii -Value @(
             '#!/bin/sh',
-            'printf "java-home=[%s]\narg1=[%s]\narg2=[%s]\narg3=[%s]\n" "$JAVA_HOME" "$1" "$2" "$3"',
+            'printf "java-home=[%s]\narg1=[%s]\narg2=[%s]\narg3=[%s]\narg4=[%s]\n" "$JAVA_HOME" "$1" "$2" "$3" "$4"',
             'exit "$MATI_FAKE_EXIT"'
         )
         & chmod +x $wrapper
@@ -69,7 +70,7 @@ try {
         $env:MATI_FAKE_EXIT = '0'
         & $entry -Tasks 'assembleDebug' | Out-Null
         $lines = Get-Content -LiteralPath $log
-        foreach ($expected in @("java-home=[$studio]", "arg1=[-Dorg.gradle.java.home=$studio]", 'arg2=[--console=plain]', 'arg3=[assembleDebug]')) {
+        foreach ($expected in @("java-home=[$studio]", "arg1=[-Dorg.gradle.java.home=$studio]", 'arg2=[--console]', 'arg3=[plain]', 'arg4=[assembleDebug]')) {
             if ($expected -notin $lines) { throw "Parametre du wrapper absent : $expected" }
         }
         $env:MATI_FAKE_EXIT = '7'

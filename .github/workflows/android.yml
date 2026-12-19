@@ -37,3 +37,6 @@ jobs:
       - name: Check Windows delivery JDK selection
         shell: pwsh
         run: ./tools/check-build-jdk.ps1
+      - name: Check delivery with Windows PowerShell
+        shell: powershell
+        run: ./tools/check-build-jdk.ps1
