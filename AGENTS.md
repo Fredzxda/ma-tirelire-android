@@ -68,7 +68,11 @@
 - Efficacité : lire docs/workflow-validation.md. Tests cibles uniquement, y compris a la livraison. Full est exceptionnel
   et doit avoir une justification concrete documentee. Réutiliser
   les résultats de tâches Gradle inchangées, ne pas relancer après documentation
-  seule. Logs sur disque, ne remonter que bilan et erreurs pertinentes. Pas de sous-agent par défaut ; déléguer seulement une tâche autonome si le gain justifie son contexte séparé. Transmettre le minimum et vérifier le résultat.
+  seule. Logs sur disque, ne remonter que bilan et erreurs pertinentes.
+  Pour un build qui tourne, attendre le résultat de la même commande par blocs de 90 s si disponibles.
+  Ne pas sonder le journal en parallèle ni relancer Gradle tant que le premier processus tourne.
+  Si l’outil impose un délai plus court, utiliser son attente la plus longue disponible.
+  En cas d’échec, lire uniquement la fin du journal une fois avant de décider d’une correction. Pas de sous-agent par défaut ; déléguer seulement une tâche autonome si le gain justifie son contexte séparé. Transmettre le minimum et vérifier le résultat.
 
 - Reprise courte décidée le 9 décembre 2026 : masque immédiat de l’interface,
   session authentifiée gardée seulement en mémoire pour une absence strictement

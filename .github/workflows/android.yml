@@ -30,3 +30,10 @@ jobs:
         run: ./tools/check-validation-plan.ps1
       - name: Check staged-file guard
         run: python3 -m unittest discover -s tests -p 'test_check_staged.py'
+  check-windows-harness:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Windows delivery JDK selection
+        shell: pwsh
+        run: ./tools/check-build-jdk.ps1
