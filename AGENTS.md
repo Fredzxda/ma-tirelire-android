@@ -1,9 +1,9 @@
 # Ma Tirelire Android
 
-- Appliquer le skill dev-delivery ; toute version de developpement est suffixee -dev.
-- Workflow local de livraison : `powershell -NoProfile -File tools/play.ps1 -Suite <lot>`.
-  Choisir explicitement les tests lies au changement ; aucune suite par defaut.
-  Il compile, controle lint, installe et ouvre sur l ASUS configure.
+- Livraison spécifique à Ma Tirelire : ce dépôt suffit. Ne pas lire ni utiliser HA, son harnais ou son dossier `.pr-work`. Pour ce dépôt, la procédure ci-dessous remplace le skill global `dev-delivery`.
+- Une analyse ou un changement de documentation seul ne lance ni Gradle, ni ADB. Pour le code : `tools/play.ps1 -Phase Validate -Suite <lot>` (build, lint et tests JVM ciblés). Livrer ensuite les mêmes APK avec `-Phase Device -Suite <lot>` ; `-Phase All` (par défaut) combine les deux phases.
+- Avant un commit de livraison, sélectionner les chemins liés à la tâche, relire l'index sans afficher de secrets et lancer `python tools/check-staged.py` depuis la racine. C'est un contrôle heuristique, pas une preuve d'absence de secrets. Ne pas engager d'artefacts ni de données locales.
+- Formes de version de développement : `X.Y.Z-dev` et correctifs `X.Y.Z-fixN-dev`. Main, merge, tag ou publication stable seulement sur demande explicite.
 - Frederic a autorise le 9 novembre 2026 l'installation et le lancement sur cet
   ASUS apres chaque nouvelle compilation validee. Ne pas redemander cet accord.
 - Identite physique dans `tools/device.local.json`, local et ignore de Git.
@@ -68,8 +68,7 @@
 - Efficacité : lire docs/workflow-validation.md. Tests cibles uniquement, y compris a la livraison. Full est exceptionnel
   et doit avoir une justification concrete documentee. Réutiliser
   les résultats de tâches Gradle inchangées, ne pas relancer après documentation
-  seule. Logs sur disque, ne remonter que bilan et erreurs pertinentes. Éviter
-  les sous-agents pour petites évolutions ; contexte minimal si délégation utile.
+  seule. Logs sur disque, ne remonter que bilan et erreurs pertinentes. Pas de sous-agent par défaut ; déléguer seulement une tâche autonome si le gain justifie son contexte séparé. Transmettre le minimum et vérifier le résultat.
 
 - Reprise courte décidée le 9 décembre 2026 : masque immédiat de l’interface,
   session authentifiée gardée seulement en mémoire pour une absence strictement

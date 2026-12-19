@@ -18,3 +18,11 @@ function Resolve-AndroidDevice {
     }
     return $candidates[0]
 }
+
+function Assert-AndroidUnlocked($AdbCommand, $Device) {
+    $policy = (& $AdbCommand -s $Device shell dumpsys window policy) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw 'Impossible de verifier le verrouillage Android.' }
+    if ($policy -match '(?m)^\s+showing=true\s*$') {
+        throw 'Deverrouiller Android sur ASUS. Si les APK sont deja valides, reprendre avec Play -Phase Device ; aucun code a transmettre.'
+    }
+}

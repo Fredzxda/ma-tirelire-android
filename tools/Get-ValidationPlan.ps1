@@ -22,7 +22,7 @@ function Get-ValidationPlan {
             'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry',
             'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('AlertsDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
         default { throw 'Choisir explicitement -Suite None, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
@@ -31,4 +31,14 @@ function Get-ValidationPlan {
         DeviceClasses = (@($devices | ForEach-Object { $prefix + $_ }) -join ',')
         AllUnitTests = ($Suite -eq 'Full')
     }
+}
+
+function Get-ValidationBuildTasks($Plan, [switch]$IncludeDeviceTestApk) {
+    $tasks = @('assembleDebug', 'lintDebug')
+    if ($IncludeDeviceTestApk) { $tasks += 'assembleDebugAndroidTest' }
+    if ($Plan.AllUnitTests -or $Plan.UnitTests.Count -gt 0) {
+        $tasks += 'testDebugUnitTest'
+        foreach ($filter in $Plan.UnitTests) { $tasks += @('--tests', $filter) }
+    }
+    return $tasks
 }

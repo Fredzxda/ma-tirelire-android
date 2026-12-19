@@ -21,7 +21,8 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 | Agencement de saisie | Forms | 5 tests de formulaire |
 | Recherche/menus des opérations | Operations | 3 méthodes ciblées |
 | Stockage et clés Android | Storage | 3 tests SQLCipher/Keystore |
-| Texte/documentation sans comportement | None | Aucun |
+| Documentation seule | Aucun lancement | Aucun |
+| Livraison sans tests supplémentaires (hors documentation seule) | None | Aucun ; build/lint puis installation si demandée |
 | Régression transversale identifiée | Full | Suite complète, justification écrite |
 
 Les tests unitaires sont également filtrés par lot. Adapter ces sélections aux
@@ -33,7 +34,8 @@ Exemples :
 
 ```powershell
 powershell -NoProfile -File tools/play.ps1 -Suite NextDate -PlanOnly
-powershell -NoProfile -File tools/play.ps1 -Suite NextDate
+powershell -NoProfile -File tools/play.ps1 -Suite NextDate -Phase Validate
+powershell -NoProfile -File tools/play.ps1 -Suite NextDate -Phase Device
 powershell -NoProfile -File tools/play.ps1 -Suite None
 ```
 
@@ -58,3 +60,17 @@ temps de calcul local et l’usage du modèle sont des coûts distincts.
 - Mesurer séparément le temps de compilation/lint et celui des tests. La réduction
   des tokens passe aussi par moins d’exploration, de code annexe et de relances,
   même lorsque les tests eux-mêmes ne prennent que quelques secondes.
+
+## Reprendre une livraison sans recompiler
+
+- `Validate` ne parle pas à ADB. Il valide le lot choisi et garde une empreinte
+  des sources, du plan et des APK sous `.gradle/`.
+- `Device` refuse de livrer si le lot, les sources ou les APK ont changé. Si
+  l'ASUS est absent ou verrouillé, reconnecter ou déverrouiller puis reprendre
+  avec cette même phase, sans relancer Gradle. `All` vérifie le téléphone
+  avant de lancer le build et de nouveau juste avant l'installation.
+- Les chemins utiles en cas d'échec sont `.gradle/ma-tirelire-build.log` et
+  `.gradle/ma-tirelire-device.log`. Ne communiquer que les erreurs utiles.
+- Avant un commit de livraison : `python tools/check-staged.py`, qui lit
+  uniquement l'index Git et n'imprime jamais de valeur détectée. Aucune
+  dépendance au dépôt HA. Examiner aussi les changements indexés.

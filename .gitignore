@@ -17,3 +17,6 @@ gradle/gradle-daemon-jvm.properties
 *.db
 *.db-*
 *.sqlite
+
+# Local tooling cache
+__pycache__/
