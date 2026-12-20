@@ -94,3 +94,7 @@ finally {
         }
     }
 }
+
+# The deliberate native failure was asserted above. Do not let Actions relay
+# its stale LASTEXITCODE. A failed assertion still stops before this line.
+exit 0
