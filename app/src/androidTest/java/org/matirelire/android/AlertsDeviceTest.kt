@@ -4,6 +4,8 @@ import android.app.Notification
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import java.math.BigDecimal
@@ -13,6 +15,35 @@ import org.junit.Assert.*
 
 class AlertsDeviceTest {
     @get:Rule val ui=createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @Test fun notificationListIsScopedAndShowsHandledDeletedAndMissingStates() {
+        val m=DemoViewModel().apply {
+            initialize(listOf(
+                DemoTransaction(1,0,"Linked fixture",BigDecimal("-1.00"),"Food","Card",LocalDate.now().toString()),
+                DemoTransaction(2,0,"Unrelated fixture",BigDecimal("-2.00"),"Food","Card",LocalDate.now().toString())))
+            ensureAccountNames(listOf("Current","Savings"))
+        }
+        var target by androidx.compose.runtime.mutableStateOf<List<ReminderLink>?>(listOf(ReminderLink(id=1),ReminderLink(id=99)))
+        var opened=0
+        ui.runOnUiThread {ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
+        ui.setContent {MaterialTheme {NotificationReminders(m,target,{}, {opened++})}}
+        ui.onNodeWithText("Unrelated fixture",substring=true).assertDoesNotExist()
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_deleted)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("reminder-open-0").performScrollTo().performClick()
+        ui.runOnIdle {assertEquals(1L,m.draft?.editingId);assertEquals(1,opened);m.cancelEntry()}
+        ui.onNodeWithTag("reminder-clear-0").performScrollTo().performClick()
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_treated)).performScrollTo().assertIsDisplayed()
+        ui.runOnIdle {
+            assertFalse(m.transactions.single {it.id==2L}.cleared)
+            val first=ReminderDelivery.openIntent(ui.activity,"2026-12-19")
+            val second=ReminderDelivery.openIntent(ui.activity,"2026-12-20")
+            assertEquals("2026-12-19",ReminderDelivery.openTarget(first))
+            assertEquals("2026-12-20",ReminderDelivery.openTarget(second))
+            assertFalse(first.filterEquals(second));assertNull(first.extras)
+            assertNull(ReminderDelivery.openTarget(android.content.Intent()))
+            m.deleteEntry(1);target=null
+        }
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_unavailable)).performScrollTo().assertIsDisplayed()
+    }
     @Test fun settingsStayReachableAndNotificationContainsNoFinancialData() {
         val old=ui.activity
         if(old.resources.configuration.orientation!=Configuration.ORIENTATION_LANDSCAPE) {

@@ -45,6 +45,33 @@ class VaultController(application: Application) : AndroidViewModel(application) 
     private var alertJob: Job? = null
     private var alertsDirty = false
     var alertScheduleProblem by mutableStateOf(false); private set
+    private fun reminderBatches(): JSONObject {
+        val bytes = store.get("reminderLinks") ?: return JSONObject()
+        return try { JSONObject(bytes.toString(Charsets.UTF_8)) } finally { bytes.fill(0) }
+    }
+    private fun saveReminderBatches(batches: JSONObject) {
+        val bytes = batches.toString().toByteArray(Charsets.UTF_8)
+        try { store.put("reminderLinks", bytes) } finally { bytes.fill(0) }
+    }
+    private fun saveScheduledReminderLinks(data: LedgerData, days: List<java.time.LocalDate>) {
+        val batches = reminderBatches()
+        // A posted notification keeps its original membership through edits and subsequent unlocks.
+        updateReminderBatches(batches, data, days, java.time.LocalDate.now()) { ReminderDelivery.deliveredToday(app, it) }
+        saveReminderBatches(batches)
+    }
+    internal fun reminderLinks(target: String): List<ReminderLink>? {
+        if (!unlocked) return null
+        return runCatching { reminderBatches().optJSONArray(target)?.let(::decodeReminderLinks) }.getOrNull()
+    }
+    internal fun postTestReminder() {
+        if (!unlocked) return
+        val batches = reminderBatches()
+        val target = "test-${UUID.randomUUID()}"
+        batches.keys().asSequence().filter { it.startsWith("test-") }.toList().forEach { batches.remove(it) }
+        batches.put(target, encodeReminderLinks(ReminderLink.capture(ledger.exportData(), java.time.LocalDate.now())))
+        saveReminderBatches(batches)
+        ReminderDelivery.post(app, target = target)
+    }
     internal fun refreshAlerts() {
         alertJob?.cancel()
         if (!unlocked || !::ledger.isInitialized) return
@@ -63,7 +90,10 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                     AlertPlanner.notificationDays(data, java.time.LocalDate.now(), checkCancelled = { planningContext.ensureActive() })
                 }
                 ensureActive()
-                if (unlocked) ReminderDelivery.replace(app, dates, data.alertSettings)
+                if (unlocked) {
+                    saveScheduledReminderLinks(data, dates)
+                    ReminderDelivery.replace(app, dates, data.alertSettings)
+                }
                 alertScheduleProblem = false
                 alertsDirty = false
             } catch (cancelled: CancellationException) { throw cancelled }
@@ -201,7 +231,9 @@ class VaultController(application: Application) : AndroidViewModel(application) 
             concealed = true
             alertScheduleProblem = runCatching {
                 val data = ledger.exportData()
-                ReminderDelivery.replace(app, AlertPlanner.notificationDays(data, java.time.LocalDate.now()), data.alertSettings)
+                val dates = AlertPlanner.notificationDays(data, java.time.LocalDate.now())
+                saveScheduledReminderLinks(data, dates)
+                ReminderDelivery.replace(app, dates, data.alertSettings)
             }.isFailure
             if (alertScheduleProblem) runCatching { ReminderDelivery.cancelSchedule(app) }
         }
@@ -405,6 +437,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         val bytes = store.get("ledger")
         try {
             if (restored != null) {
+                saveReminderBatches(JSONObject())
                 navigation.reset { store.put("navigation", it) }
                 ledger.restoreData(restored)
                 val encoded = SnapshotCodec.encode(restored)
@@ -414,6 +447,8 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         navigation.restore(ledger) { store.get("navigation") }
         ledger.onChange = {
             try {
+                val batches = reminderBatches()
+                if (invalidateReminderBatches(batches, ledger.exportData())) saveReminderBatches(batches)
                 val encoded = SnapshotCodec.encode(ledger.exportData())
                 try { store.put("ledger", encoded) } finally { encoded.fill(0) }
                 refreshAlerts()
@@ -638,7 +673,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 ledger.pendingOperationsScroll = null
                 ledger.destination.intValue = 0
                 val encoded = SnapshotCodec.encode(data)
-                try { store.put("ledger", encoded); ledger.restoreData(data); refreshAlerts() } finally { encoded.fill(0) }
+                try { store.put("ledger", encoded); saveReminderBatches(JSONObject()); ledger.restoreData(data); refreshAlerts() } finally { encoded.fill(0) }
                 pendingArchive?.fill(0); pendingArchive = null; restorePending = false
                 refreshConfig()
                 result(R.string.vault_restore_success)

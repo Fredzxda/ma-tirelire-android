@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,6 +29,57 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+
+@Composable internal fun NotificationReminders(model: DemoViewModel, links: List<ReminderLink>?, close: () -> Unit, openEntry: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val height = (LocalConfiguration.current.screenHeightDp - 48).coerceIn(100, 650).dp
+    val data = model.exportData()
+    var failed by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = close, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn, usePlatformDefaultWidth = false)) {
+        Surface(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(12.dp), shape = MaterialTheme.shapes.large) {
+            LazyColumn(Modifier.heightIn(max = height).testTag("notification-reminders"), contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Text(stringResource(R.string.reminder_notification_title), style = MaterialTheme.typography.titleLarge) }
+                if (links.isNullOrEmpty()) item { Text(stringResource(R.string.reminder_unavailable)) }
+                if (model.draft != null || model.accountDraft != null || model.reconciliation != null) item {
+                    Text(stringResource(R.string.reminder_draft_busy))
+                    TextButton(onClick = openEntry) { Text(stringResource(R.string.reminder_resume_entry)) }
+                }
+                if (failed) item { Text(stringResource(R.string.reminder_cannot_open), color = MaterialTheme.colorScheme.error) }
+                itemsIndexed(links.orEmpty()) { index, link ->
+                    val row = link.row(data)
+                    val rule = data.rules.firstOrNull { it.id == link.series && it.active }
+                    val projected = !link.unavailable && row == null && link.id == null && rule != null && link.occurrence != null &&
+                        link.occurrence >= rule.next && rule.copy(next = link.occurrence).nextDate() != null
+                    val account = link.account?.takeIf { !link.unavailable && data.accountNames.getOrNull(it) == link.accountName && it !in data.archivedAccounts }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(row?.let { OperationDates.display(it.date, locale) + " · " + it.description }
+                            ?: if (projected) OperationDates.display(rule!!.dateAt(link.occurrence!!).toString(), locale) + " · " + rule.description
+                            else link.accountName ?: stringResource(R.string.reminder_item, index + 1))
+                        when {
+                            account != null -> {
+                                Text(stringResource(if (account in AlertPlanner.summary(data, LocalDate.now()).lowAccounts) R.string.alert_account_low else R.string.reminder_account_resolved, data.accountNames[account]))
+                                TextButton(onClick = { model.account.intValue = account; model.destination.intValue = 1; close() }) { Text(stringResource(R.string.transactions)) }
+                            }
+                            row == null && !projected -> Text(stringResource(R.string.reminder_deleted))
+                            row != null && link.treated(row) -> Text(stringResource(R.string.reminder_treated))
+                            else -> {
+                                TextButton(onClick = {
+                                    if (model.openReminder(link, locale)) openEntry() else failed = true
+                                }, enabled = model.draft == null && model.accountDraft == null && model.reconciliation == null,
+                                    modifier = Modifier.testTag("reminder-open-$index")) { Text(stringResource(R.string.reminder_open_operation)) }
+                                if (row != null && !model.isArchived(row.account)) TextButton(onClick = { model.toggleCleared(row.id) },
+                                    modifier = Modifier.testTag("reminder-clear-$index")) { Text(stringResource(if (row.cleared) R.string.reminder_unclear else R.string.reminder_clear)) }
+                            }
+                        }
+                        HorizontalDivider()
+                    }
+                }
+                item { TextButton(onClick = close, modifier = Modifier.testTag("notification-reminders-close")) { Text(stringResource(R.string.alert_close)) } }
+            }
+        }
+    }
+}
 
 @Composable internal fun AlertsButton(model: DemoViewModel, vault: VaultController) {
     var open by referenceMemory(model,"alerts-open") { false }
@@ -47,7 +100,7 @@ import java.time.format.FormatStyle
             owner.lifecycle.addObserver(observer);onDispose { owner.lifecycle.removeObserver(observer) }
         }
         val available=remember(permissionRevision) { ReminderDelivery.available(context) }
-        AlertsDialog(model,available,::permission,::systemSettings,{ReminderDelivery.post(context)},vault.alertScheduleProblem) {open=false}
+        AlertsDialog(model,available,::permission,::systemSettings,vault::postTestReminder,vault.alertScheduleProblem) {open=false}
     }
 }
 

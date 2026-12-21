@@ -4,7 +4,7 @@ function Get-ValidationPlan {
     $units = @(); $devices = @()
     switch ($Suite) {
         'None' { }
-        'Alerts' { $units = @('AlertsTest','AlertsIntegrationTest','SnapshotCodecTest'); $devices = @('AlertsDeviceTest') }
+        'Alerts' { $units = @('AlertsTest','AlertsIntegrationTest','ReminderLinksTest','SnapshotCodecTest'); $devices = @('AlertsDeviceTest') }
         'TemplateInput' { $units = @('EntryTemplatesTest'); $devices = @('EntryTemplatesDeviceTest#saveFindApplyAndLandscapeControlsRemainReachable') }
         'Templates' { $units = @('EntryTemplatesTest','SnapshotCodecTest','ReferenceCatalogTest','AccountLifecycleTest','ChequebooksTest'); $devices = @('EntryTemplatesDeviceTest') }
         'ValueDates' { $units = @('ValueDatesTest','SessionGraceTest','AuthenticationAttemptsTest','AutomaticUnlockTest','SnapshotCodecTest','ReferenceCatalogTest','BankDetailsTest'); $devices = @('ValueDatesDeviceTest','SessionMaskDeviceTest') }

@@ -53,9 +53,14 @@ import org.matirelire.android.domain.Money
 
 class MainActivity : FragmentActivity() {
     private lateinit var vault: VaultController
+    private var reminderTarget by mutableStateOf<String?>(null)
+    private var reminderVisit by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        reminderTarget = restoreReminderTarget(ReminderDelivery.openTarget(intent),
+            savedInstanceState?.getString("reminderIntent"), savedInstanceState?.getString("reminderTarget"), savedInstanceState != null)
+        reminderVisit = savedInstanceState?.getInt("reminderVisit") ?: 0
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         vault = ViewModelProvider(this)[VaultController::class.java]
         vault.bindModel(ViewModelProvider(this)[DemoViewModel::class.java])
@@ -70,9 +75,24 @@ class MainActivity : FragmentActivity() {
                     onPrimaryContainer = Color(0xFF163B32),
                 ),
             ) {
-                VaultGate(vault, this@MainActivity) { DemoApp(vault, this@MainActivity) }
+                VaultGate(vault, this@MainActivity) { DemoApp(vault, this@MainActivity, reminderTarget, reminderVisit) {
+                    reminderTarget = null
+                } }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ReminderDelivery.openTarget(intent)?.let { reminderTarget = it; reminderVisit++ }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("reminderTarget", reminderTarget)
+        outState.putString("reminderIntent", ReminderDelivery.openTarget(intent))
+        outState.putInt("reminderVisit", reminderVisit)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
@@ -703,8 +723,10 @@ internal fun money(amount: BigDecimal, currencyCode: String = "EUR"): String = N
 }.format(amount)
 
 @Composable
-private fun DemoApp(vault: VaultController, activity: FragmentActivity) {
+private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminderTarget: String?, reminderVisit: Int, closeReminders: () -> Unit) {
     val model: DemoViewModel = viewModel()
+    var reminderEditing by referenceMemory(model, "notification-editing-$reminderVisit-$reminderTarget") { false }
+    val reminderPanel = reminderTarget != null && !(reminderEditing && (model.draft != null || model.accountDraft != null || model.reconciliation != null))
     val accountNames = model.accountNames
     val salary = stringResource(R.string.sample_salary)
     val groceries = stringResource(R.string.sample_groceries)
@@ -805,11 +827,14 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity) {
             }
         }
     }
-    if (model.draft != null) EntryDialog(accountNames, model)
-    if (model.accountDraft != null) AccountDialog(model)
-    AccountActionConfirmation(model)
-    if (model.reconciliation != null) ReconciliationDialog(model, accountNames)
-    if (vault.showReleaseNotes && vault.feedback == null) ReleaseNotesDialog(vault)
+    if (model.draft != null && !reminderPanel) EntryDialog(accountNames, model)
+    if (model.accountDraft != null && !reminderPanel) AccountDialog(model)
+    if (!reminderPanel) AccountActionConfirmation(model)
+    if (model.reconciliation != null && !reminderPanel) ReconciliationDialog(model, accountNames)
+    if (reminderPanel) {
+        val links = remember(reminderTarget, vault.unlockGeneration, model.exportData()) { vault.reminderLinks(requireNotNull(reminderTarget)) }
+        NotificationReminders(model, links, closeReminders) { reminderEditing = true }
+    } else if (reminderTarget == null && vault.showReleaseNotes && vault.feedback == null) ReleaseNotesDialog(vault)
 }
 
 @Composable

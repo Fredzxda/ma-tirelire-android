@@ -113,6 +113,18 @@ internal object AlertPlanner {
         )
     }
 
+    /** One evaluation for encrypted notification membership, without changing notificationDays. */
+    fun summaries(data: LedgerData, today: LocalDate, days: Int): Map<LocalDate, AlertSummary> {
+        require(days in 1..30)
+        if (!data.alertSettings.enabled) return emptyMap()
+        val evaluation = prepare(data, today, days)
+        return (0 until days).associate { offset ->
+            val date = today.plusDays(offset.toLong())
+            date to AlertSummary(evaluation.operations.filter { date in it.window }.map { it.value },
+                evaluation.upcoming.filter { date in it.window }.map { it.value }, evaluation.lowAccounts[offset])
+        }
+    }
+
     private data class Reminder<T>(val value: T, val window: ClosedRange<LocalDate>)
 
     private data class Evaluation(

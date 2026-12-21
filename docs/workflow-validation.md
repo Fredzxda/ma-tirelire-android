@@ -6,7 +6,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 
 | Changement | Suite | Tests sur téléphone |
 |---|---|---|
-| Rappels et alertes | Alerts | 1 scénario synthétique de réglages et de confidentialité ; domaine, codec et cycle de vie en JVM |
+| Rappels et alertes | Alerts | 2 scénarios synthétiques : réglages/confidentialité et liste liée à la notification ; domaine, liens persistés et codec en JVM |
 | Recherche et champs de mémorisation des modèles | TemplateInput | 1 scénario existant étendu, tests JVM EntryTemplatesTest uniquement |
 | Modèles de saisie et macros | Templates | 1 scénario de création, recherche, réutilisation et paysage |
 | Dates de valeur et reprise de session | ValueDates | 2 tests de composants synthétiques ; délai en tests JVM |

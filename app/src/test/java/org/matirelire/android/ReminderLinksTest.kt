@@ -1,0 +1,133 @@
+package org.matirelire.android
+
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class ReminderLinksTest {
+    @Test fun coldStartNewIntentRotationAndDismissalKeepTheRightNotification() {
+        assertEquals("first", restoreReminderTarget("first", null, null, false))
+        assertEquals("new", restoreReminderTarget("new", "old", null, true))
+        assertEquals("new", restoreReminderTarget("new", "new", "new", true))
+        assertNull(restoreReminderTarget("new", "new", null, true))
+        assertEquals("pending", restoreReminderTarget(null, null, "pending", true))
+    }
+    private val today = LocalDate.now()
+    private fun model() = DemoViewModel().apply {
+        initialize(listOf(
+            DemoTransaction(1, 0, "Selected", BigDecimal("-1.00"), "Food", "Card", today.toString()),
+            DemoTransaction(2, 1, "Unrelated", BigDecimal("-2.00"), "Food", "Card", today.plusDays(20).toString())))
+        ensureAccountNames(listOf("Current", "Savings"))
+        setAlertSettings(AlertSettings(enabled = true))
+    }
+
+    @Test fun deliveredMembershipIsFrozenWhileFuturePlansCanChange() {
+        val m = model(); val book = JSONObject()
+        val tomorrow = today.plusDays(1)
+        updateReminderBatches(book, m.exportData(), listOf(today, tomorrow), today) { false }
+        val old = book.getJSONArray(today.toString()).toString()
+        m.transactions.add(m.transactions[0].copy(id = 3, description = "Later", date = tomorrow.toString()))
+        val reopened = JSONObject(book.toString())
+        updateReminderBatches(reopened, m.exportData(), listOf(today, tomorrow), today) { it == today }
+        assertEquals(old, reopened.getJSONArray(today.toString()).toString())
+        assertEquals(listOf(3L), decodeReminderLinks(reopened.getJSONArray(tomorrow.toString())).map { it.id })
+        val expected = AlertPlanner.notificationDays(m.exportData(), today)
+        val summaries = AlertPlanner.summaries(m.exportData(), today, 30)
+        assertEquals(expected, summaries.filterValues { it.total > 0 }.keys.toList())
+        m.deleteEntry(1)
+        val captured = decodeReminderLinks(reopened.getJSONArray(today.toString())).single()
+        assertNull(captured.row(m.exportData()))
+    }
+
+    @Test fun deletedLinksStayUnavailableEvenWhenAnIdIsReused() {
+        val m = model(); val book = JSONObject().put("delivery", encodeReminderLinks(listOf(ReminderLink(id = 2))))
+        m.deleteEntry(2)
+        assertTrue(invalidateReminderBatches(book, m.exportData()))
+        m.transactions.add(m.transactions.single().copy(id = 2, description = "Unrelated replacement"))
+        val link = decodeReminderLinks(JSONObject(book.toString()).getJSONArray("delivery")).single()
+        assertTrue(link.unavailable); assertNull(link.row(m.exportData()))
+        assertFalse(m.openReminder(link, Locale.US))
+    }
+
+    @Test fun capturedBatchSurvivesReopeningAndNeverIncludesNewReminders() {
+        val m = model()
+        val links = decodeReminderLinks(JSONArray(encodeReminderLinks(ReminderLink.capture(m.exportData(), today)).toString()))
+        assertEquals(listOf(1L), links.map { it.id })
+        m.transactions.add(m.transactions[0].copy(id = 3, description = "Added after notification"))
+        val reopened = DemoViewModel().apply { restoreData(SnapshotCodec.decode(SnapshotCodec.encode(m.exportData()))) }
+        reopened.destination.intValue = 2
+        assertTrue(reopened.openReminder(links.single(), Locale.US))
+        assertEquals(1L, reopened.draft?.editingId)
+        assertEquals(1, reopened.destination.intValue)
+        assertEquals(0, reopened.account.intValue)
+        assertEquals(listOf(1L), links.map { it.id })
+    }
+
+    @Test fun editingPointingDeletionAndBusyDraftHaveExplicitOutcomes() {
+        val m = model(); val link = ReminderLink(id = 1)
+        m.beginEntry(today); val draft = m.draft
+        assertFalse(m.openReminder(link, Locale.US)); assertEquals(draft, m.draft)
+        m.cancelEntry()
+        assertTrue(m.openReminder(link, Locale.US))
+        m.updateDraft(m.draft!!.copy(description = "Edited"))
+        assertTrue(m.saveEntry(Locale.US, today.toString()))
+        assertEquals("Edited", link.row(m.exportData())?.description)
+        m.toggleCleared(1)
+        assertTrue(link.treated(link.row(m.exportData())!!)); assertFalse(m.openReminder(link, Locale.US))
+        m.deleteEntry(1)
+        assertNull(link.row(m.exportData())); assertFalse(m.openReminder(link, Locale.US))
+        assertEquals(2L, m.transactions.single().id)
+    }
+
+    private fun recurring(transfer: Boolean) = model().apply {
+        ensureTransferPayment("Transfer")
+        beginEntryWithReferences(today)
+        updateDraft(draft!!.copy(amount = "10", description = "Series", repeatFrequency = RepeatFrequency.WEEK,
+            repeatCount = "6", payment = if (transfer) "Transfer" else "Card", transferTarget = if (transfer) 1 else null))
+        assertTrue(saveEntry(Locale.US, today.toString()))
+    }
+
+    @Test fun projectedTransferOpensExactPairAndPreservesSkippedOccurrencesAndHistory() {
+        val m = recurring(true)
+        val history = m.transactions.toList()
+        val rule = m.rules.single()
+        val link = ReminderLink(series = rule.id, occurrence = 3)
+        assertTrue(m.openReminder(link, Locale.US))
+        assertEquals(3, m.transactions.first { it.id == m.draft!!.editingId }.occurrence)
+        assertEquals(history, m.transactions.filter { it.occurrence != 3 })
+        assertEquals(setOf(1, 2), m.deferredForecasts.map { it.occurrence }.toSet())
+        assertEquals(2, m.transactions.count { it.occurrence == 3 })
+        assertTrue(m.transactions.filter { it.occurrence == 3 }.all { !it.amountConfirmed && !it.cleared })
+        assertTrue(m.saveEntry(Locale.US, today.toString())) // Prepare, never confirm in the first action.
+        assertTrue(m.transactions.filter { it.occurrence == 3 }.all { it.readyToConfirm && !it.amountConfirmed && !it.cleared })
+        val restored = SnapshotCodec.decode(SnapshotCodec.encode(m.exportData()))
+        m.restoreData(restored)
+        assertTrue(m.openReminder(link, Locale.US))
+        assertTrue(m.saveEntry(Locale.US, today.toString()))
+        assertTrue(m.transactions.filter { it.occurrence == 3 }.all { it.amountConfirmed && !it.cleared })
+        m.generateDue(today.plusWeeks(3))
+        assertEquals(2, m.transactions.count { it.occurrence == 3 })
+        assertEquals(2, m.transactions.count { it.occurrence == 1 })
+        assertEquals(2, m.transactions.count { it.occurrence == 2 })
+        SnapshotCodec.decode(SnapshotCodec.encode(m.exportData()))
+    }
+
+    @Test fun deletedOccurrenceIsNotRecreatedAndDeferredPairIsOpenedWithoutDuplicates() {
+        val m = recurring(true); val rule = m.rules.single()
+        m.setAnticipation(Anticipation.DAYS_30)
+        m.setAnticipation(Anticipation.DUE)
+        val link = ReminderLink(series = rule.id, occurrence = 1)
+        assertTrue(m.openReminder(link, Locale.US))
+        assertEquals(2, m.transactions.count { it.occurrence == 1 })
+        assertFalse(m.deferredForecasts.any { it.occurrence == 1 })
+        val row = link.row(m.exportData())!!
+        m.cancelEntry(); m.deleteEntry(row.id)
+        assertFalse(m.openReminder(link, Locale.US))
+        assertFalse(m.transactions.any { it.occurrence == 1 })
+        SnapshotCodec.decode(SnapshotCodec.encode(m.exportData()))
+    }
+}

@@ -18,6 +18,12 @@ import java.time.ZonedDateTime
 
 /** No vault access, financial extras or application preferences in the background. */
 internal object ReminderDelivery {
+    const val OPEN = "org.matirelire.android.OPEN_REMINDERS"
+    fun openTarget(intent: Intent?): String? = intent?.takeIf { it.action == OPEN }?.data
+        ?.takeIf { it.scheme == "matirelire-reminder" && it.host == "open" }?.lastPathSegment
+    fun openIntent(context: Context, target: String) = Intent(context, MainActivity::class.java)
+        .setAction(OPEN).setData(Uri.parse("matirelire-reminder://open/$target"))
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     private const val CHANNEL = "private-reminders"
     private const val ACTION = "org.matirelire.android.PRIVATE_REMINDER"
     private const val FIRST_REQUEST = 8100
@@ -32,9 +38,9 @@ internal object ReminderDelivery {
         return (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
             manager.areNotificationsEnabled() && manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
     }
-    fun notification(context: Context): Notification {
+    fun notification(context: Context, target: String = LocalDate.now().toString()): Notification {
         val open = PendingIntent.getActivity(context, NOTIFICATION,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            openIntent(context, target),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_reminder)
             .setContentTitle(context.getString(R.string.app_name))
@@ -51,12 +57,12 @@ internal object ReminderDelivery {
         val token = PendingIntent.getBroadcast(context, NOTIFICATION, gateIntent(context, day), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         context.getSystemService(AlarmManager::class.java).set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 48L * 60 * 60 * 1000, token)
     }
-    fun post(context: Context, scheduled: Boolean = false) {
+    fun post(context: Context, scheduled: Boolean = false, target: String = LocalDate.now().toString()) {
         channel(context)
         if (!available(context)) return
         if (scheduled && deliveredToday(context)) return
         try {
-            context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(context))
+            context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(context, target))
             if (scheduled) {
                 // Generic delivery-day latch held by Android, not a financial cache or a vault key.
                 rememberDelivery(context)
@@ -93,7 +99,8 @@ internal object ReminderDelivery {
                 val preferred = day.atTime(settings.hour, settings.minute).atZone(now.zone)
                 if (preferred <= now) return@forEachIndexed
                 val instant = preferred
-                val pending = PendingIntent.getBroadcast(context, FIRST_REQUEST + index, intent(context), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val pending = PendingIntent.getBroadcast(context, FIRST_REQUEST + index,
+                    intent(context).putExtra("reminderDay", day.toString()), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, instant.toInstant().toEpochMilli(), pending)
             }
         } catch (e: RuntimeException) { cancel(context); throw e }
@@ -103,7 +110,8 @@ internal object ReminderDelivery {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            "org.matirelire.android.PRIVATE_REMINDER" -> ReminderDelivery.post(context, scheduled = true)
+            "org.matirelire.android.PRIVATE_REMINDER" -> ReminderDelivery.post(context, scheduled = true,
+                target = intent.getStringExtra("reminderDay") ?: LocalDate.now().toString())
             "org.matirelire.android.REMINDER_DAY_DELIVERED" -> ReminderDelivery.releaseDay(context, intent)
         }
     }
