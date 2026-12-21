@@ -74,3 +74,20 @@ temps de calcul local et l’usage du modèle sont des coûts distincts.
 - Avant un commit de livraison : `python tools/check-staged.py`, qui lit
   uniquement l'index Git et n'imprime jamais de valeur détectée. Aucune
   dépendance au dépôt HA. Examiner aussi les changements indexés.
+
+
+## Java et attente pendant la validation
+
+Sous Windows, le harnais exige un JDK avec `java.exe`, `javac.exe` et
+`jlink.exe` avant de lancer Gradle. Il préfère le JDK d’Android Studio à
+`JAVA_HOME` ; pour une installation non standard, définir
+`MA_TIRELIRE_JDK_HOME` dans le terminal vers le dossier du JDK. Un chemin
+explicite incomplet échoue immédiatement. Le JDK choisi est passé au lanceur
+et à Gradle sans modifier la configuration Windows, VS Code ou Gradle.
+
+Lancer `Validate` une fois. Si la commande rend une session en cours, attendre
+cette même session par blocs de 90 secondes quand possible. Ne pas ouvrir le
+journal pendant qu’elle tourne, sauf blocage concret. Le harnais donne le JDK
+retenu, la durée de Gradle et son résultat ; en cas d’échec, lire les dernières
+lignes utiles du journal, pas le fichier entier. Ne pas relancer un build
+réussi : la phase `Device` réutilise le reçu et les APK.
