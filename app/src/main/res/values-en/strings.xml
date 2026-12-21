@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Tapping a notification opens only its reminders after unlocking. Open the linked transaction or clear it from each reminder. Handled or deleted reminders show an explicit status.</string>
-    <string name="release_notes_tests">Tap a notification with the app closed, then from another screen. Check the associated list, open and edit a transaction, complete an occurrence, then clear a transaction. Retry after handling or deleting a reminder and check the message.</string>
+    <string name="release_notes_changes">Clearing reminders exclude already cleared transactions, including when tapped after delivery. A fully handled batch shows Nothing to do. Manual unclearing remains in the transaction editor.</string>
+    <string name="release_notes_tests">Check a mixed batch, a fully cleared batch, and a transaction cleared after notification delivery. Remaining transaction shortcuts, recurring confirmations and balance alerts stay unchanged.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>
@@ -249,4 +249,5 @@
     <string name="books_number_invalid">Number already used, reserved, outside the range or chequebook exhausted. Check the number or choose another book.</string>
     <string name="books_information">A chequebook belongs to one account and proposes the next number for cheque expenses. Numbers are reserved only when saving; cancelling an entry consumes none. Deleting a transaction never frees reserved numbers. Entering a higher number also reserves skipped numbers. A number inside a known range is assigned to that book, including in manual entry. Received cheques and generated recurring forecasts consume no number. Books are kept in the encrypted vault and backups.</string>
     <string name="books_payment_name">Cheque</string>
+    <string name="reminder_nothing_to_do">Nothing to do</string>
 </resources>

@@ -34,19 +34,21 @@ import java.time.format.FormatStyle
     val locale = LocalConfiguration.current.locales[0]
     val height = (LocalConfiguration.current.screenHeightDp - 48).coerceIn(100, 650).dp
     val data = model.exportData()
+    val visible = visibleReminderLinks(links.orEmpty(), data)
     var failed by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = close, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn, usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(12.dp), shape = MaterialTheme.shapes.large) {
             LazyColumn(Modifier.heightIn(max = height).testTag("notification-reminders"), contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.reminder_notification_title), style = MaterialTheme.typography.titleLarge) }
-                if (links.isNullOrEmpty()) item { Text(stringResource(R.string.reminder_unavailable)) }
+                if (links == null) item { Text(stringResource(R.string.reminder_unavailable)) }
+                else if (visible.isEmpty()) item { Text(stringResource(R.string.reminder_nothing_to_do)) }
                 if (model.draft != null || model.accountDraft != null || model.reconciliation != null) item {
                     Text(stringResource(R.string.reminder_draft_busy))
                     TextButton(onClick = openEntry) { Text(stringResource(R.string.reminder_resume_entry)) }
                 }
-                if (failed) item { Text(stringResource(R.string.reminder_cannot_open), color = MaterialTheme.colorScheme.error) }
-                itemsIndexed(links.orEmpty()) { index, link ->
+                if (failed && visible.isNotEmpty()) item { Text(stringResource(R.string.reminder_cannot_open), color = MaterialTheme.colorScheme.error) }
+                itemsIndexed(visible) { index, link ->
                     val row = link.row(data)
                     val rule = data.rules.firstOrNull { it.id == link.series && it.active }
                     val projected = !link.unavailable && row == null && link.id == null && rule != null && link.occurrence != null &&
@@ -65,11 +67,12 @@ import java.time.format.FormatStyle
                             row != null && link.treated(row) -> Text(stringResource(R.string.reminder_treated))
                             else -> {
                                 TextButton(onClick = {
-                                    if (model.openReminder(link, locale)) openEntry() else failed = true
+                                    if (model.openReminder(link, locale)) openEntry()
+                                    else if (!link.isClearingReminder || link.row(model.exportData())?.cleared != true) failed = true
                                 }, enabled = model.draft == null && model.accountDraft == null && model.reconciliation == null,
                                     modifier = Modifier.testTag("reminder-open-$index")) { Text(stringResource(R.string.reminder_open_operation)) }
-                                if (row != null && !model.isArchived(row.account)) TextButton(onClick = { model.toggleCleared(row.id) },
-                                    modifier = Modifier.testTag("reminder-clear-$index")) { Text(stringResource(if (row.cleared) R.string.reminder_unclear else R.string.reminder_clear)) }
+                                if (row != null && !row.cleared && !model.isArchived(row.account)) TextButton(onClick = { model.clearReminder(link) },
+                                    modifier = Modifier.testTag("reminder-clear-$index")) { Text(stringResource(R.string.reminder_clear)) }
                             }
                         }
                         HorizontalDivider()

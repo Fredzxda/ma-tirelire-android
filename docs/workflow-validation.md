@@ -6,6 +6,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 
 | Changement | Suite | Tests sur téléphone |
 |---|---|---|
+| Rappels de pointage | ReminderClearing | Vérification ASUS séparée : lot lié à la notification et dépointage manuel dans la fiche. JVM : lot mixte, lot entièrement pointé et pointage après envoi, avec invariance des autres alertes. |
 | Rappels et alertes | Alerts | 2 scénarios synthétiques : réglages/confidentialité et liste liée à la notification ; domaine, liens persistés et codec en JVM |
 | Recherche et champs de mémorisation des modèles | TemplateInput | 1 scénario existant étendu, tests JVM EntryTemplatesTest uniquement |
 | Modèles de saisie et macros | Templates | 1 scénario de création, recherche, réutilisation et paysage |

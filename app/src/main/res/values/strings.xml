@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Toucher une notification ouvre ses seuls rappels après déverrouillage. Chaque rappel permet d’ouvrir son opération ou de la pointer. Les rappels traités ou supprimés affichent un état explicite.</string>
-    <string name="release_notes_tests">Toucher une notification avec l’application fermée, puis depuis une autre vue. Vérifier la liste associée, ouvrir et modifier une opération, compléter une échéance, puis pointer une opération. Réessayer après traitement ou suppression : vérifier le message affiché.</string>
+    <string name="release_notes_changes">Les rappels de pointage excluent les opérations déjà pointées, y compris au toucher après l’envoi. Un lot entièrement traité affiche « Rien à traiter ». Le dépointage manuel reste dans la fiche d’opération.</string>
+    <string name="release_notes_tests">Vérifier un lot mixte, un lot entièrement pointé et une opération pointée après notification. Les raccourcis des opérations restantes, les confirmations périodiques et les seuils restent inchangés.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>
@@ -249,4 +249,5 @@
     <string name="books_number_invalid">Numéro déjà utilisé, réservé, hors plage ou chéquier épuisé. Vérifiez le numéro ou choisissez un autre chéquier.</string>
     <string name="books_information">Un chéquier appartient à un compte et propose le prochain numéro pour une dépense par chèque. Le numéro est réservé seulement à l’enregistrement ; annuler la saisie ne le consomme pas. Une suppression ne libère pas les numéros réservés. Saisir un numéro plus élevé réserve aussi les numéros sautés. Un numéro situé dans une plage connue est rattaché à ce chéquier, même en saisie libre. Les chèques reçus et les prévisions périodiques ne consomment pas de numéro. Les données sont conservées dans le coffre et les sauvegardes.</string>
     <string name="books_payment_name">Chèque</string>
+    <string name="reminder_nothing_to_do">Rien à traiter</string>
 </resources>

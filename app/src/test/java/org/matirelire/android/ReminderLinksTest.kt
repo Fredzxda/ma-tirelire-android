@@ -83,6 +83,72 @@ class ReminderLinksTest {
         assertEquals(2L, m.transactions.single().id)
     }
 
+    @Test fun mixedClearingBatchContainsOnlyTransactionsStillToClear() {
+        val m=model()
+        m.transactions[1]=m.transactions[1].copy(date=today.toString(),cleared=true)
+        val data=m.exportData()
+        assertEquals(listOf(1L),AlertPlanner.summary(data,today).operations.map {it.id})
+        val captured=ReminderLink.capture(data,today)
+        assertEquals(listOf(1L),captured.map {it.id})
+        // Even a stale summary must not capture an already cleared ordinary transaction.
+        assertEquals(captured,ReminderLink.capture(data,AlertSummary(data.transactions,emptyList(),emptyList())))
+        val delivered=listOf(ReminderLink(id=1),ReminderLink(id=2))
+        assertEquals(listOf(1L),visibleReminderLinks(delivered,data).map {it.id})
+        assertTrue(m.openReminder(visibleReminderLinks(delivered,data).single(),Locale.US))
+        assertEquals(1L,m.draft?.editingId)
+        assertTrue(m.transactions.single {it.id==2L}.cleared)
+    }
+
+    @Test fun entirelyClearedBatchDoesNotTriggerOrOfferClearingReminders() {
+        val m=model()
+        m.transactions.indices.forEach {i -> m.transactions[i]=m.transactions[i].copy(date=today.toString(),cleared=true)}
+        val data=m.exportData()
+        assertTrue(AlertPlanner.notificationDays(data,today).isEmpty())
+        assertTrue(ReminderLink.capture(data,today).isEmpty())
+        val delivered=listOf(ReminderLink(id=1),ReminderLink(id=2))
+        assertTrue(visibleReminderLinks(delivered,data).isEmpty())
+        assertFalse(m.openReminder(delivered.first(),Locale.US))
+        assertFalse(m.clearReminder(delivered.first()))
+        assertTrue(m.transactions.all {it.cleared})
+    }
+
+    @Test fun clearingAfterDeliveryIsRecheckedAndNeverUnclearedByAStaleAction() {
+        val m=model()
+        m.transactions[1]=m.transactions[1].copy(date=today.toString())
+        val delivered=decodeReminderLinks(JSONArray(encodeReminderLinks(ReminderLink.capture(m.exportData(),today)).toString()))
+        assertEquals(listOf(1L,2L),delivered.map {it.id})
+        m.toggleCleared(1)
+        val remaining=visibleReminderLinks(delivered,m.exportData())
+        assertEquals(listOf(2L),remaining.map {it.id})
+        assertEquals(listOf(1L,2L),delivered.map {it.id}) // Frozen notification membership.
+        assertFalse(m.openReminder(delivered.first(),Locale.US))
+        assertFalse(m.clearReminder(delivered.first()))
+        assertTrue(m.openReminder(remaining.single(),Locale.US))
+        assertEquals(2L,m.draft?.editingId);m.cancelEntry()
+        assertTrue(m.clearReminder(remaining.single()))
+        assertFalse(m.clearReminder(remaining.single()))
+        assertTrue(visibleReminderLinks(delivered,m.exportData()).isEmpty())
+        assertTrue(m.transactions.all {it.cleared})
+        // Manual undo outside the reminder keeps its established behaviour.
+        m.editEntry(1,Locale.US);m.toggleCleared(1)
+        assertFalse(m.transactions.single {it.id==1L}.cleared)
+        assertEquals(1L,m.draft?.editingId)
+    }
+
+    @Test fun pointedPeriodicConfirmationAndBalanceAlertsRemainAvailable() {
+        val m=recurring(false)
+        val index=m.transactions.indexOfFirst {it.seriesId!=null}
+        m.transactions[index]=m.transactions[index].copy(cleared=true,amountConfirmed=false)
+        val row=m.transactions[index]
+        val confirmation=ReminderLink(row.id,row.seriesId,row.occurrence)
+        val threshold=ReminderLink(account=0,accountName="Current")
+        val links=listOf(confirmation,threshold)
+        assertEquals(links,visibleReminderLinks(links,m.exportData()))
+        assertFalse(confirmation.treated(row));assertFalse(m.clearReminder(confirmation))
+        assertTrue(m.openReminder(confirmation,Locale.US))
+        assertEquals(row.id,m.draft?.editingId);assertTrue(m.transactions[index].cleared)
+    }
+
     private fun recurring(transfer: Boolean) = model().apply {
         ensureTransferPayment("Transfer")
         beginEntryWithReferences(today)

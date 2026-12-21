@@ -17,6 +17,12 @@ import java.time.LocalDate
 /** Optional, memory-only editor state; financial values belong to the encrypted draft. */
 @Composable
 internal fun EntryBankFields(model: DemoViewModel, draft: EntryDraft) {
+    val edited = model.transactions.firstOrNull { it.id == draft.editingId }
+    if (edited?.cleared == true && !model.isArchived(edited.account)) {
+        TextButton(onClick = { if (model.transactions.any { it.id == edited.id && it.cleared }) model.toggleCleared(edited.id) }, modifier = Modifier.testTag("entry-unclear")) {
+            Text(stringResource(R.string.reminder_unclear))
+        }
+    }
     var open by referenceMemory(model,"bank-fields-${draft.editingId ?: "new"}-open-${isChequePayment(draft.payment)}") { draft.bank.chequebookId != null || draft.bank.valueDate.isNotEmpty() || (isChequePayment(draft.payment) && draft.bank.chequeNumber.isNotEmpty()) }
     val context=LocalContext.current
     val locale=LocalConfiguration.current.locales[0]

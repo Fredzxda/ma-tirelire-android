@@ -19,19 +19,24 @@ class AlertsDeviceTest {
         val m=DemoViewModel().apply {
             initialize(listOf(
                 DemoTransaction(1,0,"Linked fixture",BigDecimal("-1.00"),"Food","Card",LocalDate.now().toString()),
-                DemoTransaction(2,0,"Unrelated fixture",BigDecimal("-2.00"),"Food","Card",LocalDate.now().toString())))
+                DemoTransaction(2,0,"Unrelated fixture",BigDecimal("-2.00"),"Food","Card",LocalDate.now().toString()),
+                DemoTransaction(3,0,"Already cleared fixture",BigDecimal("-3.00"),"Food","Card",LocalDate.now().toString(),cleared=true)))
             ensureAccountNames(listOf("Current","Savings"))
         }
-        var target by androidx.compose.runtime.mutableStateOf<List<ReminderLink>?>(listOf(ReminderLink(id=1),ReminderLink(id=99)))
+        var target by androidx.compose.runtime.mutableStateOf<List<ReminderLink>?>(listOf(ReminderLink(id=1),ReminderLink(id=99),ReminderLink(id=3)))
         var opened=0
         ui.runOnUiThread {ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
         ui.setContent {MaterialTheme {NotificationReminders(m,target,{}, {opened++})}}
         ui.onNodeWithText("Unrelated fixture",substring=true).assertDoesNotExist()
+        ui.onNodeWithText("Already cleared fixture",substring=true).assertDoesNotExist()
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_unclear)).assertDoesNotExist()
         ui.onNodeWithText(ui.activity.getString(R.string.reminder_deleted)).performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("reminder-open-0").performScrollTo().performClick()
-        ui.runOnIdle {assertEquals(1L,m.draft?.editingId);assertEquals(1,opened);m.cancelEntry()}
+        ui.runOnIdle {assertEquals(1L,m.draft?.editingId);assertEquals(1,opened);m.cancelEntry();target=listOf(ReminderLink(id=1),ReminderLink(id=3))}
         ui.onNodeWithTag("reminder-clear-0").performScrollTo().performClick()
-        ui.onNodeWithText(ui.activity.getString(R.string.reminder_treated)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_nothing_to_do)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("reminder-open-0").assertDoesNotExist()
+        ui.onNodeWithText(ui.activity.getString(R.string.reminder_unclear)).assertDoesNotExist()
         ui.runOnIdle {
             assertFalse(m.transactions.single {it.id==2L}.cleared)
             val first=ReminderDelivery.openIntent(ui.activity,"2026-12-19")
@@ -43,6 +48,17 @@ class AlertsDeviceTest {
             m.deleteEntry(1);target=null
         }
         ui.onNodeWithText(ui.activity.getString(R.string.reminder_unavailable)).performScrollTo().assertIsDisplayed()
+    }
+    @Test fun manualEntryCanUnclearWithoutExposingThatActionInReminders() {
+        val m=DemoViewModel().apply {
+            initialize(listOf(DemoTransaction(1,0,"Cleared fixture",BigDecimal("-1.00"),"Food","Card",LocalDate.now().toString(),cleared=true)))
+            ensureAccountNames(listOf("Current","Savings"));editEntry(1,java.util.Locale.US)
+        }
+        ui.runOnUiThread {ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
+        ui.setContent {MaterialTheme {m.draft?.let {EntryBankFields(m,it)}}}
+        ui.onNodeWithTag("entry-unclear").performClick()
+        ui.runOnIdle {assertFalse(m.transactions.single().cleared);assertEquals(1L,m.draft?.editingId)}
+        ui.onNodeWithTag("entry-unclear").assertDoesNotExist()
     }
     @Test fun settingsStayReachableAndNotificationContainsNoFinancialData() {
         val old=ui.activity
