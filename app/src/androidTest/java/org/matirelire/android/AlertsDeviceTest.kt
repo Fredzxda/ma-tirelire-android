@@ -3,6 +3,7 @@ package org.matirelire.android
 import android.app.Notification
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -55,7 +56,7 @@ class AlertsDeviceTest {
             ensureAccountNames(listOf("Current","Savings"));editEntry(1,java.util.Locale.US)
         }
         ui.runOnUiThread {ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
-        ui.setContent {MaterialTheme {m.draft?.let {EntryBankFields(m,it)}}}
+        ui.setContent {MaterialTheme {Column {m.draft?.let {EntryBankFields(m,it)}}}}
         ui.onNodeWithTag("entry-unclear").performClick()
         ui.runOnIdle {assertFalse(m.transactions.single().cleared);assertEquals(1L,m.draft?.editingId)}
         ui.onNodeWithTag("entry-unclear").assertDoesNotExist()
