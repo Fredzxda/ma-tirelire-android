@@ -288,7 +288,7 @@ class OperationsUiDeviceTest {
         ui.onNodeWithTag("operations-panel").assertDoesNotExist()
         ui.runOnIdle { assertEquals("Fixture", model.searchQuery) }
         ui.onNodeWithTag("menu-search").performClick()
-        ui.onNodeWithTag("operations-clear-query").performClick()
+        ui.onNodeWithTag("operations-clear-query").performScrollTo().performClick()
         ui.onNodeWithTag("menu-search-active",useUnmergedTree = true).assertDoesNotExist()
         assertEquals(menuHeight,ui.onNodeWithTag("operations-menu").fetchSemanticsNode().layoutInfo.height)
         ui.onNodeWithTag("operations-list").performScrollToNode(hasTestTag("operation-3"))

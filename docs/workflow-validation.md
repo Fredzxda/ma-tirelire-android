@@ -21,6 +21,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 | Icônes des catégories | Icons | 3 tests des icônes |
 | Agencement de saisie | Forms | 5 tests de formulaire |
 | Recherche/menus des opérations | Operations | 3 méthodes ciblées |
+| Recherche avancée | AdvancedSearch | 2 scénarios portrait/paysage (dates, critères, grands textes, clavier visible), 3 régressions du menu et le sélecteur Catégories partagé ; JVM : critères, recherche, période, tri et reprise chiffrée |
 | Stockage et clés Android | Storage | 3 tests SQLCipher/Keystore |
 | Documentation seule | Aucun lancement | Aucun |
 | Livraison sans tests supplémentaires (hors documentation seule) | None | Aucun ; build/lint puis installation si demandée |

@@ -63,14 +63,18 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
             DateTimeFormatter.ofPattern("LLL uuuu", LocalConfiguration.current.locales[0]))
         PeriodScope.ALL -> stringResource(R.string.period_all)
         PeriodScope.UNDATED -> stringResource(R.string.date_needs_review)
+        PeriodScope.RANGE -> stringResource(R.string.advanced_period, OperationDates.display(period.from.toString(), LocalConfiguration.current.locales[0]), OperationDates.display(period.until.toString(), LocalConfiguration.current.locales[0]))
     }
     val periodCaption = when (period.scope) {
         PeriodScope.ALL -> stringResource(R.string.operations_history_short)
         PeriodScope.UNDATED -> stringResource(R.string.operations_undated_short)
         PeriodScope.MONTH -> periodTitle
+        PeriodScope.RANGE -> stringResource(R.string.advanced_dates_short)
     }
-    val visible = TransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery, model.clearingFilter)
-    val listState = remember(account, period, model.searchQuery, model.clearingFilter) {
+    val visible = AdvancedTransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery,
+        model.clearingFilter, model.advancedSearch, if (model.advancedSearch.descendants && model.advancedSearch.category.isNotEmpty())
+            model.categoryDescendants(model.advancedSearch.category) else emptySet())
+    val listState = remember(account, period, model.searchQuery, model.clearingFilter, model.advancedSearch) {
         val pending = model.pendingOperationsScroll
         model.pendingOperationsScroll = null
         LazyListState(pending?.first ?: 0, pending?.second ?: 0)
@@ -82,6 +86,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
     }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (showUpcoming) UpcomingDialog(model, account, names) { showUpcoming = false }
+    AdvancedSearchDialog(model)
     if (showInfo) AlertDialog(onDismissRequest = { showInfo = false },
         title = { Text(stringResource(R.string.balance_info)) },
         text = { Text(stringResource(R.string.operations_information), modifier = Modifier.verticalScroll(rememberScrollState())) },
@@ -160,7 +165,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                             style = MaterialTheme.typography.labelSmall, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.testTag("menu-filter-caption"))
-                        if (entry == OperationsMenu.SEARCH && (model.searchQuery.isNotBlank() || model.clearingFilter != ClearingFilter.ANY))
+                        if (entry == OperationsMenu.SEARCH && (model.searchQuery.isNotBlank() || model.clearingFilter != ClearingFilter.ANY || model.advancedSearch.active))
                             Text(stringResource(R.string.operations_search_active), style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1, modifier = Modifier.testTag("menu-search-active")
                                     .semantics { contentDescription = model.searchQuery })
@@ -172,11 +177,13 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
                 .testTag("operations-panel").onGloballyPositioned { panelBounds = it.boundsInRoot() }) {
                 when (model.operationsMenu) {
-                    OperationsMenu.SEARCH -> Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OperationsMenu.SEARCH -> Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(value = model.searchQuery, onValueChange = { model.searchQuery = it.take(200) },
-                            modifier = Modifier.weight(1f).testTag("operations-query"), singleLine = true,
+                            modifier = Modifier.width(220.dp).testTag("operations-query"), singleLine = true,
                             placeholder = { Text(stringResource(R.string.operations_search_placeholder), style = MaterialTheme.typography.bodyMedium) })
                         ClearingFilterSelector(model)
+                        TextButton(onClick = { focus.clearFocus(); keyboard?.hide(); model.beginAdvancedSearch(java.util.Locale.getDefault()) },
+                            modifier = Modifier.testTag("operations-advanced")) { Text(stringResource(R.string.advanced_open)) }
                         TextButton(onClick = { model.searchQuery = "" }, modifier = Modifier.testTag("operations-clear-query")) {
                             Text(stringResource(R.string.search_clear))
                         }
@@ -202,6 +209,9 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                 FilterChip(selected = period.scope == PeriodScope.ALL,
                                     onClick = { model.accountPeriod = period.copy(scope = PeriodScope.ALL) },
                                     modifier = Modifier.testTag("period-all"), label = { Text(stringResource(R.string.period_all)) })
+                                OutlinedButton(onClick = { model.beginAdvancedSearch(java.util.Locale.getDefault()) }, modifier = Modifier.testTag("period-custom")) {
+                                    Text(stringResource(R.string.advanced_custom_dates))
+                                }
                                 val undated = transactions.count { OperationDates.forOrdering(it.date) == null }
                                 if (undated > 0) FilterChip(selected = period.scope == PeriodScope.UNDATED,
                                     onClick = { model.accountPeriod = period.copy(scope = PeriodScope.UNDATED) },

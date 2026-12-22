@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="advanced_title">Advanced search</string>
+    <string name="advanced_open">Advanced criteria</string>
+    <string name="advanced_custom_dates">Custom dates</string>
+    <string name="advanced_dates_short">Custom dates</string>
+    <string name="advanced_period">From %1$s to %2$s</string>
+    <string name="advanced_from">From</string>
+    <string name="advanced_until">To (inclusive)</string>
+    <string name="advanced_logic">Combine criteria</string>
+    <string name="advanced_all">All criteria (AND)</string>
+    <string name="advanced_any_match">At least one criterion (OR)</string>
+    <string name="advanced_none">None of the criteria (NOR)</string>
+    <string name="advanced_any">No criterion</string>
+    <string name="advanced_amount">Amount comparison</string>
+    <string name="advanced_equal">Equal to</string>
+    <string name="advanced_minimum">Greater than or equal to</string>
+    <string name="advanced_maximum">Less than or equal to</string>
+    <string name="advanced_between">Between two amounts (inclusive)</string>
+    <string name="advanced_signed_amount">Signed amount (%1$s)</string>
+    <string name="advanced_amount_upper">Signed maximum amount</string>
+    <string name="advanced_descendants">Include subcategories</string>
+    <string name="advanced_statement">Statement reference (exact)</string>
+    <string name="advanced_recurrence">Recurrence state</string>
+    <string name="advanced_ordinary">Outside a series</string>
+    <string name="advanced_recurring">All recurring transactions</string>
+    <string name="advanced_forecast">Forecast</string>
+    <string name="advanced_ready">To confirm</string>
+    <string name="advanced_confirmed">Confirmed</string>
+    <string name="advanced_invalid">Check amounts and dates: valid values, with the start no greater than the end.</string>
+    <string name="advanced_apply">Apply</string>
+    <string name="advanced_reset">Reset advanced criteria and dates</string>
+    <string name="advanced_information">Account, period and clearing always constrain the search. AND requires all active criteria; OR requires at least one; NOR excludes transactions matching any criterion. With no criteria, all transactions in that scope remain visible. The text in the Search row is one criterion; its words and amount prefixes remain combined. Advanced amounts are signed and use the account currency, without converting the original amount. Categories and payments match exact values; one split category is sufficient. Cheque and statement references match exactly and retain leading zeros. Custom date bounds are inclusive; unreadable dates remain accessible through Needs review. Closing the panel keeps criteria. Cancel closes this editor without applying changes; Reset must be followed by Apply. Clearing the text keeps advanced criteria. Filters never change balances, transactions, confirmation or clearing.</string>
+</resources>

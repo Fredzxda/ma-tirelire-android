@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 22 décembre 2026 : 0.8.1-fix3-dev validée sur ASUS ; consolidation de la base de développement. Voir le point de traçabilité ci-dessous.
+État au 22 décembre 2026 : 0.8.2-dev validée localement et sur ASUS (37 tests JVM, 6 tests appareil). Recherche avancée livrée ; prochain lot proposé : marquage et actions groupées en 0.8.3-dev. Voir les limites de validation dans recherche-avancee-0.8.2.md.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -33,7 +33,7 @@ non-régression et les validations finales de sécurité/récupération.
 |---|---|---|
 | 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
 | 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage validés sur ASUS. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
-| 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
+| 0.8.2-dev | Recherche avancée | Implémentée : dates personnalisées, montants signés, catégories/moyens exacts, chèques, relevés, états et ET/OU/NON-OU. Voir [le périmètre et les validations](recherche-avancee-0.8.2.md). |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
 | 0.8.5-dev | Soldes prévisionnels complets | Solde aujourd'hui, à une date choisie, futur et minimum prévisionnel ; intégrer les écritures et séries, consolider les comptes choisis, distinguer prévision et réalisé. |
@@ -358,4 +358,14 @@ Préparation des 30 prochains jours au déverrouillage et après modification,
 notifications regroupées par jour. Après redémarrage/arrêt forcé, ouvrir le coffre
 pour reprogrammer les rappels. Validation et limites :
 [rappels-alertes-0.8.1.md](rappels-alertes-0.8.1.md).
-Le prochain lot proposé reste 0.8.2-dev : recherche avancée.
+Le lot suivant est décrit dans [recherche-avancee-0.8.2.md](recherche-avancee-0.8.2.md).
+
+## 0.8.2-dev — recherche avancée
+
+Éditeur sécurisé de critères depuis la ligne Recherche ou Filtre ; résultats dans
+la liste Opérations. Dates inclusives, montants signés, catégories ventilées et
+sous-catégories facultatives, moyens, références exactes et états de série.
+ET/OU/NON-OU ne contournent ni le compte, ni la période, ni le pointage.
+Critères appliqués repris via la navigation chiffrée, brouillon seulement en mémoire.
+Périmètre, adaptations Palm et résultats : [recherche-avancee-0.8.2.md](recherche-avancee-0.8.2.md).
+Le prochain lot proposé est 0.8.3-dev : marquage et actions groupées.

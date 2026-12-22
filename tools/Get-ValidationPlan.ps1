@@ -22,9 +22,15 @@ function Get-ValidationPlan {
             'OperationsUiDeviceTest#inlineSearchCombinesWithPeriodAndClosingPreservesCriteria',
             'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry',
             'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
+        'AdvancedSearch' { $units = @('AdvancedSearchTest','TransactionSearchTest','TransactionOrderTest','AccountPeriodTest','NavigationResumeTest'); $devices = @(
+            'AdvancedSearchDeviceTest',
+            'OperationsUiDeviceTest#landscapeCategoryPanesKeepHeightAndScrollToLastItems',
+            'OperationsUiDeviceTest#inlineSearchCombinesWithPeriodAndClosingPreservesCriteria',
+            'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry',
+            'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Storage ou Full. Aucun test lance.' }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
+        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, AdvancedSearch, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

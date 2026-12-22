@@ -29,7 +29,11 @@ class NavigationResumeTest {
         val model = newModel()
         val data = model.exportData()
         val navigation = NavigationResume(); val store = Store()
-        val period = AccountPeriod(YearMonth.of(2024, 2), PeriodScope.ALL, false)
+        val period = AccountPeriod(YearMonth.of(2024, 2), PeriodScope.RANGE, false,
+            java.time.LocalDate.of(2024, 2, 1), java.time.LocalDate.of(2024, 2, 29))
+        val advanced = AdvancedSearch(logic = SearchLogic.NONE, cheque = "0012", payment = "Card")
+        model.advancedSearch = advanced
+        model.beginAdvancedSearch(java.util.Locale.US)
         model.account.intValue = 1; model.destination.intValue = 1
         model.accountPeriod = period; model.searchQuery = "Fixture query"
         model.operationsMenu = OperationsMenu.SEARCH; model.clearingFilter = ClearingFilter.UNCLEARED
@@ -38,12 +42,16 @@ class NavigationResumeTest {
         assertTrue(store.passed!!.all { it == 0.toByte() })
         model.clearSensitive()
         assertEquals("", model.searchQuery)
+        assertEquals(AdvancedSearch(), model.advancedSearch)
+        assertNull(model.advancedSearchDraft)
         assertNull(model.operationsScrollPosition)
         assertNull(model.pendingOperationsScroll)
         model.restoreData(data)
         navigation.restore(model, store::get)
         assertEquals(1, model.account.intValue); assertEquals(1, model.destination.intValue)
         assertEquals(period, model.accountPeriod); assertEquals("Fixture query", model.searchQuery)
+        assertEquals(advanced, model.advancedSearch)
+        assertNull(model.advancedSearchDraft)
         assertEquals(OperationsMenu.SEARCH, model.operationsMenu)
         assertEquals(ClearingFilter.UNCLEARED, model.clearingFilter)
         assertEquals(12 to 34, model.pendingOperationsScroll)
@@ -79,6 +87,31 @@ class NavigationResumeTest {
             assertNull(target.pendingOperationsScroll)
         }
     }
+    @Test fun oldNavigationWithoutAdvancedCriteriaStillRestores() {
+        val store = Store(); val source = newModel()
+        source.searchQuery = "Old fixture"
+        NavigationResume().capture(source, store::put)
+        val old = JSONObject(store.bytes!!.toString(Charsets.UTF_8))
+        old.remove("advanced"); old.remove("from"); old.remove("until")
+        val target = newModel()
+        NavigationResume().restore(target) { old.toString().toByteArray() }
+        assertEquals("Old fixture", target.searchQuery)
+        assertEquals(AdvancedSearch(), target.advancedSearch)
+    }
+
+    @Test fun malformedAdvancedCriteriaCannotPartiallyRestoreNavigation() {
+        val store = Store(); val source = newModel()
+        source.searchQuery = "Private fixture"
+        NavigationResume().capture(source, store::put)
+        val bad = JSONObject(store.bytes!!.toString(Charsets.UTF_8))
+        bad.getJSONObject("advanced").put("cheque", "x".repeat(41))
+        val target = newModel()
+        NavigationResume().restore(target) { bad.toString().toByteArray() }
+        assertEquals("", target.searchQuery)
+        assertEquals(AdvancedSearch(), target.advancedSearch)
+        assertNull(target.pendingOperationsScroll)
+    }
+
     @Test fun resetDropsPreviousVaultNavigation() {
         val model = newModel(); val store = Store(); val navigation = NavigationResume()
         model.account.intValue = 1; model.searchQuery = "Fixture"

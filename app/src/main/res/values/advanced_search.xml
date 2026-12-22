@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="advanced_title">Recherche avancée</string>
+    <string name="advanced_open">Critères avancés</string>
+    <string name="advanced_custom_dates">Dates personnalisées</string>
+    <string name="advanced_dates_short">Dates choisies</string>
+    <string name="advanced_period">Du %1$s au %2$s</string>
+    <string name="advanced_from">Du</string>
+    <string name="advanced_until">Au (inclus)</string>
+    <string name="advanced_logic">Combinaison des critères</string>
+    <string name="advanced_all">Tous les critères (ET)</string>
+    <string name="advanced_any_match">Au moins un critère (OU)</string>
+    <string name="advanced_none">Aucun des critères (NON-OU)</string>
+    <string name="advanced_any">Sans critère</string>
+    <string name="advanced_amount">Comparaison du montant</string>
+    <string name="advanced_equal">Égal à</string>
+    <string name="advanced_minimum">Supérieur ou égal à</string>
+    <string name="advanced_maximum">Inférieur ou égal à</string>
+    <string name="advanced_between">Entre deux montants (inclus)</string>
+    <string name="advanced_signed_amount">Montant signé (%1$s)</string>
+    <string name="advanced_amount_upper">Montant maximum signé</string>
+    <string name="advanced_descendants">Inclure les sous-catégories</string>
+    <string name="advanced_statement">Référence du relevé (exacte)</string>
+    <string name="advanced_recurrence">État de récurrence</string>
+    <string name="advanced_ordinary">Hors série</string>
+    <string name="advanced_recurring">Toutes les récurrentes</string>
+    <string name="advanced_forecast">Prévision</string>
+    <string name="advanced_ready">À confirmer</string>
+    <string name="advanced_confirmed">Confirmée</string>
+    <string name="advanced_invalid">Vérifiez les montants et les dates : valeurs valides, début inférieur ou égal à la fin.</string>
+    <string name="advanced_apply">Appliquer</string>
+    <string name="advanced_reset">Réinitialiser les critères avancés et les dates</string>
+    <string name="advanced_information">Le compte, la période et le pointage limitent toujours la recherche. ET exige tous les critères actifs ; OU en exige au moins un ; NON-OU exclut toute opération qui satisfait au moins un critère. Sans critère, toutes les opérations de ce périmètre restent visibles. Le texte de la ligne Recherche constitue un seul critère ; ses mots et débuts de montants restent combinés. Les montants avancés sont signés, dans la devise du compte, sans conversion du montant original. Les catégories et moyens correspondent aux valeurs exactes ; une catégorie ventilée suffit. Les références de chèque et de relevé sont exactes et conservent les zéros initiaux. Les dates personnalisées sont inclusives ; les dates illisibles restent accessibles par À vérifier. Fermer le panneau garde les critères. Annuler ferme cet éditeur sans appliquer ses changements ; Réinitialiser doit être suivi de Appliquer. Effacer le texte conserve les critères avancés. Aucun filtre ne modifie les soldes, les écritures, la confirmation ou le pointage.</string>
+</resources>

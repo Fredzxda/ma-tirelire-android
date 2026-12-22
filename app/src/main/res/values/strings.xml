@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Les occurrences récurrentes déjà pointées ne sont plus proposées à la confirmation dans les rappels, même anciens. Le pointage et la confirmation restent indépendants ; les occurrences futures et les alertes de solde restent disponibles.</string>
-    <string name="release_notes_tests">Vérifier qu’une ancienne occurrence pointée mais non confirmée est absente des rappels. Pointer une occurrence après programmation, puis ouvrir sa notification : elle ne doit plus être proposée. Vérifier les occurrences futures, une occurrence non pointée et une alerte de solde. La confirmation ne doit pas changer après pointage.</string>
+    <string name="release_notes_changes">Recherche avancée dans Opérations : dates personnalisées, montants signés, catégories et sous-catégories, moyens de paiement, références exactes de chèque ou de relevé et états de récurrence. Combinaisons ET, OU et NON-OU, avec reprise des critères après déverrouillage.</string>
+    <string name="release_notes_tests">Ouvrir Recherche puis Critères avancés. Combiner dates, montant et chèque ; essayer ET, OU et NON-OU. Fermer puis rouvrir le panneau, annuler une modification, réinitialiser puis appliquer. Vérifier paysage, clavier et texte agrandi, reprise après verrouillage et maintien des soldes.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

@@ -25,15 +25,21 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 
 @Composable
-internal fun CategoryTree(model: DemoViewModel, selected: String, selectable: List<String>, stateKey: String,
-    onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun CategoryTreeSearch(model: DemoViewModel, stateKey: String) {
     var query by referenceMemory(model, "$stateKey-query") { "" }
+    PinnedLabelField(query, { query = it }, stringResource(R.string.refs_search),
+        Modifier.fillMaxWidth().testTag("$stateKey-search"), maxLength = 100)
+}
+
+@Composable
+internal fun CategoryTree(model: DemoViewModel, selected: String, selectable: List<String>, stateKey: String,
+    onSelect: (String) -> Unit, modifier: Modifier = Modifier, showSearch: Boolean = true) {
+    val query by referenceMemory(model, "$stateKey-query") { "" }
     var expanded by referenceMemory(model, "$stateKey-expanded") { model.categoryAncestors(selected).dropLast(1).toSet() }
     LaunchedEffect(selected) { expanded = expanded + model.categoryAncestors(selected).dropLast(1) }
     val rows = model.categoryTreeRows(selectable, expanded, query)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PinnedLabelField(query, { query = it }, stringResource(R.string.refs_search),
-            Modifier.fillMaxWidth().testTag("$stateKey-search"), maxLength = 100)
+        if (showSearch) CategoryTreeSearch(model, stateKey)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("$stateKey-tree")) {
             items(rows, key = { model.categories.indexOf(it.name) }) { row ->
                 val color = MaterialTheme.colorScheme.outlineVariant
@@ -90,7 +96,7 @@ internal fun CategorySelectorField(model: DemoViewModel, selected: String, optio
         }
     }
     if (open) Dialog(onDismissRequest = { open = false }, properties = DialogProperties(
-        usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn)) {
+        usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn, decorFitsSystemWindows = false)) {
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val actions: @Composable () -> Unit = {
             Text(label, style = MaterialTheme.typography.titleMedium)
@@ -98,19 +104,23 @@ internal fun CategorySelectorField(model: DemoViewModel, selected: String, optio
             if (onCreate != null) TextButton(onClick = { open = false; onCreate() }) { Text(stringResource(R.string.refs_new_category)) }
             TextButton(onClick = { open = false }) { Text(stringResource(R.string.refs_close)) }
         }
-        Surface(Modifier.padding(if (landscape) 6.dp else 12.dp).widthIn(max = if (landscape) 1000.dp else 620.dp)
-            .fillMaxWidth().fillMaxHeight(if (landscape) .96f else .9f), shape = MaterialTheme.shapes.large) {
-            if (landscape) Row(Modifier.padding(8.dp).imePadding(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.width(156.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
-                CategoryTree(model, selected, options, stateKey, { onSelect(it); open = false }, Modifier.weight(1f).fillMaxHeight())
-            } else Column(Modifier.padding(16.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp),
+            contentAlignment = Alignment.Center) {
+        Surface(Modifier.widthIn(max = if (landscape) 1000.dp else 620.dp)
+            .fillMaxWidth().fillMaxHeight(if (landscape) 1f else .9f), shape = MaterialTheme.shapes.large) {
+            if (landscape) Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.width(240.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) { CategoryTreeSearch(model, stateKey); actions() }
+                CategoryTree(model, selected, options, stateKey, { onSelect(it); open = false },
+                    Modifier.weight(1f).fillMaxHeight(), showSearch = false)
+            } else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
                 CategoryTree(model, selected, options, stateKey, { onSelect(it); open = false }, Modifier.weight(1f))
                 if (allowNone) TextButton(onClick = { onSelect(""); open = false }) { Text(stringResource(R.string.refs_no_parent)) }
                 if (onCreate != null) TextButton(onClick = { open = false; onCreate() }) { Text(stringResource(R.string.refs_new_category)) }
                 TextButton(onClick = { open = false }) { Text(stringResource(R.string.refs_close)) }
             }
+        }
         }
     }
 }

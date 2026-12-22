@@ -666,6 +666,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 operation = "restore-replace"
                 navigation.reset { store.put("navigation", it) }
                 ledger.searchQuery = ""
+                ledger.advancedSearch = AdvancedSearch(); ledger.advancedSearchDraft = null
                 ledger.clearingFilter = ClearingFilter.ANY
                 ledger.accountPeriod = AccountPeriod()
                 ledger.operationsMenu = OperationsMenu.NONE

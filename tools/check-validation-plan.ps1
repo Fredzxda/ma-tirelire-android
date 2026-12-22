@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+. ([IO.Path]::Combine($PSScriptRoot, 'Initialize-HarnessModules.ps1'))
 . (Join-Path $PSScriptRoot 'Get-ValidationPlan.ps1')
 foreach ($name in @('play.ps1','build-install.ps1','test-vault-device.ps1','Get-ValidationPlan.ps1')) {
     $tokens = $null; $parseErrors = $null
@@ -6,7 +7,7 @@ foreach ($name in @('play.ps1','build-install.ps1','test-vault-device.ps1','Get-
     if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
 }
 $count = 0
-foreach ($suite in @('None','ReminderClearing','Alerts','TemplateInput','Templates','ChequePayment','ValueDates','Chequebooks','Parties','Merchant','Usability','BankFields','NextDate','Icons','Forms','Operations','Storage')) {
+foreach ($suite in @('None','ReminderClearing','Alerts','TemplateInput','Templates','ChequePayment','ValueDates','Chequebooks','Parties','Merchant','Usability','BankFields','NextDate','Icons','Forms','Operations','AdvancedSearch','Storage')) {
     $plan = Get-ValidationPlan -Suite $suite
     if ($plan.AllUnitTests) { throw "$suite ne doit pas demander tous les tests unitaires." }
     if ($suite -eq 'None' -and ($plan.DeviceClasses -or $plan.UnitTests.Count)) { throw 'None doit etre vide.' }
