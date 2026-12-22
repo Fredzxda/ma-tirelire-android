@@ -162,10 +162,10 @@ internal object AlertPlanner {
 
         val operations = data.transactions.mapNotNull { row ->
             checkCancelled()
-            if (!eligible(row)) return@mapNotNull null
+            if (!eligible(row) || row.cleared) return@mapNotNull null
             val recordedSeries = row.seriesId != null
             if (recordedSeries && (row.seriesId !in activeSeries || row.amountConfirmed)) return@mapNotNull null
-            if (!recordedSeries && (!settings.operations || row.cleared)) return@mapNotNull null
+            if (!recordedSeries && !settings.operations) return@mapNotNull null
             val date = OperationDates.parse(row.date) ?: return@mapNotNull null
             if (date > lastDueDate || (!recordedSeries && date < today)) return@mapNotNull null
             val lastReminder = if (recordedSeries) lastDay else date
@@ -183,7 +183,7 @@ internal object AlertPlanner {
                 val key = row.occurrenceKey() ?: continue
                 val date = OperationDates.parse(row.date)
                 if (!eligible(row) || !recorded.add(key) || key.first !in activeSeries ||
-                    row.amountConfirmed || date == null || date > lastDueDate) continue
+                    row.cleared || row.amountConfirmed || date == null || date > lastDueDate) continue
                 val item = UpcomingOccurrence(key.first, key.second, date, row.description, row.amount, row.peerId?.let(peerAccounts::get))
                 add(Reminder(item, date.minusDays(lead)..lastDay))
             }

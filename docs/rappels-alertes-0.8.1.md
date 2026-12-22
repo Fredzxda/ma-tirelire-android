@@ -11,8 +11,9 @@ Le bouton « Tester une notification » émet volontairement un message généri
 
 ## Calcul et comptabilité
 
-- Les séries actives non confirmées sont rappelées indépendamment du pointage.
-  Les occurrences en retard peuvent rester à surveiller jusqu’à confirmation.
+- Les occurrences des séries actives sont rappelées seulement si elles ne sont
+  ni confirmées ni pointées. Les occurrences en retard non pointées restent à
+  surveiller. Le rappel ne modifie ni la confirmation ni le pointage.
   Les opérations ordinaires passées non pointées ne déclenchent pas de rappel
   quotidien. Les écritures et les occurrences projetées ne sont jamais générées
   ou confirmées par le planificateur.
@@ -101,3 +102,31 @@ permet de produire à nouveau un format antérieur sans modifier les écritures.
 Une ancienne application ne doit pas être présentée comme capable de lire
 directement une archive 23. Toute réinstallation doit préserver le coffre et
 respecter les protections et signatures habituelles.
+
+## Correctif 0.8.1-fix3-dev — 22 décembre 2026
+
+Les occurrences récurrentes pointées sont exclues de la planification, y compris
+les prévisions différées. Les liens enregistrés avant pointage sont revérifiés à
+la capture et à l’ouverture ; aucune confirmation ni aucun dépointage automatique.
+Les occurrences futures et les autres alertes restent disponibles.
+
+Validation locale par `tools/play.ps1 -Phase Validate -Suite Alerts` :
+compilation et lint réussis, 30 tests JVM sans échec (7,069 s cumulées dans les
+rapports, 89 s pour Gradle). Régressions synthétiques : occurrence vieille de
+plusieurs semaines, pointage après programmation, ancien lien avec ou sans
+identifiant, prévision différée pointée, maintien des alertes pertinentes.
+
+Reprise avec `-Phase Device -Suite Alerts`, sans recompilation ni nouveaux tests
+locaux : version installée vérifiée sur l’ASUS, 3 tests appareil réussis en
+5,218 s et relancement confirmé. Le coffre personnel reste hors des tests.
+La réception d’une alarme réelle et l’interface après déverrouillage du coffre
+ne sont pas validées visuellement ici. CI non exécutée.
+
+Les notes FR/EN sont actualisées, versionCode 61. La compilation utilise les
+mises à jour locales Android Studio de `build.gradle.kts` et du wrapper Gradle ;
+ces deux fichiers restent hors du commit du correctif. Aucune publication stable.
+
+En cas de régression en service, désactiver les rappels dans les réglages pour
+annuler la programmation, sans modifier les écritures ni le coffre. Un retour
+de code peut ensuite être préparé sur la branche de développement, sans
+désinstallation automatique.

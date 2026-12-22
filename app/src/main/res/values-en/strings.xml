@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Clearing reminders exclude already cleared transactions, including when tapped after delivery. A fully handled batch shows Nothing to do. Manual unclearing remains in the transaction editor.</string>
-    <string name="release_notes_tests">Check a mixed batch, a fully cleared batch, and a transaction cleared after notification delivery. Remaining transaction shortcuts, recurring confirmations and balance alerts stay unchanged.</string>
+    <string name="release_notes_changes">Already cleared recurring occurrences are no longer offered for confirmation in reminders, including old notifications. Clearing and confirmation remain independent; future occurrences and balance alerts remain available.</string>
+    <string name="release_notes_tests">Check that an old cleared but unconfirmed occurrence is absent from reminders. Clear an occurrence after scheduling, then open its notification: it should no longer be offered. Check future occurrences, an uncleared occurrence and a balance alert. Confirmation must not change after clearing.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

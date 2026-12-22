@@ -80,16 +80,22 @@ class AlertsTest {
             AlertPlanner.notificationDays(uncertain, today, 5))
     }
 
-    @Test fun aTransferIsCountedOnceAndAnActiveSeriesCanBeOverdueAndCleared() {
+    @Test fun aTransferIsCountedOnceAndAnOverdueClearedOccurrenceIsExcluded() {
         val rule = rule("active", day = 10)
         val source = row(1, day = 1).copy(peerId = 2)
         val target = source.copy(id = 2, account = 1, amount = source.amount.negate(), peerId = 1)
         val overdue = row(3, day = -30).copy(seriesId = rule.id, occurrence = 0, amountConfirmed = false, cleared = true)
         val confirmed = row(4, day = 0).copy(seriesId = rule.id, occurrence = 1, amountConfirmed = true)
-        val data = ledger(listOf(target, source, overdue, confirmed)).copy(rules = listOf(rule.copy(next = 2)))
+        val pending = overdue.copy(id = 5, date = today.minusWeeks(2).toString(), occurrence = 2, cleared = false)
+        val data = ledger(listOf(target, source, overdue, confirmed, pending)).copy(rules = listOf(rule.copy(next = 3)))
         val summary = AlertPlanner.summary(data, today)
-        assertEquals(listOf(overdue, source), summary.operations)
+        assertEquals(listOf(pending, source), summary.operations)
         assertEquals(2, summary.total)
+        val onlyCleared = data.copy(transactions = listOf(overdue))
+        assertTrue(AlertPlanner.notificationDays(onlyCleared, today, 5).isEmpty())
+        assertTrue(AlertPlanner.summaries(onlyCleared, today, 5).values.all { it.total == 0 })
+        assertEquals(listOf(overdue), onlyCleared.transactions)
+        assertTrue(!overdue.amountConfirmed)
     }
 
     @Test fun inactiveSeriesAndArchivedAccountsDoNotProduceAlerts() {
@@ -124,6 +130,20 @@ class AlertsTest {
         assertEquals(rules, data.rules)
         assertEquals(listOf(deferred), data.deferredForecasts)
         assertEquals(listOf(recorded), data.transactions)
+    }
+
+    @Test fun clearedDeferredOccurrenceIsNotReprojectedAndFutureOccurrencesRemainEligible() {
+        val series = rule("deferred", day = 0)
+        val cleared = row(1, day = 0).copy(seriesId = series.id, occurrence = 1,
+            amountConfirmed = false, cleared = true)
+        val data = ledger().copy(rules = listOf(series), deferredForecasts = listOf(cleared))
+        assertEquals(0, AlertPlanner.summary(data, today).total)
+        assertEquals(listOf(today.plusDays(4), today.plusDays(5), today.plusDays(6), today.plusDays(7)),
+            AlertPlanner.notificationDays(data, today, 8))
+        assertEquals(listOf(series.id to 2),
+            AlertPlanner.summary(data, today.plusDays(4)).upcoming.map { it.seriesId to it.index })
+        assertEquals(listOf(cleared), data.deferredForecasts)
+        assertEquals(listOf(series), data.rules)
     }
 
     @Test fun futureProjectionCoversAnOccurrenceAtTheLeadBoundaryOfTheLastDay() {

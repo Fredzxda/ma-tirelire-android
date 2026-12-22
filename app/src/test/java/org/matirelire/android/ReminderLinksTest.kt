@@ -135,18 +135,40 @@ class ReminderLinksTest {
         assertEquals(1L,m.draft?.editingId)
     }
 
-    @Test fun pointedPeriodicConfirmationAndBalanceAlertsRemainAvailable() {
-        val m=recurring(false)
-        val index=m.transactions.indexOfFirst {it.seriesId!=null}
-        m.transactions[index]=m.transactions[index].copy(cleared=true,amountConfirmed=false)
-        val row=m.transactions[index]
-        val confirmation=ReminderLink(row.id,row.seriesId,row.occurrence)
-        val threshold=ReminderLink(account=0,accountName="Current")
-        val links=listOf(confirmation,threshold)
-        assertEquals(links,visibleReminderLinks(links,m.exportData()))
-        assertFalse(confirmation.treated(row));assertFalse(m.clearReminder(confirmation))
-        assertTrue(m.openReminder(confirmation,Locale.US))
-        assertEquals(row.id,m.draft?.editingId);assertTrue(m.transactions[index].cleared)
+    @Test fun recurringClearedAfterSchedulingIsHiddenWithoutChangingConfirmationOrOtherAlerts() {
+        val m = recurring(false)
+        val index = m.transactions.indexOfFirst { it.seriesId != null }
+        m.transactions[index] = m.transactions[index].copy(date = today.minusWeeks(4).toString(), amountConfirmed = false)
+        val row = m.transactions[index]
+        val confirmation = ReminderLink(row.id, row.seriesId, row.occurrence)
+        val projected = ReminderLink(series = row.seriesId, occurrence = row.occurrence)
+        val threshold = ReminderLink(account = 0, accountName = "Current")
+        val future = ReminderLink(series = row.seriesId, occurrence = 1)
+        val book = JSONObject()
+        updateReminderBatches(book, m.exportData(), listOf(today), today) { false }
+        val scheduled = decodeReminderLinks(JSONArray(book.getJSONArray(today.toString()).toString()))
+        assertTrue(confirmation in scheduled)
+        val staleSummary = AlertPlanner.summary(m.exportData(), today)
+        m.toggleCleared(row.id)
+        val data = m.exportData()
+        val history = data.transactions
+        val links = listOf(confirmation, projected, threshold, future)
+        assertEquals(listOf(threshold, future), visibleReminderLinks(links, data))
+        assertFalse(confirmation in visibleReminderLinks(scheduled, data))
+        assertFalse(confirmation in ReminderLink.capture(data, staleSummary))
+        assertTrue(confirmation.treated(confirmation.row(data)!!))
+        assertFalse(m.openReminder(confirmation, Locale.US))
+        assertFalse(m.openReminder(projected, Locale.US))
+        assertFalse(m.clearReminder(confirmation))
+        assertNull(m.draft)
+        assertEquals(history, m.exportData().transactions)
+        assertTrue(m.transactions[index].cleared)
+        assertFalse(m.transactions[index].amountConfirmed)
+        assertEquals(scheduled, decodeReminderLinks(book.getJSONArray(today.toString())))
+
+        updateReminderBatches(book, data, listOf(today), today) { false }
+        assertFalse(confirmation in decodeReminderLinks(book.getJSONArray(today.toString())))
+        assertTrue(m.openReminder(future, Locale.US))
     }
 
     private fun recurring(transfer: Boolean) = model().apply {

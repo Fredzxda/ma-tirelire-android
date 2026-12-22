@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Les rappels de pointage excluent les opérations déjà pointées, y compris au toucher après l’envoi. Un lot entièrement traité affiche « Rien à traiter ». Le dépointage manuel reste dans la fiche d’opération.</string>
-    <string name="release_notes_tests">Vérifier un lot mixte, un lot entièrement pointé et une opération pointée après notification. Les raccourcis des opérations restantes, les confirmations périodiques et les seuils restent inchangés.</string>
+    <string name="release_notes_changes">Les occurrences récurrentes déjà pointées ne sont plus proposées à la confirmation dans les rappels, même anciens. Le pointage et la confirmation restent indépendants ; les occurrences futures et les alertes de solde restent disponibles.</string>
+    <string name="release_notes_tests">Vérifier qu’une ancienne occurrence pointée mais non confirmée est absente des rappels. Pointer une occurrence après programmation, puis ouvrir sa notification : elle ne doit plus être proposée. Vérifier les occurrences futures, une occurrence non pointée et une alerte de solde. La confirmation ne doit pas changer après pointage.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

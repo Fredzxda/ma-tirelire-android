@@ -19,7 +19,7 @@ internal data class ReminderLink(val id: Long? = null, val series: String? = nul
         }
 
     val isClearingReminder get() = id != null && series == null && account == null
-    fun treated(row: DemoTransaction) = if (row.seriesId == null) row.cleared else row.amountConfirmed
+    fun treated(row: DemoTransaction) = row.cleared || (row.seriesId != null && row.amountConfirmed)
 
     fun encode() = JSONObject().put("id", id).put("series", series).put("occurrence", occurrence)
         .put("account", account).put("name", accountName).put("unavailable", unavailable)
@@ -29,9 +29,10 @@ internal data class ReminderLink(val id: Long? = null, val series: String? = nul
             return capture(data, AlertPlanner.summary(data, day))
         }
         fun capture(data: LedgerData, summary: AlertSummary): List<ReminderLink> {
-            return summary.operations.filter { it.seriesId != null || !it.cleared }.map { ReminderLink(it.id, it.seriesId, it.occurrence) } +
+            val links = summary.operations.map { ReminderLink(it.id, it.seriesId, it.occurrence) } +
                 summary.upcoming.map { ReminderLink(series = it.seriesId, occurrence = it.index) } +
                 summary.lowAccounts.map { ReminderLink(account = it, accountName = data.accountNames[it]) }
+            return visibleReminderLinks(links, data)
         }
         fun decode(json: JSONObject) = ReminderLink(
             if (json.has("id")) json.getLong("id") else null,
@@ -42,13 +43,9 @@ internal data class ReminderLink(val id: Long? = null, val series: String? = nul
     }
 }
 
-/** Refresh clearing state at notification touch; do not filter confirmation or balance alerts. */
-internal fun visibleReminderLinks(links: List<ReminderLink>, data: LedgerData): List<ReminderLink> {
-    if (links.none { it.isClearingReminder }) return links
-    val clearedIds = (data.transactions.asSequence() + data.deferredForecasts.asSequence())
-        .filter { it.seriesId == null && it.cleared }.mapTo(hashSetOf()) { it.id }
-    return links.filterNot { it.isClearingReminder && !it.unavailable && it.id in clearedIds }
-}
+/** Recheck clearing at capture and notification touch, including previously projected occurrences. */
+internal fun visibleReminderLinks(links: List<ReminderLink>, data: LedgerData): List<ReminderLink> =
+    links.filterNot { it.row(data)?.cleared == true }
 
 /** A reminder may clear once, but a stale click must never undo a newer clearing. */
 internal fun DemoViewModel.clearReminder(link: ReminderLink): Boolean {
