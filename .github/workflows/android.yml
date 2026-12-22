@@ -40,3 +40,9 @@ jobs:
       - name: Check delivery with Windows PowerShell
         shell: powershell
         run: ./tools/check-build-jdk.ps1
+      - name: Check wireless device recovery
+        shell: pwsh
+        run: ./tools/check-android-device.ps1
+      - name: Check wireless device recovery with Windows PowerShell
+        shell: powershell
+        run: ./tools/check-android-device.ps1

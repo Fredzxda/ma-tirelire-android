@@ -94,6 +94,18 @@ lignes utiles du journal, pas le fichier entier. Ne pas relancer un build
 réussi : la phase `Device` réutilise le reçu et les APK.
 
 
+## Reconnexion ADB sans fil
+
+Avant installation et tests appareil, le harnais conserve une connexion ASUS
+déjà valide. Si elle manque, il attend brièvement les annonces mDNS et ne
+tente une reconnexion qu'au service TLS de l'identité physique configurée,
+avec son adresse et son port actuels. Aucun nouvel appairage, redémarrage du
+serveur, changement des réglages Android ni recherche d'un autre appareil.
+Plusieurs annonces correspondantes ou plusieurs connexions sont refusées ;
+l'identité physique et l'état ADB sont revérifiés après la connexion.
+En cas d'échec, vérifier le débogage sans fil et l'appairage existant.
+Validate et PlanOnly n'utilisent toujours pas ADB.
+
 ## Précisions d'exécution transférées depuis AGENTS.md
 
 - `tools/build.ps1` reste le point d'entrée de compilation sans appareil et de la CI.
