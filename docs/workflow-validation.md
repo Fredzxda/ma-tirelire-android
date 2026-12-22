@@ -86,6 +86,14 @@ Sous Windows, le harnais exige un JDK avec `java.exe`, `javac.exe` et
 explicite incomplet échoue immédiatement. Le JDK choisi est passé au lanceur
 et à Gradle sans modifier la configuration Windows, VS Code ou Gradle.
 
+Le contrôle dans le daemon Gradle vérifie également le JDK effectivement
+utilisé et la présence de jlink avant la configuration du projet. Les critères
+locaux de daemon peuvent primer sur org.gradle.java.home : en cas de divergence,
+corriger uniquement la configuration Gradle du projet dans Android Studio.
+Le harnais charge les modules PowerShell natifs depuis son propre PSHOME,
+même si le terminal de l'IDE a transmis un PSModulePath d'une autre version ;
+aucune modification des variables Windows persistantes.
+
 Lancer `Validate` une fois. Si la commande rend une session en cours, attendre
 cette même session par blocs de 90 secondes quand possible. Ne pas ouvrir le
 journal pendant qu’elle tourne, sauf blocage concret. Le harnais donne le JDK

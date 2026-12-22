@@ -1,0 +1,16 @@
+// Evaluated inside the actual Gradle daemon, before project configuration.
+def selected = System.getenv('MA_TIRELIRE_EXPECTED_JDK_HOME')
+def actual = new File(System.getProperty('java.home')).canonicalFile
+if (!selected || !new File(selected).isDirectory()) {
+    throw new GradleException('JDK attendu absent : lancer Gradle via tools/build.ps1.')
+}
+if (!java.nio.file.Files.isSameFile(new File(selected).toPath(), actual.toPath())) {
+    throw new GradleException("JDK daemon different du JDK choisi : ${actual}. " +
+        "Verifier les criteres locaux gradle/gradle-daemon-jvm.properties et le JDK Gradle d'Android Studio.")
+}
+for (String tool : ['java.exe', 'javac.exe', 'jlink.exe']) {
+    if (!new File(actual, "bin/${tool}").isFile()) {
+        throw new GradleException("JDK daemon incomplet (${tool}) : ${actual}.")
+    }
+}
+println("JDK daemon Gradle valide : ${actual}")

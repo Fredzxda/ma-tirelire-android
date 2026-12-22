@@ -46,3 +46,9 @@ jobs:
       - name: Check wireless device recovery with Windows PowerShell
         shell: powershell
         run: ./tools/check-android-device.ps1
+      - name: Check PowerShell startup with foreign module path
+        shell: pwsh
+        run: ./tools/check-powershell-startup.ps1
+      - name: Check Windows PowerShell startup with foreign module path
+        shell: powershell
+        run: ./tools/check-powershell-startup.ps1

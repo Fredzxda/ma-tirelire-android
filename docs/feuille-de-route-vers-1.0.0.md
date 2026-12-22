@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 22 décembre 2026 : base intégrée 0.8.1-fix2-dev ; correctif récurrences pointées en validation. Voir le point de traçabilité ci-dessous.
+État au 22 décembre 2026 : 0.8.1-fix3-dev validée sur ASUS ; consolidation de la base de développement. Voir le point de traçabilité ci-dessous.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -32,7 +32,7 @@ non-régression et les validations finales de sécurité/récupération.
 | Version | Lot | Résultat attendu |
 |---|---|---|
 | 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
-| 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage en qualification. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
+| 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage validés sur ASUS. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
@@ -65,7 +65,7 @@ non-régression et les validations finales de sécurité/récupération.
 
 Référence historique vérifiée : [Ma Tirelire Palm 2.1.2 de Maxime Soulé, commit 8b462ab](https://github.com/maxatome/ma-tirelire/tree/8b462ab719827950b468a9b19e52106817e73ba8). Les preuves sont les deux audits statiques des [workflows](audit-workflows-palm-2026-11-08.md) et de [l'anticipation](audit-anticipation-palm-2026-11-10.md), ainsi que la matrice fonctionnelle du [cadrage intégrant les décisions de Frédéric](cadrage-2026-11-08.md), les décisions utilisateur et les validations des lots ci-dessous.
 
-Le portage vise la parité fonctionnelle avec cette référence, enrichie des décisions Android de Frédéric, et non une copie de l'interface Palm. L'examen documentaire ne constitue ni une vérification comportementale exhaustive ni une preuve de couverture d'une éventuelle autre version Palm modifiée : aucun arbre source distinct de cette version n'a été identifié dans les références du dépôt. Si une telle version est disponible, la comparer à la référence et compléter cette matrice avant de clôturer la parité.
+Le portage vise la parité fonctionnelle avec cette référence, enrichie des décisions Android de Frédéric, et non une copie de l'interface Palm. Frédéric a confirmé que ses amendements portent sur la feuille de route, pas sur le code Palm : cette version historique est donc la référence unique. L'examen documentaire ne constitue pas encore une vérification comportementale exhaustive.
 
 | Famille du cadrage Palm | État de couverture / lot restant |
 |---|---|
@@ -93,7 +93,7 @@ Le portage vise la parité fonctionnelle avec cette référence, enrichie des d�
 
 Compléments Android demandés, distincts de la parité Palm : protection du coffre et reprise courte (décision du 9 décembre), sauvegardes chiffrées, import bancaire CSV puis OFX/QIF (présence historique non prouvée), widgets et rapports locaux. Les lots 0.8.8–0.8.15 les conservent. Les adaptations ou exclusions non explicitement confirmées restent ouvertes ; vérifier ligne par ligne avant 1.0.0, pas seulement le numéro du lot.
 
-État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) mais n'est pas encore intégré ni validé sur ASUS. Le prochain lot fonctionnel reste 0.8.2 après clôture de ces correctifs.
+État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) puis les trois tests ASUS de la suite Alerts ont réussi (version 0.8.1-fix3-dev, commit 323960d). Le prochain lot fonctionnel reste 0.8.2 après consolidation de la base.
 
 ## Critères de passage de la série 0.9 à 1.0.0
 

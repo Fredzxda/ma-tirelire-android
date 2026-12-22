@@ -3,6 +3,7 @@ param(
     [ValidateSet('All','Validate','Device')][string]$Phase = 'All'
 )
 $ErrorActionPreference = 'Stop'
+. ([IO.Path]::Combine($PSScriptRoot, 'Initialize-HarnessModules.ps1'))
 . (Join-Path $PSScriptRoot 'Get-ValidationPlan.ps1')
 . (Join-Path $PSScriptRoot 'DeliveryReceipt.ps1')
 $plan = Get-ValidationPlan -Suite $Suite -FullReason $FullReason

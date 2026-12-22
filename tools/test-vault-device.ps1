@@ -1,5 +1,6 @@
 param([string]$Suite, [switch]$PlanOnly, [string]$FullReason)
 $ErrorActionPreference = 'Stop'
+. ([IO.Path]::Combine($PSScriptRoot, 'Initialize-HarnessModules.ps1'))
 . (Join-Path $PSScriptRoot 'Get-ValidationPlan.ps1')
 $plan = Get-ValidationPlan -Suite $Suite -FullReason $FullReason
 if ($PlanOnly) { $plan | ConvertTo-Json -Depth 3; return }

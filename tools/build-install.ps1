@@ -10,6 +10,7 @@ param(
     [string]$FullReason
 )
 $ErrorActionPreference = 'Stop'
+. ([IO.Path]::Combine($PSScriptRoot, 'Initialize-HarnessModules.ps1'))
 . (Join-Path $PSScriptRoot 'Get-ValidationPlan.ps1')
 $plan = Get-ValidationPlan -Suite $Suite -FullReason $FullReason
 $buildTasks = @(Get-ValidationBuildTasks $plan -IncludeDeviceTestApk:$IncludeDeviceTestApk)
