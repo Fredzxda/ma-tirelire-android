@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 17 décembre 2026 : 0.8.1-dev livrée, validation utilisateur à venir.
+État au 22 décembre 2026 : base intégrée 0.8.1-fix2-dev ; correctif récurrences pointées en validation. Voir le point de traçabilité ci-dessous.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -29,10 +29,10 @@ non-régression et les validations finales de sécurité/récupération.
 
 ## Prochains lots proposés
 
-| Version | Reste à implémenter | Résultat attendu |
+| Version | Lot | Résultat attendu |
 |---|---|---|
 | 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
-| 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte et notifications génériques. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
+| 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage en qualification. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
 | 0.8.2-dev | Recherche avancée | Période personnalisée, montants, catégories/moyens précis, chèques, relevés, états et combinaisons de critères au-delà de la recherche textuelle actuelle. |
 | 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
@@ -60,6 +60,40 @@ non-régression et les validations finales de sécurité/récupération.
   Voir [le parcours et les preuves historiques](import-releves-bancaires.md).
 - Présence historique d'un import direct non confirmée dans les sources Palm
   examinées ; ne pas présenter cet ajout comme une parité historiquement prouvée.
+
+## Traçabilité de la parité Palm — point du 22 décembre 2026
+
+Référence historique vérifiée : [Ma Tirelire Palm 2.1.2 de Maxime Soulé, commit 8b462ab](https://github.com/maxatome/ma-tirelire/tree/8b462ab719827950b468a9b19e52106817e73ba8). Les preuves sont les deux audits statiques des [workflows](audit-workflows-palm-2026-11-08.md) et de [l'anticipation](audit-anticipation-palm-2026-11-10.md), ainsi que la matrice fonctionnelle du [cadrage intégrant les décisions de Frédéric](cadrage-2026-11-08.md), les décisions utilisateur et les validations des lots ci-dessous.
+
+Le portage vise la parité fonctionnelle avec cette référence, enrichie des décisions Android de Frédéric, et non une copie de l'interface Palm. L'examen documentaire ne constitue ni une vérification comportementale exhaustive ni une preuve de couverture d'une éventuelle autre version Palm modifiée : aucun arbre source distinct de cette version n'a été identifié dans les références du dépôt. Si une telle version est disponible, la comparer à la référence et compléter cette matrice avant de clôturer la parité.
+
+| Famille du cadrage Palm | État de couverture / lot restant |
+|---|---|
+| Bases | Coffre unique actuel ; création, ouverture, clonage, suppression, propriétés et notes : 0.8.10. |
+| Comptes | Comptes, soldes, devises, archivage et seuils présents ; numéro, notes et sélection explicite pour consolidation : 0.8.10. |
+| Écritures | Saisie, modification, suppression, date de valeur, chèque, pointage présents ; marquage : 0.8.3. Heure et référence de relevé retirées de la fiche en 0.7.20 : adaptation à vérifier ; références utiles au rapprochement : 0.8.4 / imports. |
+| Catégories | Arbre, types et visibilité : 0.7.6–0.7.7 ; vérification transversale 0.9. |
+| Moyens de paiement | Restrictions, chéquiers, règles de date de valeur : 0.7.6, 0.7.23–0.7.25. |
+| Virements | Liens, atomisation des paires, devises et dissociation : lots 0.4 et 0.7.10 ; vérification transversale 0.9. |
+| Ventilation | Catégories et descriptions ventilées, somme exacte : 0.7.13 ; vérifier les interactions dans rapports et virements. |
+| Devises | Taux locaux, montants d'origine, conversion, consolidation EUR : 0.7.10 ; vérifier la couverture du changement de devise de compte et de la sélection de consolidation, sans présumer la parité. |
+| Chéquiers | 0.7.23–0.7.25 ; adaptation Android des limites historiques documentée à vérifier. |
+| Macros | 0.8.0, saisie réutilisable, codes courts, validation automatique facultative ; voir le périmètre et les limites du lot. |
+| Répétitions | 0.5–0.7.18 : fréquences, limites, anticipation, éditions ; vérifier chaque fréquence et limite historique en 0.9. Confirmation explicite Android distincte du pointage et du marquage. |
+| Rappels | 0.8.1 et correctifs : notifications génériques, navigation ciblée, opérations à traiter ; essais réels en cours. |
+| Pointage | Pointage manuel et solde cible présents ; référence de relevé et parcours avancé : 0.8.4. |
+| Rapprochement avancé | 0.8.4, combinaisons par solde cible et critères date/nombre ; traiter explicitement l'ancienne limite Palm de 48 candidats. |
+| Recherche | 0.8.2, filtres combinés, montants, références ; évaluer explicitement ET/OU/NON-OU. |
+| Actions groupées | 0.8.3, marquage indépendant, inversion, navigation, suppression et passage des marquées en pointées. |
+| Soldes | Total et pointé présents ; 0.8.5 : aujourd'hui, date, minimum futur, aujourd'hui+N, modes marqué/pointé+marqué en lien avec 0.8.3, consolidation. |
+| Statistiques | 0.8.6 : périodes, catégories/moyens, tiers, comptes, dates de valeur, intervalles, zéros et préférences ; exclure les virements internes. |
+| Exports | 0.8.7 : listes et statistiques, CSV et formats locaux ; chiffrement par défaut, avertissement à chaque CSV en clair. |
+| Maintenance | 0.8.11 : cohérence, purge avec agrégation/report des soldes, sauvegarde vérifiée préalable. |
+| Personnalisation | 0.8.12 : écran initial, tri, champs, présentation selon le type et formats régionaux. |
+
+Compléments Android demandés, distincts de la parité Palm : protection du coffre et reprise courte (décision du 9 décembre), sauvegardes chiffrées, import bancaire CSV puis OFX/QIF (présence historique non prouvée), widgets et rapports locaux. Les lots 0.8.8–0.8.15 les conservent. Les adaptations ou exclusions non explicitement confirmées restent ouvertes ; vérifier ligne par ligne avant 1.0.0, pas seulement le numéro du lot.
+
+État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) mais n'est pas encore intégré ni validé sur ASUS. Le prochain lot fonctionnel reste 0.8.2 après clôture de ces correctifs.
 
 ## Critères de passage de la série 0.9 à 1.0.0
 

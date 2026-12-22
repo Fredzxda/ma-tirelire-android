@@ -92,3 +92,15 @@ journal pendant qu’elle tourne, sauf blocage concret. Le harnais donne le JDK
 retenu, la durée de Gradle et son résultat ; en cas d’échec, lire les dernières
 lignes utiles du journal, pas le fichier entier. Ne pas relancer un build
 réussi : la phase `Device` réutilise le reçu et les APK.
+
+
+## Précisions d'exécution transférées depuis AGENTS.md
+
+- `tools/build.ps1` reste le point d'entrée de compilation sans appareil et de la CI.
+- Seuls Storage ou Full exécutent les tests SQLCipher/Keystore. None installe et lance sans tests appareil.
+- Choisir Operations uniquement si cette vue est affectée. Les tests emploient des données synthétiques, jamais le coffre personnel.
+- Les tests d'interface exigent Android déverrouillé ; seule l'activité fictive garde l'écran allumé. Ne pas modifier les réglages de veille ni de verrouillage.
+- Tester la reprise de session avec une horloge simulée, sans multiplier les délais réels.
+- Pour chaque nouvelle version, conserver l'affichage des notes FR/EN après déverrouillage et leur accès dans les réglages.
+- Pour Git et les anciennes branches locales, appliquer [publication-github.md](publication-github.md).
+- Réutiliser les résultats des tâches Gradle inchangées ; ne pas relancer après documentation seule. En cas d'échec, lire une seule fois les dernières lignes pertinentes avant de décider d'une correction ; éviter la consultation parallèle du journal et prendre l'attente maximale offerte par l'outil.
