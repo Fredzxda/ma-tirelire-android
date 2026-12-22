@@ -59,7 +59,7 @@ sans dates de livraison promises.
 Ouvrir **la racine du dépôt** dans Android Studio, et non le sous-dossier `app`.
 Utiliser un JDK 25 compatible pour Gradle ; le build local utilise celui de Studio.
 SDK Android 37 (`platforms;android-37.0`) et Build Tools 36.0.0 nécessaires.
-Gradle 9.4.1 et les versions des dépendances sont définis dans le dépôt.
+Gradle 9.6.0 et Android Gradle Plugin 9.5.3 sont définis dans le dépôt.
 
 Avec `JAVA_HOME` et le SDK Android configurés :
 
