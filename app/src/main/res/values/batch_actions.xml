@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_mark_mode">Marquage</string>
+    <string name="batch_mark">Marquée</string>
+    <string name="batch_select_all">Marquer visibles</string>
+    <string name="batch_invert">Inverser visibles</string>
+    <string name="batch_unmark">Démarquer visibles</string>
+    <string name="batch_only">Marquées seulement</string>
+    <string name="batch_count">%1$d marquée(s) visible(s)</string>
+    <string name="batch_previous">Marquée précédente</string>
+    <string name="batch_next">Marquée suivante</string>
+    <string name="batch_clear">Pointer les marquées</string>
+    <string name="batch_delete">Supprimer les marquées</string>
+    <string name="batch_confirm">Confirmer cette action</string>
+    <string name="batch_confirmation">Cette action concerne %1$d écriture(s). Les deux côtés des virements liés sont inclus, même dans un autre compte. Le pointage confirme aussi les occurrences récurrentes concernées. La suppression est définitive.</string>
+    <string name="batch_stale">Les opérations ont changé ou ne sont plus modifiables. Annulez puis préparez une nouvelle action.</string>
+</resources>

@@ -55,6 +55,12 @@ Appliquer aux fiches de saisie, réglages et sélecteurs du projet
 
 ## Explications
 
+Dans les Réglages aussi, les explications sous les boutons passent par Informations.
+Garder visibles les valeurs courantes, les erreurs et les confirmations nécessaires.
+Les suggestions de saisie restent dans le formulaire défilant, sans recouvrir le
+clavier ni les champs suivants. Vérifier la saisie clavier ouvert en portrait/paysage.
+
+
 Toute explication générale du fonctionnement appartient à un bouton Informations
 et à son dialogue, comme dans la vue Opérations. Aucun paragraphe pédagogique
 permanent dans les formulaires (y compris les règles de virement). Garder visibles

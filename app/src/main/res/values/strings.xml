@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Recherche avancée dans Opérations : dates personnalisées, montants signés, catégories et sous-catégories, moyens de paiement, références exactes de chèque ou de relevé et états de récurrence. Combinaisons ET, OU et NON-OU, avec reprise des critères après déverrouillage.</string>
-    <string name="release_notes_tests">Ouvrir Recherche puis Critères avancés. Combiner dates, montant et chèque ; essayer ET, OU et NON-OU. Fermer puis rouvrir le panneau, annuler une modification, réinitialiser puis appliquer. Vérifier paysage, clavier et texte agrandi, reprise après verrouillage et maintien des soldes.</string>
+    <string name="release_notes_changes">Marquage sauvegardé et actions groupées sur les opérations visibles, avec confirmation et virements liés préservés. Pointer une occurrence récurrente la confirme ; dépointer ne retire pas sa confirmation. Suggestions de saisie intégrées au formulaire, icônes de recherche et informations des réglages sur demande.</string>
+    <string name="release_notes_tests">Dans Fonctions, marquer, inverser et parcourir les marques visibles ; annuler puis confirmer une action groupée. Vérifier un virement, le pointage d’une récurrence et le maintien des autres occurrences. Continuer la saisie avec les suggestions et le clavier ouverts en portrait et paysage. Consulter Informations dans Réglages.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>
@@ -152,7 +152,7 @@
     <string name="repeat_clear_end">Retirer la date de fin</string>
     <string name="repeat_pending">Occurrence périodique · À confirmer</string>
     <string name="repeat_confirm_occurrence">Confirmer l’occurrence</string>
-    <string name="repeat_confirm_hint">Prévision : une première action la passe À confirmer. Une seconde la confirme. Aucune portée demandée si les champs restent inchangés ; le pointage reste indépendant.</string>
+    <string name="repeat_confirm_hint">Prévision : une première action la passe À confirmer, une seconde la confirme sans pointage. Pointer la confirme directement ; dépointer ne retire pas la confirmation. Aucune portée demandée si les champs restent inchangés.</string>
     <string name="repeat_scope_title">Appliquer les modifications à…</string>
     <string name="repeat_scope_current">Cette opération uniquement</string>
     <string name="repeat_scope_series">Cette opération et la suite de la série</string>
@@ -217,7 +217,7 @@
     <string name="operations_search_placeholder">Libellé, catégorie, moyen…</string>
     <string name="operations_empty">Aucune opération ne correspond à la période et à la recherche sélectionnées.</string>
     <string name="repeat_end_label">Date de fin</string>
-    <string name="operations_information">Les soldes concernent tout le compte ; le total comprend les prévisions enregistrées. Confirmation et pointage bancaire sont indépendants. La recherche se combine à la période : choisir Tout l’historique pour rechercher dans tout le compte. Un montant est recherché par son début (25 retrouve 25,75 et 250,00) ; un signe précise le sens. Le pointage se filtre indépendamment de la confirmation des séries. Fermer la ligne de recherche conserve ses critères ; Effacer le supprime. Toucher une opération ouvre sa fiche ; sa case change uniquement son pointage.</string>
+    <string name="operations_information">Les soldes concernent tout le compte, y compris les prévisions enregistrées. Pointer confirme aussi une occurrence récurrente ; confirmer seul ne pointe pas et dépointer ne déconfirme pas. Le marquage est indépendant et sauvegardé. Dans Fonctions, les actions groupées concernent les marques visibles et leurs contreparties liées, après confirmation. Recherche, période et pointage se combinent ; Historique étend les dates. Les icônes de critères avancés et d’effacement suivent le champ. Fermer la ligne conserve les critères ; effacer le texte conserve les critères avancés. Toucher une carte ouvre sa fiche, ses cases ont leurs actions séparées.</string>
     <string name="repeat_unlimited">Sans limite</string>
     <string name="operations_search">Recherche</string>
     <string name="operations_sort_action">%1$s. Toucher pour changer le tri.</string>

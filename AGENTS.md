@@ -18,10 +18,10 @@
 - Rapports : utiliser reportingTransactions(), excluant les deux écritures des virements internes liés par peerId. Un virement externe sans lien reste ordinaire.
 - Séries : choisir à la sauvegarde entre occurrence courante et modèle futur ; ne jamais propager sur des écritures existantes, même non confirmées. Si seuls fréquence, fin ou nombre restant changent, modifier la série directement sans toucher à l'écriture ni aux autres champs du modèle.
 - Anticipation : inclure les prévisions générées dans le solde total, exclure les futures non confirmées des rapports. Réduire l'horizon ne retire que les futures non confirmées, non pointées et non préparées pour confirmation ; régénérer sans doublon. Paramètre chiffré et sauvegardé.
-- Confirmation et pointage indépendants. Prévision → À confirmer → Confirmée en deux actions, état intermédiaire persisté avant échéance, sans dialogue de portée pour un changement de statut seul ni pointage automatique. Une paire de virement reste atomique.
+- Depuis la décision du 23 décembre 2026, pointer une occurrence récurrente la confirme aussi, sans changer ses montants, le modèle futur ni les autres occurrences. Dépointer ne retire pas sa confirmation. La confirmation seule ne pointe jamais : Prévision → À confirmer → Confirmée reste en deux actions hors pointage. La confirmation des deux côtés d’un virement reste atomique ; leurs pointages bancaires restent propres à chaque compte.
 - Rappels : exclure les occurrences pointées des rappels programmés et de la liste à l'ouverture, sans modifier leur confirmation ni les autres alertes.
 - Reprise courte : masquer immédiatement l'interface ; session authentifiée conservée en mémoire seulement pour une absence strictement inférieure à 30 s. Horloge monotone, contrôle avant réaffichage, fermeture sur écran éteint, verrouillage ou expiration. Pas de reprise persistée après mort du processus.
 
 ## Interface
 - Vue Opérations : lire `.agents/skills/ma-tirelire-operations-ui/SKILL.md` et `docs/design/operations-proposition.md`.
-- Formulaires et sélecteurs : lire `.agents/skills/ma-tirelire-adaptive-forms/SKILL.md` (portrait, paysage, clavier et texte agrandi).
+- Formulaires et sélecteurs : lire `.agents/skills/ma-tirelire-adaptive-forms/SKILL.md` (portrait, paysage, clavier et texte agrandi). Les explications générales des Réglages passent par Informations ; valeurs, erreurs et confirmations nécessaires restent visibles.

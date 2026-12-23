@@ -163,7 +163,7 @@ class ReminderLinksTest {
         assertNull(m.draft)
         assertEquals(history, m.exportData().transactions)
         assertTrue(m.transactions[index].cleared)
-        assertFalse(m.transactions[index].amountConfirmed)
+        assertTrue(m.transactions[index].amountConfirmed)
         assertEquals(scheduled, decodeReminderLinks(book.getJSONArray(today.toString())))
 
         updateReminderBatches(book, data, listOf(today), today) { false }

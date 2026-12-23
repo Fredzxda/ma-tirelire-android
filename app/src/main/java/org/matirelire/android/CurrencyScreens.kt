@@ -96,8 +96,7 @@ internal fun CurrencySettings(model: DemoViewModel) {
     var saved by referenceMemory(model, "currency-settings-saved") { false }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.currency_settings_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.currency_local_only), style = MaterialTheme.typography.bodySmall)
+            InformationHeader(R.string.currency_settings_title, listOf(R.string.currency_local_only))
             CurrencySelector(code, { code = it; failed = false; saved = false }, model = model, stateKey = "settings-currency-selector")
             if (code == "EUR") Text(stringResource(R.string.currency_eur_fixed)) else {
                 PinnedLabelField(text, { text = it; failed = false; saved = false },

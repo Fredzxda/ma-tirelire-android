@@ -127,17 +127,16 @@ fun VaultSettings(controller: VaultController, activity: FragmentActivity) {
     ClearSecretsOnStop { password = ""; confirmation = "" }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HorizontalDivider()
-        Text(stringResource(R.string.vault_settings_title), style = MaterialTheme.typography.titleLarge)
-        PrototypeNote()
+        InformationHeader(R.string.vault_settings_title, listOf(R.string.vault_local_directory_hint,
+            R.string.vault_change_password_hint, R.string.vault_setup_password_hint,
+            R.string.vault_weekly_hint, R.string.vault_restore_description, R.string.vault_license_notice))
         if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Text(stringResource(R.string.vault_local_directory_hint), style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(onClick = { controller.pickDirectory?.invoke() }, enabled = !controller.busy) {
             Text(stringResource(if (controller.directorySelected) R.string.vault_change_directory else R.string.vault_choose_directory))
         }
         if (controller.directorySelected) {
             Text(stringResource(R.string.vault_directory_selected), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(if (controller.backupConfigured) R.string.vault_change_password_hint else R.string.vault_setup_password_hint))
             SecretField(password, { password = it }, R.string.vault_backup_password, !controller.busy)
             SecretField(confirmation, { confirmation = it }, R.string.vault_confirm_password, !controller.busy)
             if (confirmation.isNotEmpty() && password != confirmation) Text(stringResource(R.string.vault_mismatch), color = MaterialTheme.colorScheme.error)
@@ -146,7 +145,6 @@ fun VaultSettings(controller: VaultController, activity: FragmentActivity) {
                 Text(stringResource(R.string.vault_configure_backup))
             }
         }
-        Text(stringResource(R.string.vault_weekly_hint), style = MaterialTheme.typography.bodySmall)
         val last = if (controller.lastBackupMillis > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(controller.lastBackupMillis))
             else stringResource(R.string.vault_no_backup)
         Text(stringResource(R.string.vault_last_backup, last))
@@ -154,12 +152,10 @@ fun VaultSettings(controller: VaultController, activity: FragmentActivity) {
             Text(stringResource(R.string.vault_backup_now))
         }
         HorizontalDivider()
-        Text(stringResource(R.string.vault_restore_description))
         RestorePicker(controller)
         if (controller.restorePending) RestoreForm(controller, activity)
         HorizontalDivider()
         OutlinedButton(onClick = controller::lock, enabled = !controller.busy) { Text(stringResource(R.string.vault_lock_now)) }
-        Text(stringResource(R.string.vault_license_notice), style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = { showLicenses = !showLicenses }) {
             Text(stringResource(R.string.vault_licenses))
         }

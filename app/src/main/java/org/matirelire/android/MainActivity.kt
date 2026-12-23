@@ -129,6 +129,7 @@ internal data class DemoTransaction(
     val splits: List<OperationSplit> = emptyList(),
     val bank: BankDetails = BankDetails(),
     val merchant: String = "",
+    val marked: Boolean = false,
 )
 
 internal data class EntryDraft(
@@ -166,6 +167,9 @@ internal data class AccountDraft(val index: Int?, val name: String = "", val ope
 /** Session state; snapshots are persisted only through the encrypted vault callback. */
 class DemoViewModel : ViewModel() {
     internal var operationsMenu by mutableStateOf(OperationsMenu.NONE)
+    internal var markingMode by mutableStateOf(false)
+    internal var markedOnly by mutableStateOf(false)
+    internal var batchPlan by mutableStateOf<BatchPlan?>(null)
     internal var accountPeriod by mutableStateOf(AccountPeriod())
     internal var searchQuery by mutableStateOf("")
     internal var clearingFilter by mutableStateOf(ClearingFilter.ANY)
@@ -270,13 +274,13 @@ class DemoViewModel : ViewModel() {
         if (reconciliationDifference(locale)?.signum() != 0 ||
             transactions.filter { it.account == current.account } != current.original ||
             openings.getOrNull(current.account) != current.opening) return false
-        // Apply all flags in one persisted snapshot, after checking the exact target.
-        transactions.indices.forEach { i ->
-            val row = transactions[i]
-            if (row.account == current.account) transactions[i] = row.copy(cleared = row.id in current.selected)
+        // Confirm only the pointed occurrences, atomically with the bank flags.
+        val next = transactions.map { row ->
+            if (row.account == current.account) row.copy(cleared = row.id in current.selected) else row
         }
+        val data = Pointing.confirmCleared(exportData().copy(transactions = next))
         reconciliation = null
-        onChange?.invoke()
+        publishOperationState(data)
         return true
     }
     internal val referenceUiStates = mutableMapOf<String, Any>()
@@ -387,8 +391,7 @@ class DemoViewModel : ViewModel() {
     internal fun toggleCleared(id: Long) {
         val index = transactions.indexOfFirst { it.id == id }
         if (index >= 0 && !isArchived(transactions[index].account)) {
-            transactions[index] = transactions[index].copy(cleared = !transactions[index].cleared)
-            onChange?.invoke()
+            publishOperationState(Pointing.set(exportData(), setOf(id), !transactions[index].cleared))
         }
     }
 
@@ -495,7 +498,9 @@ class DemoViewModel : ViewModel() {
         draft = data.draft
     }
 
-    internal fun restoreData(data: LedgerData) {
+    internal fun restoreData(input: LedgerData) {
+        val data = Pointing.confirmCleared(input)
+        markingMode = false; markedOnly = false; batchPlan = null
         pendingAccountAction = null
         referenceUiStates.clear()
         alertSettings = data.alertSettings
@@ -529,6 +534,7 @@ class DemoViewModel : ViewModel() {
     }
 
     internal fun clearSensitive() {
+        markingMode = false; markedOnly = false; batchPlan = null
         operationsScrollPosition = null
         pendingOperationsScroll = null
         alertSettings = AlertSettings()
@@ -663,7 +669,8 @@ class DemoViewModel : ViewModel() {
             previous?.cleared ?: false, peerId, previous?.seriesId, previous?.occurrence, !preparing, preparing || previous?.readyToConfirm == true,
             exchangeAmount = if (different) (if (current.income) requireNotNull(targetValue).negate() else targetValue) else null,
             originalCurrency = if (foreignOriginal) inputCode else null,
-            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = reservation.bank, merchant = if (target == null) current.merchant.trim() else previous?.merchant.orEmpty())
+            originalAmount = original?.let { if (current.income) it else it.negate() }, fxRate = originalRate, splits = splitLines, bank = reservation.bank, merchant = if (target == null) current.merchant.trim() else previous?.merchant.orEmpty(),
+            marked = previous?.marked ?: false)
         val nextRules = rules.toMutableList()
         val oldRule = previous?.seriesId?.let { id -> nextRules.firstOrNull { it.id == id } }
         if (oldRule == null && current.repeatFrequency != RepeatFrequency.NONE) {
@@ -926,7 +933,9 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
     var showRules by remember { mutableStateOf(false) }
     if (showRules) RecurringRulesDialog(model) { showRules = false }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        InformationHeader(R.string.settings, listOf(R.string.order_hint, R.string.date_migration_hint,
+            R.string.security_detail, R.string.privacy_detail, R.string.roadmap_detail, R.string.language_hint),
+            Modifier.testTag("settings-information"))
         OutlinedButton(onClick = { showReferences = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
         OutlinedButton(onClick = { showRules = true }) { Text(stringResource(R.string.repeat_manage)) }
         if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
@@ -945,7 +954,6 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
                         }))
                     }
                 }
-                Text(stringResource(R.string.order_hint), style = MaterialTheme.typography.bodySmall)
             }
         }
         AlertsButton(model, vault)
@@ -956,28 +964,13 @@ private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.date_migration_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.date_migration_hint), style = MaterialTheme.typography.bodySmall)
                 val unresolved = model.transactions.count { OperationDates.parse(it.date) == null && OperationDates.forOrdering(it.date) == null }
                 if (unresolved > 0) Text(stringResource(R.string.date_migration_unresolved, unresolved), color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
             }
         }
         VaultSettings(vault, activity)
-        InfoCard(R.string.security_title, R.string.security_detail)
-        InfoCard(R.string.privacy_title, R.string.privacy_detail)
-        InfoCard(R.string.roadmap_title, R.string.roadmap_detail)
-        Text(stringResource(R.string.language_hint), style = MaterialTheme.typography.bodyMedium)
         TextButton(onClick = vault::openReleaseNotes) { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelMedium) }
-    }
-}
-
-@Composable
-private fun InfoCard(title: Int, body: Int) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
-        }
     }
 }
 
@@ -1653,8 +1646,7 @@ internal fun RecurringBadge(row: DemoTransaction, today: java.time.LocalDate) {
 @Composable
 private fun AnticipationSettings(model: DemoViewModel, enabled: Boolean) {
     HorizontalDivider()
-    Text(stringResource(R.string.anticipation_title), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(R.string.anticipation_hint), style = MaterialTheme.typography.bodySmall)
+    InformationHeader(R.string.anticipation_title, listOf(R.string.anticipation_hint))
     Anticipation.entries.forEach { value ->
         val label = when (value) {
             Anticipation.DUE -> R.string.anticipation_due

@@ -23,6 +23,10 @@ avec autorisation explicite d'implémentation. Cette référence s'applique aux
 - Les quatre autres entrées ouvrent une seule ligne contextuelle, située entre
   le menu et la liste. Une seule ouverte à la fois ; retoucher l'entrée la ferme.
   Défilement horizontal dans cette ligne si nécessaire, sans empiler des rangées.
+- Recherche : icône de critères avancés après le champ, puis icône Effacer,
+  puis filtre de pointage. Garder les descriptions FR/EN et les cibles de 48 dp.
+- Marquage et actions groupées vivent dans Fonctions : marques visibles et paires
+  liées, aperçu et confirmation avant suppression ou pointage.
 - Compte : sélecteurs des comptes. Filtre : période, précédent/suivant, mois
   courant, historique et accès aux dates à vérifier. Recherche : champ intégré
   et effacement, sans fenêtre de résultats séparée. Fonctions : rapprochement,
@@ -37,7 +41,7 @@ avec autorisation explicite d'implémentation. Cette référence s'applique aux
   Le texte et le filtre Toutes/Pointées/Non pointées restent actifs quand la ligne est fermée ; montrer un indice discret
   sur Recherche et la période sur Filtre, sans nouvelle barre permanente.
 - Les explications générales appartiennent au dialogue Informations : soldes
-  globaux, prévisions, pointage indépendant, portée du filtre et de la recherche.
+  globaux, prévisions, effet du pointage sur la confirmation, portée du filtre et de la recherche.
   Aucun paragraphe pédagogique permanent au-dessus de la liste. Les erreurs et
   critères effectivement actifs restent visibles ; ne pas les masquer en aide.
 
@@ -60,7 +64,7 @@ ou texte Android agrandi ; adapter et mesurer la place laissée à la liste.
 - Sous la description : catégorie et moyen ; sous le montant : pointage bancaire.
   Lien de virement ou autre métadonnée sur la gauche si utile, sans surcharge.
 - Montant aligné à droite ; libellés longs autorisés à revenir à la ligne.
-  Statut de série et pointage sont indépendants visuellement et fonctionnellement.
+  Statut et pointage restent distincts visuellement. Depuis le 23 décembre 2026, pointer confirme aussi cette occurrence ; confirmer seul ne pointe pas.
   Cible tactile du pointage d'au moins 48 dp, sémantique de case à cocher ;
   toucher le pointage n'ouvre pas la fiche et toucher la carte l'ouvre.
 

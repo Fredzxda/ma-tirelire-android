@@ -61,7 +61,7 @@ class StatusActionTest {
         assertTrue(model.transactions.first { it.id == row.id }.amountConfirmed)
     }
 
-    @Test fun preparingAndConfirmingATransferUpdatesBothStatesAndKeepsClearingIndependent() {
+    @Test fun pointingATransferConfirmsBothStatesAndEditingKeepsThatConfirmation() {
         val model = model(transfer = true)
         val row = model.transactions.first { it.date == "2026-11-15" && it.account == 1 }
         model.toggleCleared(row.id)
@@ -69,7 +69,7 @@ class StatusActionTest {
         assertFalse(model.needsSeriesScope(Locale.US))
         assertTrue(model.saveEntry(Locale.US, "unused"))
         val pair = model.transactions.filter { it.id == row.id || it.id == row.peerId }
-        assertTrue(pair.all { it.readyToConfirm && !it.amountConfirmed })
+        assertTrue(pair.all { it.amountConfirmed && !it.readyToConfirm })
         assertEquals(1, pair.count { it.cleared })
         model.editEntry(row.id, Locale.US)
         assertTrue(model.saveEntry(Locale.US, "unused"))

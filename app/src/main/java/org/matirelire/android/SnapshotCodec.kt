@@ -33,6 +33,7 @@ internal object SnapshotCodec {
         fun encodeRows(values: List<DemoTransaction>): JSONArray {
         val rows = JSONArray()
         values.forEach { t -> rows.put(JSONObject().put("id", t.id).put("account", t.account)
+            .apply { if (t.marked) put("marked", true) }
             .apply { if (t.merchant.isNotEmpty()) put("merchant", t.merchant) }.put("description", t.description).put("amount", t.amount.toPlainString())
             .put("exchangeAmount", t.exchangeAmount?.toPlainString() ?: JSONObject.NULL)
             .put("originalCurrency", t.originalCurrency ?: JSONObject.NULL).put("originalAmount", t.originalAmount?.toPlainString() ?: JSONObject.NULL)
@@ -49,7 +50,7 @@ internal object SnapshotCodec {
             .put("editingId", draft.editingId ?: JSONObject.NULL).put("date", draft.date).put("transferTarget", draft.transferTarget ?: JSONObject.NULL)
             .put("repeatFrequency", draft.repeatFrequency.name).put("repeatUntil", draft.repeatUntil)
             .put("repeatCount", draft.repeatCount).put("applyToSeries", draft.applyToSeries) }
-        val result = JSONObject().put("schema", if (data.alertSettings != AlertSettings()) 23 else if (data.entryTemplates.isNotEmpty()) 22 else if (data.valueDateSettings != ValueDateSettings()) 21 else if (data.chequebooks.isNotEmpty()) 20 else if ((data.transactions + data.deferredForecasts).any { it.merchant.isNotEmpty() } || data.rules.any { it.merchant.isNotEmpty() } || data.draft?.let { it.merchant.isNotEmpty() || it.merchantEdited } == true) 19 else if ((data.transactions + data.deferredForecasts).any { it.bank != BankDetails() } || data.draft?.bank?.let { it != BankDetails() } == true) 18 else if (!data.showCategoryIcons || data.referenceOptions.values.any { it.icon != null || it.inheritIcon }) 17 else if (data.deferredForecasts.isNotEmpty()) 16 else if (data.transactions.any { it.splits.isNotEmpty() } || data.rules.any { it.splits.isNotEmpty() } || data.draft?.splits?.isNotEmpty() == true) 15 else if (data.archivedAccounts.isNotEmpty()) 14 else if (data.accountCurrencies.isNotEmpty() || data.localRates.isNotEmpty() || data.transactions.any { it.originalCurrency != null || it.exchangeAmount != null } || data.rules.any { it.targetAmount != null || it.originalCurrency != null } || data.draft?.let { it.inputCurrency.isNotBlank() || it.fxRate.isNotBlank() } == true) 13 else if (data.referenceOptions.isNotEmpty()) 12 else if (data.dateMigrationVersion > 0) 11 else if (data.transactionOrder != TransactionOrder.ORIGINAL) 10 else if (data.anticipation != Anticipation.DUE) 9 else if (data.rules.isNotEmpty() || data.draft?.repeatFrequency?.let { it != RepeatFrequency.NONE } == true) 9 else if (data.transferPayment != null) 4 else if (data.transactions.any { it.peerId != null } || data.draft?.transferTarget != null) 3 else if (data.accountNames.isEmpty()) 1 else 2)
+        val result = JSONObject().put("schema", if ((data.transactions + data.deferredForecasts).any { it.marked }) 24 else if (data.alertSettings != AlertSettings()) 23 else if (data.entryTemplates.isNotEmpty()) 22 else if (data.valueDateSettings != ValueDateSettings()) 21 else if (data.chequebooks.isNotEmpty()) 20 else if ((data.transactions + data.deferredForecasts).any { it.merchant.isNotEmpty() } || data.rules.any { it.merchant.isNotEmpty() } || data.draft?.let { it.merchant.isNotEmpty() || it.merchantEdited } == true) 19 else if ((data.transactions + data.deferredForecasts).any { it.bank != BankDetails() } || data.draft?.bank?.let { it != BankDetails() } == true) 18 else if (!data.showCategoryIcons || data.referenceOptions.values.any { it.icon != null || it.inheritIcon }) 17 else if (data.deferredForecasts.isNotEmpty()) 16 else if (data.transactions.any { it.splits.isNotEmpty() } || data.rules.any { it.splits.isNotEmpty() } || data.draft?.splits?.isNotEmpty() == true) 15 else if (data.archivedAccounts.isNotEmpty()) 14 else if (data.accountCurrencies.isNotEmpty() || data.localRates.isNotEmpty() || data.transactions.any { it.originalCurrency != null || it.exchangeAmount != null } || data.rules.any { it.targetAmount != null || it.originalCurrency != null } || data.draft?.let { it.inputCurrency.isNotBlank() || it.fxRate.isNotBlank() } == true) 13 else if (data.referenceOptions.isNotEmpty()) 12 else if (data.dateMigrationVersion > 0) 11 else if (data.transactionOrder != TransactionOrder.ORIGINAL) 10 else if (data.anticipation != Anticipation.DUE) 9 else if (data.rules.isNotEmpty() || data.draft?.repeatFrequency?.let { it != RepeatFrequency.NONE } == true) 9 else if (data.transferPayment != null) 4 else if (data.transactions.any { it.peerId != null } || data.draft?.transferTarget != null) 3 else if (data.accountNames.isEmpty()) 1 else 2)
             .put("dateMigrationVersion", data.dateMigrationVersion).put("transactionOrder", data.transactionOrder.name).put("anticipation", data.anticipation.name).put("rules", JSONArray(data.rules.map(RecurrenceCodec::encode))).put("transferPayment", data.transferPayment ?: JSONObject.NULL).put("accountNames", JSONArray(data.accountNames)).put("transactions", rows)
             .put("alertSettings", data.alertSettings.encode()).put("entryTemplates", EntryTemplates.encode(data.entryTemplates)).put("valueDateSettings", data.valueDateSettings.encode()).put("chequebooks", Chequebooks.encode(data.chequebooks)).put("showCategoryIcons", data.showCategoryIcons)
             .put("deferredForecasts", encodeRows(data.deferredForecasts))
@@ -83,7 +84,7 @@ internal object SnapshotCodec {
         require(!quoted && depth == 0)
         val root = JSONObject(text)
         val schema = root.getInt("schema")
-        require(schema in 1..23)
+        require(schema in 1..24)
         fun names(key: String): List<String> {
             val list = root.getJSONArray(key)
             require(list.length() in 1..500)
@@ -141,7 +142,9 @@ internal object SnapshotCodec {
                 originalAmount = if (schema >= 13 && !t.isNull("originalAmount")) amount(t.getString("originalAmount"), t.getString("originalCurrency")) else null,
                 fxRate = if (schema >= 13 && !t.isNull("fxRate")) requireNotNull(Fx.rate(t.getString("fxRate"), java.util.Locale.US)) else null,
                 splits = if (schema >= 15) Splits.decode(t.optJSONArray("splits")) else emptyList(),
-                bank = if (schema >= 18 && t.has("bank")) BankDetails.decode(t.optJSONObject("bank")) else BankDetails(), merchant = if (schema >= 19) t.optString("merchant") else "").also {
+                bank = if (schema >= 18 && t.has("bank")) BankDetails.decode(t.optJSONObject("bank")) else BankDetails(), merchant = if (schema >= 19) t.optString("merchant") else "",
+                marked = if (schema >= 24 && t.has("marked")) requireNotNull(t.opt("marked") as? Boolean) else false).also {
+                require(!t.has("marked") || schema >= 24)
                 require(it.id > 0 && it.id < Long.MAX_VALUE && it.account in openings.indices)
                 require(it.merchant.length <= 100)
                 require(it.description.isNotBlank() && it.description.length <= 100 && it.date.length <= 80)
@@ -168,6 +171,7 @@ internal object SnapshotCodec {
                 } else require(schema >= 13 && row.exchangeAmount == peer.amount && peer.exchangeAmount == row.amount)
                 if (schema >= 18) require(row.bank.time == peer.bank.time)
                 if (schema >= 19) require(row.merchant == peer.merchant)
+                require(row.marked == peer.marked)
                 require(row.date == peer.date && row.description == peer.description &&
                     row.category == peer.category && row.payment == peer.payment &&
                     row.seriesId == peer.seriesId && row.occurrence == peer.occurrence && row.amountConfirmed == peer.amountConfirmed && row.readyToConfirm == peer.readyToConfirm)
@@ -250,7 +254,7 @@ internal object SnapshotCodec {
         result.valueDateSettings.validate(payments)
         Chequebooks.validate(result)
         RecurrenceCodec.validate(result.copy(transactions = rows), schema)
-        val normalized = normalizeArchivedTransferTemplates(result)
+        val normalized = Pointing.confirmCleared(normalizeArchivedTransferTemplates(result))
         RecurrenceCodec.validate(normalized.copy(transactions = normalized.transactions + normalized.deferredForecasts), schema)
         return normalized
     }

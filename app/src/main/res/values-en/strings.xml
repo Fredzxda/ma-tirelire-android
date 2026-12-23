@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Advanced search in Transactions: custom dates, signed amounts, categories and subcategories, payments, exact cheque or statement references and recurrence states. Combine criteria with AND, OR or NOR and resume them after unlocking.</string>
-    <string name="release_notes_tests">Open Search then Advanced criteria. Combine dates, amount and cheque; try AND, OR and NOR. Close and reopen the panel, cancel an edit, reset and apply. Check landscape, keyboard and large text, resumption after locking and unchanged balances.</string>
+    <string name="release_notes_changes">Saved marking and batch actions on visible transactions, with confirmation and linked transfers preserved. Clearing a recurring occurrence confirms it; unclearing keeps its confirmation. Entry suggestions stay inside the form, search uses icons, and settings explanations are available on demand.</string>
+    <string name="release_notes_tests">In Functions, mark, invert and navigate visible marks; cancel and confirm a batch action. Check a transfer, clearing a recurrence and preservation of other occurrences. Continue typing with suggestions and the keyboard open in portrait and landscape. Open Information in Settings.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>
@@ -152,7 +152,7 @@
     <string name="repeat_clear_end">Remove end date</string>
     <string name="repeat_pending">Recurring occurrence · Needs confirmation</string>
     <string name="repeat_confirm_occurrence">Confirm occurrence</string>
-    <string name="repeat_confirm_hint">Forecast: the first action moves it to Needs confirmation. A second confirms it. No scope choice if fields are unchanged; clearing stays independent.</string>
+    <string name="repeat_confirm_hint">Forecast: the first action prepares it, and a second confirms it without clearing. Clearing confirms it directly; unclearing keeps confirmation. No scope choice if fields are unchanged.</string>
     <string name="repeat_scope_title">Apply changes to…</string>
     <string name="repeat_scope_current">This transaction only</string>
     <string name="repeat_scope_series">This transaction and future series</string>
@@ -217,7 +217,7 @@
     <string name="operations_search_placeholder">Description, category, payment…</string>
     <string name="operations_empty">No transactions match the selected period and search.</string>
     <string name="repeat_end_label">End date</string>
-    <string name="operations_information">Balances cover the whole account, including recorded forecasts. Confirmation and bank clearing are independent. Search combines period, text, party and clearing status. Amounts match their prefix: 25 also finds 25.75 and 250.00; a sign selects debit or credit. Closing search preserves its criteria. Touch a transaction to edit it; its checkbox only changes clearing.</string>
+    <string name="operations_information">Balances cover the whole account, including recorded forecasts. Clearing also confirms a recurring occurrence; confirmation alone never clears and unclearing never unconfirms. Marking is independent and saved. In Functions, batch actions affect visible marked entries and linked counterparts, after confirmation. Search, period and clearing combine; History extends dates. Advanced and clear icons follow the search field. Closing the row keeps criteria; clearing text keeps advanced criteria. Touch a card to edit; its checkboxes perform separate actions.</string>
     <string name="repeat_unlimited">Unlimited</string>
     <string name="operations_search">Search</string>
     <string name="operations_sort_action">%1$s. Tap to change sorting.</string>

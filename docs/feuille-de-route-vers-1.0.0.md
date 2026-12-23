@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 22 décembre 2026 : 0.8.2-dev validée localement et sur ASUS (37 tests JVM, 6 tests appareil). Recherche avancée livrée ; prochain lot proposé : marquage et actions groupées en 0.8.3-dev. Voir les limites de validation dans recherche-avancee-0.8.2.md.
+État au 23 décembre 2026 : 0.8.3-dev validée localement et sur ASUS (44 tests JVM, 4 tests appareil ciblés). Marquage et actions groupées livrés, avec corrections de saisie, Recherche, pointage et Informations des Réglages. Prochain lot proposé : rapprochement avancé en 0.8.4-dev. Voir [le périmètre et les limites de validation](marquage-actions-0.8.3.md).
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -34,7 +34,7 @@ non-régression et les validations finales de sécurité/récupération.
 | 0.8.0-dev | Modèles de saisie et macros | Implémentation : champs réutilisables, codes courts dans le sélecteur, validation automatique facultative. Voir [le périmètre et les adaptations](modeles-macros-0.8.0.md). Validation de livraison ci-dessous. |
 | 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage validés sur ASUS. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
 | 0.8.2-dev | Recherche avancée | Implémentée : dates personnalisées, montants signés, catégories/moyens exacts, chèques, relevés, états et ET/OU/NON-OU. Voir [le périmètre et les validations](recherche-avancee-0.8.2.md). |
-| 0.8.3-dev | Marquage et actions groupées | Marquage indépendant du pointage et de la confirmation, sélection/inversion, navigation et actions sur un ensemble avec validation adaptée. |
+| 0.8.3-dev | Marquage et actions groupées | Marquage sauvegardé, sélection/inversion, navigation et actions sur les marques visibles avec confirmation. Voir [le périmètre et les corrections](marquage-actions-0.8.3.md). |
 | 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
 | 0.8.5-dev | Soldes prévisionnels complets | Solde aujourd'hui, à une date choisie, futur et minimum prévisionnel ; intégrer les écritures et séries, consolider les comptes choisis, distinguer prévision et réalisé. |
 | 0.8.6-dev | Statistiques et graphiques | Revenus/dépenses par période, catégorie, vendeur, moyen ou compte ; catégories hiérarchiques, dates de valeur, paramètres mémorisés ; exclure les virements internes des flux. |
@@ -79,7 +79,7 @@ Le portage vise la parité fonctionnelle avec cette référence, enrichie des d�
 | Devises | Taux locaux, montants d'origine, conversion, consolidation EUR : 0.7.10 ; vérifier la couverture du changement de devise de compte et de la sélection de consolidation, sans présumer la parité. |
 | Chéquiers | 0.7.23–0.7.25 ; adaptation Android des limites historiques documentée à vérifier. |
 | Macros | 0.8.0, saisie réutilisable, codes courts, validation automatique facultative ; voir le périmètre et les limites du lot. |
-| Répétitions | 0.5–0.7.18 : fréquences, limites, anticipation, éditions ; vérifier chaque fréquence et limite historique en 0.9. Confirmation explicite Android distincte du pointage et du marquage. |
+| Répétitions | 0.5–0.7.18 : fréquences, limites, anticipation, éditions ; vérifier chaque fréquence et limite historique en 0.9. Confirmation Android distincte du marquage ; depuis 0.8.3, pointer confirme aussi l’occurrence, sans déconfirmation au dépointage. |
 | Rappels | 0.8.1 et correctifs : notifications génériques, navigation ciblée, opérations à traiter ; essais réels en cours. |
 | Pointage | Pointage manuel et solde cible présents ; référence de relevé et parcours avancé : 0.8.4. |
 | Rapprochement avancé | 0.8.4, combinaisons par solde cible et critères date/nombre ; traiter explicitement l'ancienne limite Palm de 48 candidats. |
@@ -93,7 +93,7 @@ Le portage vise la parité fonctionnelle avec cette référence, enrichie des d�
 
 Compléments Android demandés, distincts de la parité Palm : protection du coffre et reprise courte (décision du 9 décembre), sauvegardes chiffrées, import bancaire CSV puis OFX/QIF (présence historique non prouvée), widgets et rapports locaux. Les lots 0.8.8–0.8.15 les conservent. Les adaptations ou exclusions non explicitement confirmées restent ouvertes ; vérifier ligne par ligne avant 1.0.0, pas seulement le numéro du lot.
 
-État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) puis les trois tests ASUS de la suite Alerts ont réussi (version 0.8.1-fix3-dev, commit 323960d). Le prochain lot fonctionnel reste 0.8.2 après consolidation de la base.
+État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) puis les trois tests ASUS de la suite Alerts ont réussi (version 0.8.1-fix3-dev, commit 323960d). Depuis cette base, 0.8.2 a livré la recherche avancée (37 JVM, 6 ASUS), puis 0.8.3 le marquage et les actions groupées (44 JVM, 4 ASUS ciblés). Le prochain lot fonctionnel proposé est 0.8.4 ; les résultats détaillés restent propres à chaque lot.
 
 ## Critères de passage de la série 0.9 à 1.0.0
 

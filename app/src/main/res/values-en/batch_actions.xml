@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_mark_mode">Marking</string>
+    <string name="batch_mark">Marked</string>
+    <string name="batch_select_all">Mark visible</string>
+    <string name="batch_invert">Invert visible</string>
+    <string name="batch_unmark">Unmark visible</string>
+    <string name="batch_only">Marked only</string>
+    <string name="batch_count">%1$d visible marked transaction(s)</string>
+    <string name="batch_previous">Previous marked</string>
+    <string name="batch_next">Next marked</string>
+    <string name="batch_clear">Clear marked</string>
+    <string name="batch_delete">Delete marked</string>
+    <string name="batch_confirm">Confirm this action</string>
+    <string name="batch_confirmation">This action affects %1$d entry/entries. Both sides of linked transfers are included, even in another account. Clearing also confirms the affected recurring occurrences. Deletion is permanent.</string>
+    <string name="batch_stale">Transactions have changed or can no longer be edited. Cancel and prepare a new action.</string>
+</resources>

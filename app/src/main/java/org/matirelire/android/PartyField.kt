@@ -12,23 +12,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.PopupProperties
 
 @Composable
 internal fun EntryParty(model: DemoViewModel, draft: EntryDraft, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     var dismissed by remember { mutableStateOf(false) }
     val choices = PartySuggestions.find(model.transactions, draft)
-    Box(modifier) {
+    Column(modifier) {
         PinnedLabelField(draft.merchant, { dismissed = false; model.changeParty(it) }, stringResource(R.string.entry_merchant),
             Modifier.fillMaxWidth().testTag("entry-merchant").onFocusChanged { focused = it.isFocused }, maxLength = 100)
-        DropdownMenu(expanded = focused && !dismissed && choices.isNotEmpty(), onDismissRequest = { dismissed = true },
-            modifier = Modifier.heightIn(max = 240.dp), properties = PopupProperties(focusable = false)) {
-            choices.forEachIndexed { index, value ->
-                DropdownMenuItem(text = { Text(value) }, modifier = Modifier.testTag("party-suggestion-$index"),
-                    onClick = { model.selectParty(value); dismissed = true })
+        if (focused && !dismissed && choices.isNotEmpty())
+            EntrySuggestionStrip(choices.mapIndexed { index, value -> value to "party-suggestion-$index" }, "party-suggestions") {
+                model.selectParty(choices[it]); dismissed = true
             }
-        }
     }
 }
 

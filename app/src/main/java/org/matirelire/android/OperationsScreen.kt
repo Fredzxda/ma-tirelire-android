@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,10 +73,12 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
         PeriodScope.MONTH -> periodTitle
         PeriodScope.RANGE -> stringResource(R.string.advanced_dates_short)
     }
-    val visible = AdvancedTransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery,
+    val searched = AdvancedTransactionSearch.filter(period.filter(transactions, model.calendarToday), model.searchQuery,
         model.clearingFilter, model.advancedSearch, if (model.advancedSearch.descendants && model.advancedSearch.category.isNotEmpty())
             model.categoryDescendants(model.advancedSearch.category) else emptySet())
-    val listState = remember(account, period, model.searchQuery, model.clearingFilter, model.advancedSearch) {
+    val visible = if (model.markedOnly) searched.filter { it.marked } else searched
+    val coroutineScope = rememberCoroutineScope()
+    val listState = remember(account, period, model.searchQuery, model.clearingFilter, model.advancedSearch, model.markedOnly) {
         val pending = model.pendingOperationsScroll
         model.pendingOperationsScroll = null
         LazyListState(pending?.first ?: 0, pending?.second ?: 0)
@@ -87,6 +91,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (showUpcoming) UpcomingDialog(model, account, names) { showUpcoming = false }
     AdvancedSearchDialog(model)
+    BatchConfirmation(model)
     if (showInfo) AlertDialog(onDismissRequest = { showInfo = false },
         title = { Text(stringResource(R.string.balance_info)) },
         text = { Text(stringResource(R.string.operations_information), modifier = Modifier.verticalScroll(rememberScrollState())) },
@@ -181,12 +186,14 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                         OutlinedTextField(value = model.searchQuery, onValueChange = { model.searchQuery = it.take(200) },
                             modifier = Modifier.width(220.dp).testTag("operations-query"), singleLine = true,
                             placeholder = { Text(stringResource(R.string.operations_search_placeholder), style = MaterialTheme.typography.bodyMedium) })
-                        ClearingFilterSelector(model)
-                        TextButton(onClick = { focus.clearFocus(); keyboard?.hide(); model.beginAdvancedSearch(java.util.Locale.getDefault()) },
-                            modifier = Modifier.testTag("operations-advanced")) { Text(stringResource(R.string.advanced_open)) }
-                        TextButton(onClick = { model.searchQuery = "" }, modifier = Modifier.testTag("operations-clear-query")) {
-                            Text(stringResource(R.string.search_clear))
+                        IconButton(onClick = { focus.clearFocus(); keyboard?.hide(); model.beginAdvancedSearch(java.util.Locale.getDefault()) },
+                            modifier = Modifier.testTag("operations-advanced")) {
+                            Icon(painterResource(R.drawable.ic_search_options), contentDescription = stringResource(R.string.advanced_open))
                         }
+                        IconButton(onClick = { model.searchQuery = "" }, modifier = Modifier.testTag("operations-clear-query")) {
+                            Icon(painterResource(R.drawable.ic_clear_text), contentDescription = stringResource(R.string.search_clear))
+                        }
+                        ClearingFilterSelector(model)
                     }
                     else -> Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -218,6 +225,13 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                     label = { Text(stringResource(R.string.period_undated, undated)) })
                             }
                             OperationsMenu.FUNCTIONS -> {
+                                BatchCommands(model, visible) { forward ->
+                                    val indexes = visible.indices.filter { visible[it].marked }
+                                    val current = listState.firstVisibleItemIndex
+                                    val target = if (forward) indexes.firstOrNull { it > current } ?: indexes.firstOrNull()
+                                        else indexes.lastOrNull { it < current } ?: indexes.lastOrNull()
+                                    if (target != null) coroutineScope.launch { listState.animateScrollToItem(target) }
+                                }
                                 OutlinedButton(onClick = { closeMenu(); onReconcile() }, enabled = !model.isArchived(account)) { Text(stringResource(R.string.reconcile_open)) }
                                 OutlinedButton(onClick = { closeMenu(); showUpcoming = true }) { Text(stringResource(R.string.upcoming_open)) }
                             }
@@ -271,10 +285,22 @@ internal fun orderResource(order: TransactionOrder): Int = when (order) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEdit: () -> Unit, onToggle: () -> Unit, currencyCode: String = "EUR", editable: Boolean = true, pointingEnabled: Boolean = true, model: DemoViewModel) {
+    val markLabel = stringResource(R.string.batch_mark)
     Card(enabled = editable, onClick = onEdit, modifier = Modifier.fillMaxWidth().testTag("operation-${row.id}")) {
         Column(Modifier.padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) { CategoryIconStrip(model, row); RecurringBadge(row, today) }
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (model.markingMode) Row(Modifier.heightIn(min = 48.dp).testTag("marking-${row.id}")
+                        .toggleable(value = row.marked, enabled = pointingEnabled, role = Role.Checkbox,
+                            onValueChange = { model.markOperations(setOf(row.id), marked = it) }),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(row.marked, onCheckedChange = null)
+                        Text(stringResource(R.string.batch_mark))
+                    } else if (row.marked) Text("★", modifier = Modifier.semantics {
+                        contentDescription = markLabel
+                    })
+                    CategoryIconStrip(model, row); RecurringBadge(row, today)
+                }
                 Text(OperationDates.display(row.date, LocalConfiguration.current.locales[0]),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
             }
