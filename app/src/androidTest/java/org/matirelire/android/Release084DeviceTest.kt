@@ -82,8 +82,8 @@ class Release084DeviceTest {
         ui.onNodeWithTag("operations-fixed-header").assertIsDisplayed()
     }
 
-    @Test fun expandingSuggestionsPortrait() = suggestions(false)
-    @Test fun expandingSuggestionsLandscape() = suggestions(true)
+    @Test fun fixedSuggestionsPortrait() = suggestions(false)
+    @Test fun fixedSuggestionsLandscape() = suggestions(true)
     private fun suggestions(landscape: Boolean) {
         orient(landscape)
         val m = DemoViewModel().apply {
@@ -106,19 +106,25 @@ class Release084DeviceTest {
             ui.onNodeWithTag(field).performScrollTo().performClick().performTextClearance()
             ui.onNodeWithTag(field).performTextInput(query)
             ui.waitUntil(5_000) { keyboardVisible() }
+            val fieldLeft = ui.onNodeWithTag(field).fetchSemanticsNode().boundsInRoot.left
             ui.onNodeWithTag(strip).performScrollTo()
             val initial = ui.onNodeWithTag(strip).fetchSemanticsNode().boundsInRoot
+            val form = ui.onNodeWithTag("fixture-form").fetchSemanticsNode().boundsInRoot
+            assertEquals(form.width, initial.width, 1f)
+            assertEquals(fieldLeft, ui.onNodeWithTag(item).fetchSemanticsNode().boundsInRoot.left, 1f)
             ui.onNodeWithTag(strip).performTouchInput { swipeLeft() }
             ui.waitForIdle()
-            val expanded = ui.onNodeWithTag(strip).fetchSemanticsNode().boundsInRoot
-            val form = ui.onNodeWithTag("fixture-form").fetchSemanticsNode().boundsInRoot
-            if (form.width > initial.width + 10) assertTrue("Expected expansion: initial=$initial, expanded=$expanded, form=$form", expanded.width > initial.width + 4)
-            else assertTrue(expanded.width >= initial.width)
-            assertTrue(expanded.left >= form.left - 1 && expanded.right <= form.right + 1)
+            val scrolled = ui.onNodeWithTag(strip).fetchSemanticsNode().boundsInRoot
+            assertEquals(initial.left, scrolled.left, 1f)
+            assertEquals(initial.right, scrolled.right, 1f)
             assertTrue(keyboardVisible())
             ui.onNodeWithTag(strip).performTouchInput { swipeRight() }
             ui.waitForIdle()
-            assertTrue(ui.onNodeWithTag(strip).fetchSemanticsNode().boundsInRoot.width <= expanded.width + 1)
+            val returned = ui.onNodeWithTag(strip).fetchSemanticsNode().boundsInRoot
+            assertEquals(initial.left, returned.left, 1f)
+            assertEquals(initial.right, returned.right, 1f)
+            val last = if (field == "entry-description") "description-suggestion-4" else "party-suggestion-4"
+            ui.onNodeWithTag(last).performScrollTo().assertIsDisplayed()
             ui.onNodeWithTag(item).performScrollTo().assertIsDisplayed().performClick()
         }
         exercise("entry-description", "Fixture", "description-suggestions", "description-suggestion-8")

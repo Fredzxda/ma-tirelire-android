@@ -76,7 +76,7 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Rapprochement avancé : propositions par solde cible, dates et nombre, sélection provisoire puis validation explicite et référence de relevé facultative. Suggestions de saisie rectangulaires avec bande extensible au défilement. En-tête Opérations harmonisé avec Comptes.</string>
+    <string name="release_notes_changes">Rapprochement avancé : propositions par solde cible, dates et nombre, sélection provisoire puis validation explicite et référence de relevé facultative. Suggestions rectangulaires dans une fenêtre de largeur fixe, avec la première proposition alignée sur le champ actif. En-tête Opérations harmonisé avec Comptes.</string>
     <string name="release_notes_tests">Dans Fonctions, ouvrir le rapprochement, chercher une combinaison, vérifier la sélection puis annuler ou confirmer. Essayer une référence de relevé. En portrait et paysage, faire défiler les suggestions vers les deux côtés, poursuivre la saisie clavier ouvert et ouvrir la recherche sur le nouvel en-tête.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>

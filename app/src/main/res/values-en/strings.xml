@@ -76,7 +76,7 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Advanced reconciliation: proposals by target balance, dates and count, provisional selection, explicit confirmation and optional statement reference. Rectangular entry suggestions with a strip that expands while scrolling. Operations header matches Accounts.</string>
+    <string name="release_notes_changes">Advanced reconciliation: proposals by target balance, dates and count, provisional selection, explicit confirmation and optional statement reference. Rectangular suggestions in a fixed-width window, with the first choice aligned to the active field. Operations header matches Accounts.</string>
     <string name="release_notes_tests">In Functions, open reconciliation, find a combination, review the selection and cancel or confirm. Try a statement reference. In portrait and landscape, scroll suggestions in both directions, continue typing with the keyboard open and open search in the updated header.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>

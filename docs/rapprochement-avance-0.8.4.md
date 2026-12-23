@@ -41,8 +41,11 @@ Aucun nouvel essai dynamique Palm ni parité exhaustive revendiqué.
 ## Ajustements d’interface demandés
 
 Les suggestions Description/Tiers restent dans une rangée réservée du formulaire.
-Ancrée au champ actif, sa largeur augmente avec le défilement et revient à la
-largeur du champ en sens inverse, dans la limite de la largeur utile du formulaire.
+Après le correctif de la même version, leur fenêtre occupe toute la largeur utile
+du formulaire dès l’ouverture et ne se redimensionne plus au glissement. La
+première proposition est alignée sur le champ actif grâce à un retrait initial
+qui défile avec les choix. Une modification de la liste de choix remet le
+défilement au début.
 Le rail Comptes reste disponible en paysage. Aucun popup ne couvre le clavier
 ni un champ voisin. Les choix sont rectangulaires, angles de 4 dp, cibles de 48 dp ;
 les longs libellés défilent sans ellipse imposée à 260 dp.
@@ -81,3 +84,17 @@ Retour arrière : conserver une sauvegarde chiffrée avant installation.
 La version ne change pas le format du coffre ; les références utilisent le champ
 bancaire existant. Un dépointage ne retire pas la confirmation d’une récurrence.
 Aucune désinstallation automatique.
+
+## Correctif local de la même 0.8.4-dev — fenêtre fixe
+
+L’essai Compose local montre Description, Tiers au départ et Tiers après glissement :
+mêmes limites de fenêtre, seul le contenu se décale. Le lot Suggestions reprend
+uniquement les deux parcours de saisie portrait/paysage, plus les 14 tests JVM
+DescriptionSuggestionsTest et MerchantTest. Version et code restent 0.8.4-dev / 64.
+Correctif validé : compilation/lint et 14 tests JVM réussis (Gradle 70 s),
+puis 2/2 tests ASUS réussis (phase appareil environ 18 s). Largeur constante sur
+les deux glissements, alignement initial sur Description/Tiers, accès au dernier
+choix, sélection et poursuite de saisie clavier ouvert vérifiés dans les deux
+orientations. 0.8.4-dev installée, version vérifiée et application relancée.
+Contrôle statique : 21 plans valides. Aucun Full exécuté ; CI non vérifiée.
+Ces résultats sont ceux du correctif ; le bilan initial ci-dessus reste historique.
