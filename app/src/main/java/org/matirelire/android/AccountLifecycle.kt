@@ -105,6 +105,10 @@ internal fun DemoViewModel.deleteAccount(index: Int): Boolean {
     val deferredIds = deferredForecasts.map { it.id }.toSet()
     val next = data.copy(transactions = rows,
         openings = data.openings.filterIndexed { i, _ -> i != index },
+        statisticsPreferences = data.statisticsPreferences?.let { preferences ->
+            val selectedAccounts = preferences.accounts.filter { it != index }.map(::shifted).toSet()
+            preferences.copy(accounts = selectedAccounts).takeIf { selectedAccounts.isNotEmpty() }
+        },
         accountNames = data.accountNames.filterIndexed { i, _ -> i != index },
         accountCurrencies = data.accountCurrencies.filterIndexed { i, _ -> i != index },
         alertSettings = data.alertSettings.copy(thresholds = data.alertSettings.thresholds.filterKeys { it != index }.mapKeys { shifted(it.key) }),

@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Soldes prévisionnels dans Fonctions : aujourd’hui, date choisie, aujourd’hui + N jours et minimum quotidien. Sélection des comptes, consolidation et modes pointé ou marqué. Réutilisation des prévisions existantes sans doublon et sans modifier l’anticipation des Réglages.</string>
-    <string name="release_notes_tests">Dans Fonctions, ouvrir Soldes prévisionnels et comparer aujourd’hui, une date et le minimum. Changer les jours, les comptes et les états. Vérifier que l’anticipation et les opérations restent inchangées. Essayer portrait, paysage, grand texte et clavier ouvert.</string>
+    <string name="release_notes_changes">Statistiques et graphiques depuis Comptes : revenus et dépenses par période, catégorie, tiers, moyen ou compte. Catégories hiérarchiques et ventilations, dates de valeur, intervalles et lignes à zéro. Paramètres mémorisables dans le coffre et les sauvegardes chiffrées. Les virements internes et les prévisions futures non confirmées restent exclus.</string>
+    <string name="release_notes_tests">Dans Comptes, ouvrir Statistiques et graphiques. Comparer les totaux des catégories ventilées, tiers et moyens, changer la période et les dates de valeur. Essayer portrait, paysage et grand texte. Mémoriser les paramètres, fermer et rouvrir ; vérifier les mêmes choix après déverrouillage.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

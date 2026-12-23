@@ -25,6 +25,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 | Marquage et corrections 0.8.3 | BatchActions | 4 parcours : actions/icônes/pointage, suggestions portrait, suggestions paysage et Informations ; JVM : marquage, pointage, codec, séries, rapprochement, virements, liens |
 | Rapprochement avancé et interface 0.8.4 | Reconciliation | 4 parcours : rapprochement/en-tête portrait et paysage, suggestions extensibles portrait et paysage ; JVM : combinaisons bornées, sélection, références, pointage, codec et suggestions |
 | Soldes prévisionnels 0.8.5 | ForecastBalances | 2 parcours synthétiques : portrait et paysage avec grand texte, comptes, jours, états, clavier, résultats et fermeture du coffre ; JVM : calculs, anticipation, échéances et devises |
+| Statistiques et graphiques 0.8.6 | Statistics | 2 parcours synthétiques : portrait et paysage avec grand texte, 40 comptes/tiers, paramètres, dernier résultat, mémorisation et fermeture ; JVM : agrégats, ventilations, devises, dates, exclusions des rapports et codec des préférences. Écran à sélecteurs sans saisie au clavier. |
 | Fenêtre des suggestions de saisie | Suggestions | 2 parcours existants ciblés : largeur fixe, alignement initial, défilement aller/retour, dernier choix et clavier en portrait/paysage ; JVM : suggestions Description/Tiers |
 | Stockage et clés Android | Storage | 3 tests SQLCipher/Keystore |
 | Documentation seule | Aucun lancement | Aucun |

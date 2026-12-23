@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_title">Statistics and charts</string>
+    <string name="statistics_group">Group by</string>
+    <string name="statistics_period">Period</string>
+    <string name="statistics_interval">Interval</string>
+    <string name="statistics_day">Day</string>
+    <string name="statistics_week">Week</string>
+    <string name="statistics_month">Month</string>
+    <string name="statistics_quarter">Quarter</string>
+    <string name="statistics_year">Year</string>
+    <string name="statistics_this_month">This month</string>
+    <string name="statistics_this_year">This year</string>
+    <string name="statistics_depth">Categories</string>
+    <string name="statistics_depth_all">Full path</string>
+    <string name="statistics_depth_main">Top-level categories</string>
+    <string name="statistics_depth_two">Two levels</string>
+    <string name="statistics_value_dates">Use value dates</string>
+    <string name="statistics_zeros">Include zero rows</string>
+    <string name="statistics_save">Remember these settings</string>
+    <string name="statistics_saved">Settings remembered</string>
+    <string name="statistics_income">Income: %1$s</string>
+    <string name="statistics_expense">Expenses: %1$s</string>
+    <string name="statistics_net">Difference: %1$s</string>
+    <string name="statistics_empty">No flows match these settings.</string>
+    <string name="statistics_no_party">No party</string>
+    <string name="statistics_invalid_period">Choose a valid period of ten years or less.</string>
+    <string name="statistics_information">Start and end dates are inclusive. Value dates replace transaction dates when available. Linked internal transfers and unconfirmed future occurrences are excluded. Unlinked external transfers remain included. No additional forecasts are generated.\n\nSplit lines follow their categories; grouping by party, payment method or account counts each transaction once. Category depth groups descendants under their parent. Weeks start on Monday; first and last intervals may be partial.\n\nA single account uses its own currency; multiple accounts are converted to EUR at current local rates, rounded per transaction. A missing rate prevents calculation. Opening balances are not income. The two bars show income and expenses, with the same scale across all rows.\n\nZero rows include categories, payment methods, selected accounts, intervals or known parties of selected accounts. Remember saves accounts, dates and options inside the encrypted vault and backups. Without this action, changes remain temporary.</string>
+</resources>

@@ -177,6 +177,22 @@ class DemoViewModel : ViewModel() {
     internal var advancedSearch by mutableStateOf(AdvancedSearch())
     internal var advancedSearchDraft by mutableStateOf<AdvancedSearchDraft?>(null)
     internal var forecastDraft by mutableStateOf<ForecastDraft?>(null)
+    internal var statisticsDraft by mutableStateOf<StatisticsPreferences?>(null)
+    internal var statisticsPreferences by mutableStateOf<StatisticsPreferences?>(null)
+        private set
+    internal fun openStatistics() {
+        statisticsDraft = statisticsPreferences ?: StatisticsPreferences(
+            accounts = activeAccountIndices().toSet().ifEmpty { openings.indices.toSet() },
+            from = calendarToday.withDayOfMonth(1).toString(),
+            until = calendarToday.withDayOfMonth(calendarToday.lengthOfMonth()).toString())
+    }
+    internal fun saveStatisticsPreferences(): Boolean {
+        val value = statisticsDraft ?: return false
+        if (runCatching { StatisticsPreferencesCodec.validate(value, openings.indices) }.isFailure) return false
+        statisticsPreferences = value
+        onChange?.invoke()
+        return true
+    }
     internal var operationsScrollPosition: (() -> Pair<Int, Int>)? = null
     internal var pendingOperationsScroll: Pair<Int, Int>? = null
     internal val transactions = mutableStateListOf<DemoTransaction>()
@@ -498,7 +514,7 @@ class DemoViewModel : ViewModel() {
     }
     internal fun cancelEntry() { templateUi = TemplateUi(); chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings)
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings, statisticsPreferences = statisticsPreferences)
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -514,6 +530,8 @@ class DemoViewModel : ViewModel() {
         pendingAccountAction = null
         referenceUiStates.clear()
         alertSettings = data.alertSettings
+        statisticsPreferences = data.statisticsPreferences
+        statisticsDraft = null
         templateUi = TemplateUi()
         entryTemplates.clear(); entryTemplates.addAll(data.entryTemplates)
         valueDateSettings = data.valueDateSettings
@@ -548,6 +566,7 @@ class DemoViewModel : ViewModel() {
         operationsScrollPosition = null
         pendingOperationsScroll = null
         alertSettings = AlertSettings()
+        statisticsPreferences = null; statisticsDraft = null
         templateUi = TemplateUi(); entryTemplates.clear()
         valueDateSettings = ValueDateSettings()
         chequebooks.clear(); chequeProblem = false
@@ -873,8 +892,14 @@ private fun BrandHeader(onVersion: () -> Unit) {
 
 @Composable
 internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, clearedBalances: List<BigDecimal>, model: DemoViewModel, onConfigure: (Int) -> Unit, onAdd: () -> Unit, onAccount: (Int) -> Unit) {
+    StatisticsDialog(model)
     LazyColumn(Modifier.fillMaxSize().testTag("accounts-list"), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Text(stringResource(R.string.overview), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+        item {
+            OutlinedButton(onClick = model::openStatistics, modifier = Modifier.testTag("statistics-open")) {
+                Text(stringResource(R.string.statistics_title))
+            }
+        }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF206859)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {

@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version de développement validée sur ASUS : 0.8.1-fix3-dev.** Le projet est en développement ; la parité
+**Version de développement validée sur ASUS : 0.8.6-dev.** Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 
@@ -30,6 +30,9 @@ Android 12 minimum, téléphone et tablette, portrait/paysage, français et angl
 - Recherche textuelle, par début de montant et pointage combinée à la période, tri, navigation mensuelle et historique.
 - Interface compacte avec menus contextuels, indépendante du pointage des séries.
 - Modèles de saisie et macros locales ; rappels configurables, seuils par compte et accès ciblé aux opérations après déverrouillage.
+- Recherche avancée, marquage et actions groupées ; rapprochement avancé par combinaisons bornées.
+- Soldes prévisionnels : aujourd’hui, date choisie et minimum quotidien, comptes et états sélectionnés.
+- Statistiques et graphiques par période, catégorie, tiers, moyen ou compte ; ventilations, dates de valeur et paramètres mémorisés dans le coffre.
 
 L'application ne demande pas d'accès réseau. Les données financières ne sont pas
 envoyées à un serveur. Une sauvegarde reste un fichier chiffré que l'utilisateur
@@ -38,9 +41,8 @@ remplacent pas une sauvegarde restaurable et son mot de passe.
 
 ## Ce qui reste à réaliser
 
-Recherche avancée, actions groupées, rapprochement avancé, soldes prévisionnels,
-statistiques, imports/exports bancaires, plusieurs bases
-et outils de maintenance font partie des lots restants avant 1.0.0.
+Exports, imports bancaires, plusieurs bases, maintenance, personnalisation et
+validation transversale font partie des lots restants avant 1.0.0.
 
 - [Ventilation et anticipation](docs/ventilation-et-anticipation-0.7.13.md)
 - [Archivage et suppression de comptes](docs/gestion-comptes-0.7.12.md)
@@ -49,6 +51,7 @@ et outils de maintenance font partie des lots restants avant 1.0.0.
 - [Import bancaire prévu : CSV puis OFX/QIF et prévention des doublons](docs/import-releves-bancaires.md)
 - [Modèle visuel de la vue Opérations](docs/design/operations-proposition.md)
 - [Validation et limites des rappels](docs/rappels-alertes-0.8.1.md)
+- [Statistiques et graphiques : règles, préférences et validation](docs/statistiques-graphiques-0.8.6.md)
 
 La connexion bancaire directe et iOS sont des chantiers ultérieurs distincts.
 Les numéros de versions de la feuille de route sont un découpage proposé,

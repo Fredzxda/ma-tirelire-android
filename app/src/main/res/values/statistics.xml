@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_title">Statistiques et graphiques</string>
+    <string name="statistics_group">Regrouper par</string>
+    <string name="statistics_period">Période</string>
+    <string name="statistics_interval">Intervalle</string>
+    <string name="statistics_day">Jour</string>
+    <string name="statistics_week">Semaine</string>
+    <string name="statistics_month">Mois</string>
+    <string name="statistics_quarter">Trimestre</string>
+    <string name="statistics_year">Année</string>
+    <string name="statistics_this_month">Ce mois</string>
+    <string name="statistics_this_year">Cette année</string>
+    <string name="statistics_depth">Catégories</string>
+    <string name="statistics_depth_all">Chemin complet</string>
+    <string name="statistics_depth_main">Catégories principales</string>
+    <string name="statistics_depth_two">Deux niveaux</string>
+    <string name="statistics_value_dates">Utiliser les dates de valeur</string>
+    <string name="statistics_zeros">Afficher aussi les lignes à zéro</string>
+    <string name="statistics_save">Mémoriser ces paramètres</string>
+    <string name="statistics_saved">Paramètres mémorisés</string>
+    <string name="statistics_income">Revenus : %1$s</string>
+    <string name="statistics_expense">Dépenses : %1$s</string>
+    <string name="statistics_net">Différence : %1$s</string>
+    <string name="statistics_empty">Aucun flux pour ces critères.</string>
+    <string name="statistics_no_party">Sans tiers</string>
+    <string name="statistics_invalid_period">Choisir une période valide, de dix ans maximum.</string>
+    <string name="statistics_information">Les dates de début et de fin sont incluses. Les dates de valeur remplacent celles des opérations lorsqu’elles sont renseignées. Les virements internes liés et les occurrences futures non confirmées sont exclus. Un virement externe sans lien reste inclus. Aucune prévision supplémentaire n’est générée.\n\nLes ventilations suivent leurs catégories ; les regroupements par tiers, moyen ou compte comptent chaque opération une seule fois. La profondeur regroupe les sous-catégories sous leur parent. Les semaines commencent le lundi ; le premier et le dernier intervalle peuvent être partiels.\n\nUn seul compte utilise sa devise ; plusieurs comptes sont convertis en EUR aux taux locaux actuels, avec arrondi par opération. Un taux manquant empêche le calcul. Les soldes initiaux ne sont pas des revenus. Les deux barres représentent les revenus et les dépenses, sur une même échelle pour toutes les lignes.\n\nLes lignes à zéro incluent les catégories, moyens, comptes sélectionnés, intervalles ou tiers connus des comptes sélectionnés. Mémoriser conserve les comptes, dates et options dans le coffre et les sauvegardes chiffrées. Sans cette action, les changements restent temporaires.</string>
+</resources>
