@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Rapprochement avancé : propositions par solde cible, dates et nombre, sélection provisoire puis validation explicite et référence de relevé facultative. Suggestions rectangulaires dans une fenêtre de largeur fixe, avec la première proposition alignée sur le champ actif. En-tête Opérations harmonisé avec Comptes.</string>
-    <string name="release_notes_tests">Dans Fonctions, ouvrir le rapprochement, chercher une combinaison, vérifier la sélection puis annuler ou confirmer. Essayer une référence de relevé. En portrait et paysage, faire défiler les suggestions vers les deux côtés, poursuivre la saisie clavier ouvert et ouvrir la recherche sur le nouvel en-tête.</string>
+    <string name="release_notes_changes">Soldes prévisionnels dans Fonctions : aujourd’hui, date choisie, aujourd’hui + N jours et minimum quotidien. Sélection des comptes, consolidation et modes pointé ou marqué. Réutilisation des prévisions existantes sans doublon et sans modifier l’anticipation des Réglages.</string>
+    <string name="release_notes_tests">Dans Fonctions, ouvrir Soldes prévisionnels et comparer aujourd’hui, une date et le minimum. Changer les jours, les comptes et les états. Vérifier que l’anticipation et les opérations restent inchangées. Essayer portrait, paysage, grand texte et clavier ouvert.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>
@@ -167,7 +167,7 @@
     <string name="upcoming_close">Fermer</string>
     <string name="upcoming_days">%1$d jours</string>
     <string name="upcoming_until">Après aujourd’hui et jusqu’au %1$s inclus</string>
-    <string name="upcoming_hint">Prévisions non encore enregistrées des séries actives uniquement : aucune écriture créée ni solde modifié par cette consultation. Les prévisions déjà générées se trouvent dans la liste des opérations.</string>
+    <string name="upcoming_hint">Échéances restantes des séries actives et prévisions en réserve : cette consultation ne crée aucune écriture et ne modifie aucun solde. Les prévisions déjà visibles restent dans les opérations. Pour calculer un solde à une date, ouvrir Soldes prévisionnels dans Fonctions.</string>
     <string name="upcoming_empty">Aucune nouvelle échéance périodique dans cette période.</string>
     <string name="upcoming_transfer">Virement interne · autre compte : %1$s</string>
     <string name="upcoming_truncated">Affichage limité aux 500 premières échéances. Choisissez une période plus courte.</string>
@@ -179,7 +179,7 @@
     <string name="anticipation_month_end">Jusqu’à la fin du mois courant</string>
     <string name="anticipation_15">15 jours à l’avance</string>
     <string name="anticipation_30">30 jours à l’avance</string>
-    <string name="anticipation_hint">Les occurrences anticipées sont enregistrées dans les comptes comme Prévisions et incluses dans le solde total, sans pointage automatique. À leur date elles deviennent À confirmer. La confirmation dans leur fiche est distincte du pointage. Réduire l’avance ou modifier une série ne supprime ni ne modifie les prévisions déjà enregistrées.</string>
+    <string name="anticipation_hint">Les occurrences anticipées sont enregistrées comme Prévisions et incluses dans le solde total, sans pointage automatique. À leur date elles deviennent À confirmer. Pointer les confirme aussi ; confirmer seul ne pointe pas. Réduire l’avance met en réserve les prévisions futures non confirmées, non pointées et non préparées, hors du solde total ; elles reviennent sans doublon à l’échéance ou quand l’avance augmente. Modifier le modèle ne réécrit pas les occurrences enregistrées. Les soldes prévisionnels dans Fonctions permettent de consulter une autre date sans changer ce réglage.</string>
     <string name="anticipation_balance_hint">Le solde total comprend les prévisions périodiques enregistrées. Leur confirmation et leur pointage sont distincts.</string>
     <string name="repeat_prepare_occurrence">Passer à « À confirmer »</string>
     <string name="search_label">Rechercher dans tout l’historique du compte</string>
@@ -250,4 +250,26 @@
     <string name="books_information">Un chéquier appartient à un compte et propose le prochain numéro pour une dépense par chèque. Le numéro est réservé seulement à l’enregistrement ; annuler la saisie ne le consomme pas. Une suppression ne libère pas les numéros réservés. Saisir un numéro plus élevé réserve aussi les numéros sautés. Un numéro situé dans une plage connue est rattaché à ce chéquier, même en saisie libre. Les chèques reçus et les prévisions périodiques ne consomment pas de numéro. Les données sont conservées dans le coffre et les sauvegardes.</string>
     <string name="books_payment_name">Chèque</string>
     <string name="reminder_nothing_to_do">Rien à traiter</string>
+    <string name="forecast_title">Soldes prévisionnels</string>
+    <string name="forecast_accounts">Comptes à inclure</string>
+    <string name="forecast_horizon">Horizon de consultation</string>
+    <string name="forecast_days">Aujourd’hui + N jours</string>
+    <string name="forecast_until">Date choisie</string>
+    <string name="forecast_mode">Écritures incluses</string>
+    <string name="forecast_today">Solde aujourd’hui · avec prévisions dues</string>
+    <string name="forecast_confirmed">Aujourd’hui · hors récurrences non confirmées</string>
+    <string name="forecast_at_date">Solde prévisionnel au %1$s</string>
+    <string name="forecast_minimum">Minimum de fin de journée · %1$s</string>
+    <string name="forecast_currency">Devise du résultat : %1$s</string>
+    <string name="forecast_all">Toutes · avec prévisions</string>
+    <string name="forecast_cleared">Pointées</string>
+    <string name="forecast_marked">Marquées</string>
+    <string name="forecast_cleared_or_marked">Pointées ou marquées</string>
+    <string name="forecast_anticipation">Anticipation dans Réglages : %1$s</string>
+    <string name="forecast_invalid_period">Choisir une date entre aujourd’hui et aujourd’hui + 3 650 jours.</string>
+    <string name="forecast_invalid_selection">Sélectionner au moins un compte.</string>
+    <string name="forecast_undated">Solde indisponible : une écriture incluse a une date à vérifier.</string>
+    <string name="forecast_limit">Projection trop volumineuse : aucun solde partiel affiché. Réduire la période ou les comptes.</string>
+    <string name="forecast_calculating">Calcul des soldes…</string>
+    <string name="forecast_information">Consultation en lecture seule, indépendante de la période et de la recherche des opérations. Le réglage d’anticipation continue de gérer l’enregistrement des prévisions ; consulter un solde ne le change pas et ne crée aucune écriture. Les écritures enregistrées, les prévisions en réserve et les échéances restantes des séries actives sont réunies sans doublon. Les échéances dues non confirmées sont incluses dans le solde d’aujourd’hui ; la ligne hors récurrences non confirmées permet de les distinguer. Les écritures ordinaires sont incluses selon leur date. Le solde initial est toujours compris. Le minimum est le plus bas solde en fin de journée, d’aujourd’hui à la date choisie incluse ; à égalité, la première date est retenue. Les modes Pointées, Marquées et Pointées ou marquées utilisent seulement les écritures ayant ces états, sans nouvelles projections virtuelles. Une écriture pointée et marquée est comptée une seule fois. Un compte conserve sa devise ; plusieurs comptes sont consolidés en EUR avec les taux locaux actuels et les arrondis habituels, sans prévision de taux de change. Les virements participent aux soldes de chaque compte. Les séries archivées ou arrêtées ne produisent pas de nouvelles échéances ; leurs écritures existantes restent prises en compte. Limites : 3 650 jours et 100 000 échéances examinées, arriéré compris. Une date illisible, un taux absent ou un dépassement rend les résultats indisponibles. La sélection reste en mémoire pendant cette consultation et est effacée à la fermeture du coffre.</string>
 </resources>

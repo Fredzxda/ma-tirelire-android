@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Advanced reconciliation: proposals by target balance, dates and count, provisional selection, explicit confirmation and optional statement reference. Rectangular suggestions in a fixed-width window, with the first choice aligned to the active field. Operations header matches Accounts.</string>
-    <string name="release_notes_tests">In Functions, open reconciliation, find a combination, review the selection and cancel or confirm. Try a statement reference. In portrait and landscape, scroll suggestions in both directions, continue typing with the keyboard open and open search in the updated header.</string>
+    <string name="release_notes_changes">Forecast balances in Functions: today, chosen date, today + N days and lowest daily closing balance. Account selection, consolidation and cleared or marked modes. Existing forecasts are reused without duplication or changing anticipation in Settings.</string>
+    <string name="release_notes_tests">In Functions, open Forecast balances and compare today, a chosen date and the minimum. Change days, accounts and entry states. Check that anticipation and entries remain unchanged. Try portrait, landscape, large text and the keyboard.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>
@@ -167,7 +167,7 @@
     <string name="upcoming_close">Close</string>
     <string name="upcoming_days">%1$d days</string>
     <string name="upcoming_until">After today, through %1$s inclusive</string>
-    <string name="upcoming_hint">Active series forecasts not yet recorded only: viewing creates no transactions and changes no balances. Already generated forecasts are in the transaction list.</string>
+    <string name="upcoming_hint">Remaining active series occurrences and deferred forecasts: viewing creates no entries and changes no balances. Already visible forecasts stay in Operations. To calculate a balance on a date, open Forecast balances in Functions.</string>
     <string name="upcoming_empty">No new recurring occurrence in this period.</string>
     <string name="upcoming_transfer">Internal transfer · other account: %1$s</string>
     <string name="upcoming_truncated">Showing the first 500 occurrences. Select a shorter period.</string>
@@ -179,7 +179,7 @@
     <string name="anticipation_month_end">Through the end of this month</string>
     <string name="anticipation_15">15 days ahead</string>
     <string name="anticipation_30">30 days ahead</string>
-    <string name="anticipation_hint">Anticipated occurrences are recorded as Forecasts and included in the total balance, without automatic clearing. On their date they need confirmation. Confirming in their form is separate from clearing. Reducing anticipation or editing a series does not delete or alter already recorded forecasts.</string>
+    <string name="anticipation_hint">Anticipated occurrences are recorded as Forecasts and included in the total balance, without automatic clearing. On their date they need confirmation. Clearing also confirms them; confirmation alone never clears. Reducing anticipation defers future unconfirmed, uncleared and unprepared forecasts outside the total balance; they return without duplicates when due or when anticipation increases. Editing the template never rewrites recorded occurrences. Forecast balances in Functions lets you consult another date without changing this setting.</string>
     <string name="anticipation_balance_hint">The total balance includes recorded recurring forecasts. Confirmation and clearing are separate.</string>
     <string name="repeat_prepare_occurrence">Move to Needs confirmation</string>
     <string name="search_label">Search full account history</string>
@@ -250,4 +250,26 @@
     <string name="books_information">A chequebook belongs to one account and proposes the next number for cheque expenses. Numbers are reserved only when saving; cancelling an entry consumes none. Deleting a transaction never frees reserved numbers. Entering a higher number also reserves skipped numbers. A number inside a known range is assigned to that book, including in manual entry. Received cheques and generated recurring forecasts consume no number. Books are kept in the encrypted vault and backups.</string>
     <string name="books_payment_name">Cheque</string>
     <string name="reminder_nothing_to_do">Nothing to do</string>
+    <string name="forecast_title">Forecast balances</string>
+    <string name="forecast_accounts">Accounts to include</string>
+    <string name="forecast_horizon">Consultation horizon</string>
+    <string name="forecast_days">Today + N days</string>
+    <string name="forecast_until">Chosen date</string>
+    <string name="forecast_mode">Included entries</string>
+    <string name="forecast_today">Balance today · including due forecasts</string>
+    <string name="forecast_confirmed">Today · excluding unconfirmed recurring entries</string>
+    <string name="forecast_at_date">Forecast balance on %1$s</string>
+    <string name="forecast_minimum">Lowest daily closing balance · %1$s</string>
+    <string name="forecast_currency">Result currency: %1$s</string>
+    <string name="forecast_all">All · including forecasts</string>
+    <string name="forecast_cleared">Cleared</string>
+    <string name="forecast_marked">Marked</string>
+    <string name="forecast_cleared_or_marked">Cleared or marked</string>
+    <string name="forecast_anticipation">Anticipation in Settings: %1$s</string>
+    <string name="forecast_invalid_period">Choose a date between today and today + 3,650 days.</string>
+    <string name="forecast_invalid_selection">Select at least one account.</string>
+    <string name="forecast_undated">Balance unavailable: an included entry has a date needing review.</string>
+    <string name="forecast_limit">Projection too large: no partial balances shown. Reduce the period or selected accounts.</string>
+    <string name="forecast_calculating">Calculating balances…</string>
+    <string name="forecast_information">Read-only consultation, independent of the Operations period and search. Anticipation settings still control recording forecasts; consulting a balance never changes these settings or creates entries. Recorded entries, deferred forecasts and remaining active series occurrences are combined without duplication. Due unconfirmed occurrences are included in today’s balance; the line excluding unconfirmed recurring entries distinguishes them. Ordinary entries are included according to their date. Opening balances are always included. The minimum is the lowest daily closing balance from today through the chosen date, inclusive; ties use the earliest date. Cleared, Marked and Cleared or marked modes include only entries with those states, without new virtual projections. An entry that is both cleared and marked counts once. One account uses its own currency; multiple accounts are consolidated in EUR using current local rates and existing rounding, without forecasting exchange rates. Transfers affect each account’s balance. Archived or stopped series produce no new occurrences; existing entries still count. Limits: 3,650 days and 100,000 examined occurrences, including overdue ones. Unreadable dates, missing rates or exceeded limits make results unavailable. Selection remains in memory during this consultation and is cleared when the vault closes.</string>
 </resources>

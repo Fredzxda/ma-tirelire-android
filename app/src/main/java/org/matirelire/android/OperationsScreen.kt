@@ -91,6 +91,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (showUpcoming) UpcomingDialog(model, account, names) { showUpcoming = false }
     AdvancedSearchDialog(model)
+    ForecastBalancesDialog(model)
     BatchConfirmation(model)
     if (showInfo) AlertDialog(onDismissRequest = { showInfo = false },
         title = { Text(stringResource(R.string.balance_info)) },
@@ -235,6 +236,8 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                     if (target != null) coroutineScope.launch { listState.animateScrollToItem(target) }
                                 }
                                 OutlinedButton(onClick = { closeMenu(); onReconcile() }, enabled = !model.isArchived(account)) { Text(stringResource(R.string.reconcile_open)) }
+                                OutlinedButton(onClick = { closeMenu(); model.forecastDraft = ForecastDraft(setOf(account)) },
+                                    modifier = Modifier.testTag("forecast-open")) { Text(stringResource(R.string.forecast_title)) }
                                 OutlinedButton(onClick = { closeMenu(); showUpcoming = true }) { Text(stringResource(R.string.upcoming_open)) }
                             }
                             else -> Unit

@@ -1,4 +1,4 @@
-function Get-ValidationPlan {
+﻿function Get-ValidationPlan {
     param([string]$Suite, [string]$FullReason)
     $prefix = 'org.matirelire.android.'
     $units = @(); $devices = @()
@@ -30,10 +30,11 @@ function Get-ValidationPlan {
             'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery') }
         'BatchActions' { $units = @('BatchActionsTest','PointingTest','SnapshotCodecTest','RecurrenceConfirmationTest','StatusActionTest','ReconciliationTest','TransferTest','ReminderLinksTest'); $devices = @('Release083DeviceTest') }
         'Reconciliation' { $units = @('ReconciliationSearchTest','ReconciliationTest','PointingTest','BankDetailsTest','SnapshotCodecTest','DescriptionSuggestionsTest','MerchantTest'); $devices = @('Release084DeviceTest') }
+        'ForecastBalances' { $units = @('ForecastBalancesTest','AnticipationTest','UpcomingOccurrencesTest','CurrenciesTest'); $devices = @('ForecastBalancesDeviceTest') }
         'Suggestions' { $units = @('DescriptionSuggestionsTest','MerchantTest'); $devices = @('Release084DeviceTest#fixedSuggestionsPortrait','Release084DeviceTest#fixedSuggestionsLandscape') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, AdvancedSearch, BatchActions, Reconciliation, Suggestions, Storage ou Full. Aucun test lance.' }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('ForecastBalancesDeviceTest','Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
+        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, AdvancedSearch, BatchActions, Reconciliation, ForecastBalances, Suggestions, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

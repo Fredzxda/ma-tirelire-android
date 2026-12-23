@@ -176,6 +176,7 @@ class DemoViewModel : ViewModel() {
     internal var clearingFilter by mutableStateOf(ClearingFilter.ANY)
     internal var advancedSearch by mutableStateOf(AdvancedSearch())
     internal var advancedSearchDraft by mutableStateOf<AdvancedSearchDraft?>(null)
+    internal var forecastDraft by mutableStateOf<ForecastDraft?>(null)
     internal var operationsScrollPosition: (() -> Pair<Int, Int>)? = null
     internal var pendingOperationsScroll: Pair<Int, Int>? = null
     internal val transactions = mutableStateListOf<DemoTransaction>()
@@ -552,6 +553,7 @@ class DemoViewModel : ViewModel() {
         chequebooks.clear(); chequeProblem = false
         searchQuery = ""
         advancedSearch = AdvancedSearch(); advancedSearchDraft = null
+        forecastDraft = null
         clearingFilter = ClearingFilter.ANY
         accountPeriod = AccountPeriod()
         operationsMenu = OperationsMenu.NONE
