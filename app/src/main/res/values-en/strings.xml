@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Saved marking and batch actions on visible transactions, with confirmation and linked transfers preserved. Clearing a recurring occurrence confirms it; unclearing keeps its confirmation. Entry suggestions stay inside the form, search uses icons, and settings explanations are available on demand.</string>
-    <string name="release_notes_tests">In Functions, mark, invert and navigate visible marks; cancel and confirm a batch action. Check a transfer, clearing a recurrence and preservation of other occurrences. Continue typing with suggestions and the keyboard open in portrait and landscape. Open Information in Settings.</string>
+    <string name="release_notes_changes">Advanced reconciliation: proposals by target balance, dates and count, provisional selection, explicit confirmation and optional statement reference. Rectangular entry suggestions with a strip that expands while scrolling. Operations header matches Accounts.</string>
+    <string name="release_notes_tests">In Functions, open reconciliation, find a combination, review the selection and cancel or confirm. Try a statement reference. In portrait and landscape, scroll suggestions in both directions, continue typing with the keyboard open and open search in the updated header.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

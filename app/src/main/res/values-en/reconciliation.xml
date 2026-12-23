@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconcile_advanced_title">Advanced reconciliation</string>
+    <string name="reconcile_advanced_help">Find proposes up to 8 additional combinations from unselected entries in this account, within inclusive dates and the chosen count. Current selections remain the starting balance. Search is limited to 128 candidates and 100,000 steps; an interrupted search proves neither absence nor uniqueness. A proposal remains provisional: review entries before confirming. The optional statement reference applies only to newly cleared entries in this account; a different existing reference blocks confirmation. Cancel changes nothing.</string>
+    <string name="reconcile_statement">Statement reference (optional)</string>
+    <string name="reconcile_minimum">Minimum added count</string>
+    <string name="reconcile_maximum">Maximum added count</string>
+    <string name="reconcile_find">Find combinations</string>
+    <string name="reconcile_too_many">More than 128 candidates: narrow the dates. No search performed.</string>
+    <string name="reconcile_limited">Search limited: partial results, no conclusion about absence or uniqueness.</string>
+    <string name="reconcile_no_match">No combination for these criteria.</string>
+    <string name="reconcile_proposals">Proposals to review — choosing updates the provisional selection.</string>
+    <string name="reconcile_conflict">Confirmation refused: changed data, archived account or conflicting statement reference. Check the reference and restart if necessary.</string>
+    <string name="reconcile_review">Confirm reconciliation?</string>
+    <string name="reconcile_review_detail">%1$d newly cleared, %2$d uncleared. New entries statement reference: %3$s. Cleared recurring occurrences will be confirmed. Review the selection before confirming.</string>
+</resources>

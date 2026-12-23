@@ -160,7 +160,8 @@ internal data class EntryDraft(
 )
 
 internal data class ReconciliationDraft(val account: Int, val target: String = "", val selected: Set<Long>,
-    val original: List<DemoTransaction>, val opening: BigDecimal)
+    val original: List<DemoTransaction>, val opening: BigDecimal,
+    val criteria: ReconciliationCriteria = ReconciliationCriteria(), val statement: String = "")
 
 internal data class AccountDraft(val index: Int?, val name: String = "", val opening: String = "0", val attempted: Boolean = false, val currency: String = "EUR")
 
@@ -255,6 +256,9 @@ class DemoViewModel : ViewModel() {
             original = rows, opening = openings[index])
     }
     internal fun reconciliationTarget(value: String) { reconciliation = reconciliation?.copy(target = value.take(30)) }
+    internal fun updateReconciliation(update: (ReconciliationDraft) -> ReconciliationDraft) {
+        reconciliation = reconciliation?.let(update)
+    }
     internal fun reconciliationToggle(id: Long) {
         val current = reconciliation ?: return
         if (current.original.none { it.id == id }) return
@@ -271,12 +275,17 @@ class DemoViewModel : ViewModel() {
     internal fun cancelReconciliation() { reconciliation = null }
     internal fun confirmReconciliation(locale: Locale): Boolean {
         val current = reconciliation ?: return false
-        if (reconciliationDifference(locale)?.signum() != 0 ||
+        if (reconciliationDifference(locale)?.signum() != 0 || isArchived(current.account) ||
+            !BankDetails(statementNumber = current.statement).valid() ||
+            current.original.any { it.id in current.selected && !it.cleared && current.statement.isNotEmpty() &&
+                it.bank.statementNumber.isNotEmpty() && it.bank.statementNumber != current.statement } ||
             transactions.filter { it.account == current.account } != current.original ||
             openings.getOrNull(current.account) != current.opening) return false
         // Confirm only the pointed occurrences, atomically with the bank flags.
         val next = transactions.map { row ->
-            if (row.account == current.account) row.copy(cleared = row.id in current.selected) else row
+            if (row.account == current.account) row.copy(cleared = row.id in current.selected,
+                bank = if (row.id in current.selected && !row.cleared && current.statement.isNotEmpty())
+                    row.bank.copy(statementNumber = current.statement) else row.bank) else row
         }
         val data = Pointing.confirmCleared(exportData().copy(transactions = next))
         reconciliation = null
@@ -1131,6 +1140,7 @@ internal fun EntryFinancialFields(model: DemoViewModel, draft: EntryDraft) {
     val transfer = model.isTransferPayment(draft.payment)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f
+        EntrySuggestionHost {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (stacked) {
                 EntryAmount(model, draft, Modifier.fillMaxWidth())
@@ -1157,6 +1167,7 @@ internal fun EntryFinancialFields(model: DemoViewModel, draft: EntryDraft) {
                 }
             }
             EntryCurrencyFields(model, draft, showSelector = false)
+        }
         }
     }
 }
@@ -1346,50 +1357,6 @@ private fun AccountDialog(model: DemoViewModel) {
         dismissButton = { TextButton(onClick = model::cancelAccount) { Text(stringResource(R.string.cancel)) } },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
     )
-}
-
-@Composable
-private fun ReconciliationDialog(model: DemoViewModel, names: List<String>) {
-    val draft = model.reconciliation ?: return
-    val locale = LocalConfiguration.current.locales[0]
-    val difference = model.reconciliationDifference(locale)
-    Dialog(onDismissRequest = model::cancelReconciliation,
-        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn,
-            usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp),
-            shape = MaterialTheme.shapes.large) {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.reconcile_title, names[draft.account]), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.reconcile_hint), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = draft.target, onValueChange = model::reconciliationTarget,
-                    label = { Text(stringResource(R.string.reconcile_target)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.reconcile_selected, money(requireNotNull(model.reconciliationBalance()), model.currencyCode(draft.account))))
-                Text(if (difference == null) stringResource(R.string.reconcile_invalid)
-                    else stringResource(R.string.reconcile_difference, money(difference, model.currencyCode(draft.account))),
-                    color = if (difference?.signum() == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(draft.original, key = { it.id }) { row ->
-                        Row(Modifier.fillMaxWidth().clickable { model.reconciliationToggle(row.id) }.padding(4.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = row.id in draft.selected, onCheckedChange = { model.reconciliationToggle(row.id) })
-                            Column(Modifier.weight(1f)) {
-                                Text(row.description)
-                                Text(OperationDates.display(row.date, LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.bodySmall)
-                            }
-                            Text(money(row.amount, model.currencyCode(row.account)))
-                        }
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = model::cancelReconciliation) { Text(stringResource(R.string.cancel)) }
-                    Button(onClick = { model.confirmReconciliation(locale) }, enabled = difference?.signum() == 0) {
-                        Text(stringResource(R.string.reconcile_confirm))
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

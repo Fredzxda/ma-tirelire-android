@@ -45,6 +45,10 @@ avec autorisation explicite d'implémentation. Cette référence s'applique aux
   Aucun paragraphe pédagogique permanent au-dessus de la liste. Les erreurs et
   critères effectivement actifs restent visibles ; ne pas les masquer en aide.
 
+La zone fixe reprend la palette Comptes : soldes sur vert #206859 avec texte
+blanc/pâle, menu bleu #142D36 et panneau #29434A, contrôles contrastés. Limiter
+ce thème à la zone fixe ; préserver le thème des cartes et dialogues et la hauteur.
+
 ## Portrait et paysage
 
 Portrait : compte et deux soldes côte à côte, menu de 48 dp environ, puis au plus

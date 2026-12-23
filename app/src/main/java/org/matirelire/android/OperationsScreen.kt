@@ -114,18 +114,20 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                 }
             }
         }) {
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
+        OperationsHeaderTheme {
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).testTag("operations-fixed-header")) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = Color.White) {
             if (landscape && LocalConfiguration.current.fontScale <= 1.3f) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     BalanceValue(R.string.balance, balance, Modifier.weight(1f), compact = true, currencyCode = model.currencyCode(account))
                     BalanceValue(R.string.cleared_balance, clearedBalance, Modifier.weight(1f), compact = true, currencyCode = model.currencyCode(account))
                     HeaderActions(onInfo = { closeMenu(); showInfo = true }, onNew = { closeMenu(); onNew() }, enabled = !model.isArchived(account))
                 }
             } else Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     HeaderActions(onInfo = { closeMenu(); showInfo = true }, onNew = { closeMenu(); onNew() }, enabled = !model.isArchived(account))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 6.dp)) {
@@ -242,6 +244,8 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
             }
         }
         HorizontalDivider()
+        }
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("operations-list"), state = listState,
             contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (visible.isEmpty()) item {
@@ -270,7 +274,7 @@ private fun HeaderActions(onInfo: () -> Unit, onNew: () -> Unit, enabled: Boolea
 @Composable
 private fun BalanceValue(label: Int, value: BigDecimal, modifier: Modifier, compact: Boolean = false, currencyCode: String = "EUR") {
     Column(modifier) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
         Text(money(value, currencyCode), style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold)
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconcile_advanced_title">Rapprochement avancé</string>
+    <string name="reconcile_advanced_help">Chercher propose jusqu’à 8 combinaisons supplémentaires parmi les écritures non sélectionnées du compte, aux dates incluses et selon le nombre choisi. Les pointages déjà sélectionnés restent la base. Recherche limitée à 128 candidats et 100 000 étapes ; une recherche interrompue ne prouve ni absence ni unicité. Une proposition reste provisoire : vérifiez les lignes avant confirmation. La référence facultative s’applique seulement aux nouvelles écritures pointées de ce compte ; une référence différente existante bloque la validation. Annuler ne modifie rien.</string>
+    <string name="reconcile_statement">Référence de relevé (facultative)</string>
+    <string name="reconcile_minimum">Nombre minimum ajouté</string>
+    <string name="reconcile_maximum">Nombre maximum ajouté</string>
+    <string name="reconcile_find">Chercher des combinaisons</string>
+    <string name="reconcile_too_many">Plus de 128 candidats : réduisez la période. Aucune recherche effectuée.</string>
+    <string name="reconcile_limited">Recherche limitée : résultats partiels, aucune conclusion d’absence ou d’unicité.</string>
+    <string name="reconcile_no_match">Aucune combinaison pour ces critères.</string>
+    <string name="reconcile_proposals">Propositions à vérifier — choisir remplit la sélection provisoire.</string>
+    <string name="reconcile_conflict">Validation refusée : données modifiées, compte archivé ou référence de relevé incompatible. Vérifiez la référence et recommencez si nécessaire.</string>
+    <string name="reconcile_review">Valider le rapprochement ?</string>
+    <string name="reconcile_review_detail">%1$d nouvelle(s) pointée(s), %2$d dépointée(s). Référence des nouvelles pointées : %3$s. Les récurrences pointées seront confirmées. Vérifiez la sélection avant de valider.</string>
+</resources>

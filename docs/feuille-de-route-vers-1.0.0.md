@@ -1,6 +1,6 @@
 # Feuille de route vers 1.0.0
 
-État au 23 décembre 2026 : 0.8.3-dev validée localement et sur ASUS (44 tests JVM, 4 tests appareil ciblés). Marquage et actions groupées livrés, avec corrections de saisie, Recherche, pointage et Informations des Réglages. Prochain lot proposé : rapprochement avancé en 0.8.4-dev. Voir [le périmètre et les limites de validation](marquage-actions-0.8.3.md).
+État au 23 décembre 2026 : 0.8.4-dev validée localement et sur ASUS (40 tests JVM, 4 parcours appareil ciblés). Rapprochement avancé, suggestions extensibles et en-tête Opérations harmonisé avec Comptes livrés. Voir [le périmètre et les limites](rapprochement-avance-0.8.4.md). Prochain lot proposé : soldes prévisionnels complets en 0.8.5-dev.
 **Découpage proposé : ordre et numéros ajustables, sans dates promises.**
 Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
@@ -35,7 +35,7 @@ non-régression et les validations finales de sécurité/récupération.
 | 0.8.1-dev | Rappels et alertes | Implémentés : opérations futures, échéances à confirmer, seuils par compte, notifications génériques et accès ciblé aux opérations. Correctifs de filtrage validés sur ASUS. Voir [le périmètre et les limites](rappels-alertes-0.8.1.md). |
 | 0.8.2-dev | Recherche avancée | Implémentée : dates personnalisées, montants signés, catégories/moyens exacts, chèques, relevés, états et ET/OU/NON-OU. Voir [le périmètre et les validations](recherche-avancee-0.8.2.md). |
 | 0.8.3-dev | Marquage et actions groupées | Marquage sauvegardé, sélection/inversion, navigation et actions sur les marques visibles avec confirmation. Voir [le périmètre et les corrections](marquage-actions-0.8.3.md). |
-| 0.8.4-dev | Rapprochement avancé | Assistance à la recherche d'écritures correspondant à un solde cible, critères de date/nombre et gestion des références de relevés ; jamais de rapprochement présenté comme certain sans validation. |
+| 0.8.4-dev | Rapprochement avancé | Implémenté : propositions par solde cible, critères dates/nombre, références et confirmation explicite ; recherche bornée et limites visibles. Voir [le périmètre et les validations](rapprochement-avance-0.8.4.md). |
 | 0.8.5-dev | Soldes prévisionnels complets | Solde aujourd'hui, à une date choisie, futur et minimum prévisionnel ; intégrer les écritures et séries, consolider les comptes choisis, distinguer prévision et réalisé. |
 | 0.8.6-dev | Statistiques et graphiques | Revenus/dépenses par période, catégorie, vendeur, moyen ou compte ; catégories hiérarchiques, dates de valeur, paramètres mémorisés ; exclure les virements internes des flux. |
 | 0.8.7-dev | Exports | Export des écritures et statistiques, formats régionaux et CSV ; export chiffré par défaut, CSV en clair seulement après avertissement confirmé à chaque export. |
@@ -93,7 +93,7 @@ Le portage vise la parité fonctionnelle avec cette référence, enrichie des d�
 
 Compléments Android demandés, distincts de la parité Palm : protection du coffre et reprise courte (décision du 9 décembre), sauvegardes chiffrées, import bancaire CSV puis OFX/QIF (présence historique non prouvée), widgets et rapports locaux. Les lots 0.8.8–0.8.15 les conservent. Les adaptations ou exclusions non explicitement confirmées restent ouvertes ; vérifier ligne par ligne avant 1.0.0, pas seulement le numéro du lot.
 
-État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) puis les trois tests ASUS de la suite Alerts ont réussi (version 0.8.1-fix3-dev, commit 323960d). Depuis cette base, 0.8.2 a livré la recherche avancée (37 JVM, 6 ASUS), puis 0.8.3 le marquage et les actions groupées (44 JVM, 4 ASUS ciblés). Le prochain lot fonctionnel proposé est 0.8.4 ; les résultats détaillés restent propres à chaque lot.
+État de développement : la base intégrée `1e255d1` correspond à 0.8.1-fix2-dev. Les deux tests ASUS de rappel/pointage du 21 décembre et la CI de cette base sont passés. Le correctif supplémentaire des occurrences récurrentes pointées du 22 décembre a passé la validation locale Alerts (30 JVM, build/lint) puis les trois tests ASUS de la suite Alerts ont réussi (version 0.8.1-fix3-dev, commit 323960d). Depuis cette base, 0.8.2 a livré la recherche avancée (37 JVM, 6 ASUS), puis 0.8.3 le marquage et les actions groupées (44 JVM, 4 ASUS ciblés). Le lot 0.8.4 ajoute le rapprochement avancé (40 JVM, 4 ASUS ciblés). Le prochain lot proposé est 0.8.5 ; les résultats détaillés restent propres à chaque lot.
 
 ## Critères de passage de la série 0.9 à 1.0.0
 

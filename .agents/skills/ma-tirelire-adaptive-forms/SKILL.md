@@ -59,6 +59,11 @@ Dans les Réglages aussi, les explications sous les boutons passent par Informat
 Garder visibles les valeurs courantes, les erreurs et les confirmations nécessaires.
 Les suggestions de saisie restent dans le formulaire défilant, sans recouvrir le
 clavier ni les champs suivants. Vérifier la saisie clavier ouvert en portrait/paysage.
+Depuis la 0.8.4, la bande est ancrée au champ actif et peut grandir au défilement
+jusqu’à la largeur utile du formulaire, puis rétrécir au retour. Réserver sa rangée
+sous les champs ; angles de 4 dp, cibles de 48 dp, texte complet défilant.
+Mesurer les positions et tailles non rognées des champs, même hors du viewport.
+
 
 
 Toute explication générale du fonctionnement appartient à un bouton Informations

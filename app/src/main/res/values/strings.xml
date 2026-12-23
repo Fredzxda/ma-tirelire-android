@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Marquage sauvegardé et actions groupées sur les opérations visibles, avec confirmation et virements liés préservés. Pointer une occurrence récurrente la confirme ; dépointer ne retire pas sa confirmation. Suggestions de saisie intégrées au formulaire, icônes de recherche et informations des réglages sur demande.</string>
-    <string name="release_notes_tests">Dans Fonctions, marquer, inverser et parcourir les marques visibles ; annuler puis confirmer une action groupée. Vérifier un virement, le pointage d’une récurrence et le maintien des autres occurrences. Continuer la saisie avec les suggestions et le clavier ouverts en portrait et paysage. Consulter Informations dans Réglages.</string>
+    <string name="release_notes_changes">Rapprochement avancé : propositions par solde cible, dates et nombre, sélection provisoire puis validation explicite et référence de relevé facultative. Suggestions de saisie rectangulaires avec bande extensible au défilement. En-tête Opérations harmonisé avec Comptes.</string>
+    <string name="release_notes_tests">Dans Fonctions, ouvrir le rapprochement, chercher une combinaison, vérifier la sélection puis annuler ou confirmer. Essayer une référence de relevé. En portrait et paysage, faire défiler les suggestions vers les deux côtés, poursuivre la saisie clavier ouvert et ouvrir la recherche sur le nouvel en-tête.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

@@ -158,7 +158,7 @@ internal fun AdvancedSearchDialog(model: DemoViewModel) {
 }
 
 @Composable
-private fun SearchDateField(label: Int, date: String, tag: String, onSelect: (String) -> Unit) {
+internal fun SearchDateField(label: Int, date: String, tag: String, onSelect: (String) -> Unit) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val title = stringResource(label)

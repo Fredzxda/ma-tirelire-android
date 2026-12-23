@@ -6,6 +6,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -15,14 +19,14 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun EntryParty(model: DemoViewModel, draft: EntryDraft, modifier: Modifier = Modifier) {
+    var anchor by remember { mutableStateOf(Rect.Zero) }
     var focused by remember { mutableStateOf(false) }
     var dismissed by remember { mutableStateOf(false) }
     val choices = PartySuggestions.find(model.transactions, draft)
     Column(modifier) {
         PinnedLabelField(draft.merchant, { dismissed = false; model.changeParty(it) }, stringResource(R.string.entry_merchant),
-            Modifier.fillMaxWidth().testTag("entry-merchant").onFocusChanged { focused = it.isFocused }, maxLength = 100)
-        if (focused && !dismissed && choices.isNotEmpty())
-            EntrySuggestionStrip(choices.mapIndexed { index, value -> value to "party-suggestion-$index" }, "party-suggestions") {
+            Modifier.fillMaxWidth().testTag("entry-merchant").onGloballyPositioned { anchor = Rect(it.positionInRoot(), it.size.toSize()) }.onFocusChanged { focused = it.isFocused }, maxLength = 100)
+        EntrySuggestions(focused && !dismissed, choices.mapIndexed { index, value -> value to "party-suggestion-$index" }, "party-suggestions", anchor) {
                 model.selectParty(choices[it]); dismissed = true
             }
     }
