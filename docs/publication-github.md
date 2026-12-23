@@ -3,9 +3,14 @@
 Dépôt créé pour le code source public :
 https://github.com/Fredzxda/ma-tirelire-android
 
-Branche de publication et de développement : `dev/android-port`.
+Branche unique de travail, de développement et de publication : `dev/android-port`.
+Depuis le 23 décembre 2026, tous les correctifs et toutes les versions de développement
+sont commis directement sur cette branche et poussés sur elle seule, sans branche
+par lot. Vérifier la branche et le statut avant modification ; conserver les règles
+de validation ciblée. Un nouveau fil Codex par version peut repartir du même dépôt
+et de la même branche, sans reprendre les conversations anciennes.
 Aucune création ni modification de `main`, aucun tag ni release stable dans
-cette première publication. La version applicative reste 0.7.4-dev.
+cette première publication. La version applicative était alors 0.7.4-dev.
 
 ## Historique et confidentialité des e-mails
 
@@ -26,10 +31,13 @@ donc désigner l'historique local d'origine ; sur GitHub, retrouver le commit pa
 son message et sa version. Les commits ajoutés après cette préparation ont
 directement un e-mail noreply.
 
-Les anciennes branches locales n'ont pas été réécrites ni supprimées. Elles
-restent une sauvegarde de l'historique d'origine et ne doivent pas être poussées
-avec `--all` : leur métadonnée d'e-mail est encore privée. Continuer le travail
-sur `dev/android-port`, avec l'e-mail noreply configuré seulement pour ce dépôt.
+Les anciennes branches locales dont les SHA divergent ont un contenu de commits
+équivalent dans l'historique public. Leurs références d'origine sont conservées
+localement sous `refs/archive/ma-tirelire/`, hors des branches de travail. Ne jamais
+publier ces références (métadonnées d'e-mail privées), ni pousser avec `--all` ou
+`--mirror`. Continuer exclusivement sur `dev/android-port` avec l'identité noreply.
+La suppression d'une branche obsolète exige que ses commits soient accessibles
+sur cette branche unique ou préservés dans une référence d'archive locale.
 
 ## Contenu contrôlé
 

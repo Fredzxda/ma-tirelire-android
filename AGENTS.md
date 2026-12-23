@@ -7,7 +7,7 @@
 - Limiter l'exploration, les relances et le contexte aux besoins de la tâche. Pas de sous-agent par défaut ; déléguer seulement si le gain justifie son coût.
 
 ## Livraison et sécurité
-- Partir de `dev/android-port` sur une branche dédiée. Suivre `docs/publication-github.md`. Préserver les modifications préexistantes, utiliser une identité Git noreply, ne pas pousser --all.
+- Travailler directement et exclusivement sur `dev/android-port`, unique branche de développement et de publication. Ne pas créer de branche par version ou correctif. Vérifier la branche, le statut et les modifications préexistantes ; suivre `docs/publication-github.md`, utiliser une identité Git noreply et ne pousser que `dev/android-port`.
 - Versions : X.Y.Z-dev ou X.Y.Z-fixN-dev. Main, fusion, tag ou publication stable uniquement sur demande explicite.
 - Actualiser les notes de version FR/EN (release_notes_changes et release_notes_tests) lors de chaque nouvelle version.
 - Avant commit, sélectionner les fichiers concernés, vérifier l'index et exécuter `python tools/check-staged.py`. Ne jamais inclure secrets, artefacts ou données locales ; le contrôle est heuristique.
