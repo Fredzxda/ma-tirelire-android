@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version de développement validée sur ASUS : 0.8.6-dev.** Le projet est en développement ; la parité
+**Version de développement : 0.8.6-fix1-dev.** Compilation, lint et 73 tests JVM ciblés réussis ; installation et essais ASUS en attente de connexion. La dernière version validée sur ASUS reste 0.8.6-dev. Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 
@@ -32,7 +32,8 @@ Android 12 minimum, téléphone et tablette, portrait/paysage, français et angl
 - Modèles de saisie et macros locales ; rappels configurables, seuils par compte et accès ciblé aux opérations après déverrouillage.
 - Recherche avancée, marquage et actions groupées ; rapprochement avancé par combinaisons bornées.
 - Soldes prévisionnels : aujourd’hui, date choisie et minimum quotidien, comptes et états sélectionnés.
-- Statistiques et graphiques par période, catégorie, tiers, moyen ou compte ; ventilations, dates de valeur et paramètres mémorisés dans le coffre.
+- Statistiques par période, catégorie, tiers, moyen ou compte : camemberts, barres divergentes, tableaux, branches dépliables et tris ; filtres et paramètres mémorisés.
+- Interface harmonisée, navigation dédiée aux statistiques, Réglages regroupés et suggestions de saisie contrastées ; projection des comptes à une date mémorisée, fin du mois par défaut.
 
 L'application ne demande pas d'accès réseau. Les données financières ne sont pas
 envoyées à un serveur. Une sauvegarde reste un fichier chiffré que l'utilisateur
@@ -52,6 +53,7 @@ validation transversale font partie des lots restants avant 1.0.0.
 - [Modèle visuel de la vue Opérations](docs/design/operations-proposition.md)
 - [Validation et limites des rappels](docs/rappels-alertes-0.8.1.md)
 - [Statistiques et graphiques : règles, préférences et validation](docs/statistiques-graphiques-0.8.6.md)
+- [Harmonisation visuelle validée : décisions et limites de livraison](docs/design/harmonisation-0.8.6-fix1.md)
 
 La connexion bancaire directe et iOS sont des chantiers ultérieurs distincts.
 Les numéros de versions de la feuille de route sont un découpage proposé,

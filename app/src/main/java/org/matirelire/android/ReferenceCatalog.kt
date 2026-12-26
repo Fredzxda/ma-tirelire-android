@@ -84,6 +84,7 @@ internal fun DemoViewModel.saveReference(category: Boolean, old: String, name: S
     if (runCatching { ReferenceCatalog.validate(metadata, if (category) nextNames else categories,
             if (category) payments else nextNames, openings.indices, transfer) }.isFailure) return false
     rewriteReference(category, old, next)
+    rewriteStatisticsReference(category, old, next)
     names[names.indexOf(old)] = next
     if (!category) {
         renameTransferPayment(old, next)
@@ -107,6 +108,7 @@ internal fun DemoViewModel.removeReference(category: Boolean, name: String, repl
     val parent = metadata.remove(ReferenceCatalog.key(category, name))?.parent
     if (category) metadata.replaceAll { _, value -> if (value.parent == name) value.copy(parent = parent) else value }
     if (replacement != null) rewriteReference(category, name, replacement)
+    rewriteStatisticsReference(category, name, replacement)
     names.remove(name)
     if (!category) {
         // Existing replacement rules win; otherwise carry each direction over.

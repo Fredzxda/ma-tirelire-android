@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Statistiques et graphiques depuis Comptes : revenus et dépenses par période, catégorie, tiers, moyen ou compte. Catégories hiérarchiques et ventilations, dates de valeur, intervalles et lignes à zéro. Paramètres mémorisables dans le coffre et les sauvegardes chiffrées. Les virements internes et les prévisions futures non confirmées restent exclus.</string>
-    <string name="release_notes_tests">Dans Comptes, ouvrir Statistiques et graphiques. Comparer les totaux des catégories ventilées, tiers et moyens, changer la période et les dates de valeur. Essayer portrait, paysage et grand texte. Mémoriser les paramètres, fermer et rouvrir ; vérifier les mêmes choix après déverrouillage.</string>
+    <string name="release_notes_changes">Interface harmonisée : navigation dédiée aux statistiques, camemberts, barres divergentes, tableaux, catégories dépliables et tris. Comptes avec icônes et total projeté à une date mémorisée (fin du mois par défaut). Réglages regroupés, suggestions de saisie plus contrastées et barre de notifications lisible.</string>
+    <string name="release_notes_tests">Comparer dépenses, revenus et net dans Statistiques ; déplier les catégories et changer le tri. Dans Comptes, choisir une date de projection puis rouvrir le coffre. Essayer les Réglages, la saisie et la recherche en portrait, paysage et grand texte. Vérifier la lisibilité de l’heure et des notifications Android.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

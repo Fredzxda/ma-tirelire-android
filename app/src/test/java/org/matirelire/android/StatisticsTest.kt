@@ -116,6 +116,83 @@ class StatisticsTest {
             calculate(data(), p.copy(until = from.plusDays(3661).toString())).issue)
     }
 
+    @Test fun categoryShareAndExactFiltersStayConsistentAcrossAllGroups() {
+        val split = row().copy(merchant = "Shop", marked = true, splits = listOf(
+            OperationSplit("Groceries", "", "7.00".toBigDecimal()), OperationSplit("Salary", "", "3.00".toBigDecimal())))
+        val data = data(listOf(split, row(2, "-100").copy(merchant = "shop", marked = true)))
+        val p = preferences().copy(category = "Food", descendants = true, payment = "Card", party = "Shop", markedOnly = true)
+        for (group in StatisticsGroup.entries) amount("7", calculate(data, p.copy(group = group)).expense)
+        amount("0", calculate(data, p.copy(descendants = false)).expense)
+        amount("0", calculate(data, p.copy(payment = "Cash")).expense)
+        amount("0", calculate(data(listOf(split.copy(marked = false))), p).expense)
+        val fx = data(listOf(split.copy(account = 1))).copy(accountCurrencies = listOf("EUR", "USD"),
+            localRates = mapOf("USD" to "0.5"))
+        for (group in StatisticsGroup.entries)
+            amount("3.50", calculate(fx, p.copy(accounts = setOf(0, 1), group = group)).expense)
+    }
+
+    @Test fun biweekUsesFourteenDaysAndFixedMondayAnchor() {
+        val data = data(listOf(row(1, "-1", "1970-01-05"), row(2, "-2", "1970-01-18"), row(3, "-4", "1970-01-19")))
+        val p = preferences().copy(from = "1970-01-05", until = "1970-02-01",
+            group = StatisticsGroup.PERIOD, interval = StatisticsInterval.BIWEEK)
+        val result = calculate(data, p)
+        assertEquals(listOf("1970-01-05", "1970-01-19"), result.rows.map { it.key })
+        amount("3", result.rows[0].expense); amount("4", result.rows[1].expense)
+    }
+
+    @Test fun presentationKeepsParentsStableAndDirectChildrenDoNotDoubleCountRoots() {
+        val data = data(listOf(row(1, "-10"), row(2, "-7").copy(category = "Groceries"), row(3, "30").copy(category = "Salary")))
+        val p = preferences()
+        val calculated = calculate(data)
+        val roots = StatisticsPresentation.roots(data, calculated, p)
+        assertEquals(listOf("category:Food", "category:Salary"), roots.map { it.key })
+        amount("17", roots[0].expense)
+        val expanded = StatisticsPresentation.tree(data, calculated, p, setOf("category:Food"))
+        assertEquals(listOf("category:Food", "direct:Food", "category:Groceries", "category:Salary"), expanded.map { it.key })
+        assertEquals(roots[0], expanded[0])
+        assertTrue(expanded[1].isDirect)
+        assertEquals("category:Food", expanded[1].parent)
+        assertEquals(1, expanded[1].depth)
+        amount("17", expanded.filter { it.parent == "category:Food" }.fold(BigDecimal.ZERO) { sum, it -> sum + it.expense })
+        amount("30", roots[1].metricValue(StatisticsMetric.NET))
+        amount("-17", roots[0].net)
+        val byNet = StatisticsPresentation.roots(data, calculated, p.copy(sort = StatisticsSort.NET))
+        assertEquals(listOf("Salary", "Food"), byNet.map { it.label })
+        val ascending = StatisticsPresentation.roots(data, calculated, p.copy(sort = StatisticsSort.NET, ascending = true))
+        assertEquals(listOf("Food", "Salary"), ascending.map { it.label })
+    }
+
+    @Test fun nestedBranchesAndFlatSortUseSignedAmountsAndUniqueKeys() {
+        val data = data(listOf(row(1, "-2").copy(category = "Leaf"), row(2, "-5").copy(category = "Groceries"),
+            row(3, "-1").copy(category = "direct:Food"))).copy(
+            referenceOptions = mapOf(ReferenceCatalog.key(true, "Groceries") to ReferenceOptions(parent = "Food"),
+                ReferenceCatalog.key(true, "Leaf") to ReferenceOptions(parent = "Groceries")))
+        val calculated = calculate(data)
+        val rows = StatisticsPresentation.tree(data, calculated, preferences(), setOf("category:Food", "category:Groceries"))
+        assertEquals(rows.size, rows.map { it.key }.distinct().size)
+        assertEquals(2, rows.single { it.key == "category:Leaf" }.depth)
+        amount("7", rows.single { it.key == "category:Food" }.expense)
+        val flat = StatisticsResult("EUR", rows = listOf(
+            StatisticsRow("a", BigDecimal.ZERO, "20".toBigDecimal()),
+            StatisticsRow("b", "5".toBigDecimal(), BigDecimal.ZERO),
+            StatisticsRow("c", BigDecimal.ZERO, "1".toBigDecimal())))
+        val p = preferences().copy(group = StatisticsGroup.PAYMENT, sort = StatisticsSort.NET)
+        assertEquals(listOf("b", "c", "a"), StatisticsPresentation.roots(data, flat, p).map { it.key })
+        assertEquals(listOf("a", "c", "b"), StatisticsPresentation.roots(data, flat, p.copy(ascending = true)).map { it.key })
+        assertEquals(listOf("a", "b", "c"), StatisticsPresentation.roots(data, flat,
+            p.copy(sort = StatisticsSort.NAME, ascending = true)).map { it.key })
+    }
+
+    @Test fun accountPresentationUsesNamesForAlphabeticSortAndKeepsIndexKeys() {
+        val data = data(listOf(row(1, "-10"), row(2, "-5", account = 1))).copy(accountNames = listOf("Z account", "A account"))
+        val p = preferences().copy(group = StatisticsGroup.ACCOUNT, accounts = setOf(0, 1),
+            sort = StatisticsSort.NAME, ascending = true)
+        val presented = StatisticsPresentation.roots(data, calculate(data, p), p)
+        assertEquals(listOf("A account", "Z account"), presented.map { it.label })
+        assertEquals(listOf("1", "0"), presented.map { it.key })
+        amount("5", presented.first().expense)
+    }
+
     @Test fun reportingPerimeterExcludesLinkedPairsAndFutureUnconfirmedOnly() {
         val model = DemoViewModel()
         val today = LocalDate.of(2026, 12, 23)

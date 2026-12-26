@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="statistics_title">Statistiques et graphiques</string>
+    <string name="statistics_title">Statistiques</string>
     <string name="statistics_group">Regrouper par</string>
     <string name="statistics_period">Période</string>
     <string name="statistics_interval">Intervalle</string>
@@ -25,5 +25,20 @@
     <string name="statistics_empty">Aucun flux pour ces critères.</string>
     <string name="statistics_no_party">Sans tiers</string>
     <string name="statistics_invalid_period">Choisir une période valide, de dix ans maximum.</string>
-    <string name="statistics_information">Les dates de début et de fin sont incluses. Les dates de valeur remplacent celles des opérations lorsqu’elles sont renseignées. Les virements internes liés et les occurrences futures non confirmées sont exclus. Un virement externe sans lien reste inclus. Aucune prévision supplémentaire n’est générée.\n\nLes ventilations suivent leurs catégories ; les regroupements par tiers, moyen ou compte comptent chaque opération une seule fois. La profondeur regroupe les sous-catégories sous leur parent. Les semaines commencent le lundi ; le premier et le dernier intervalle peuvent être partiels.\n\nUn seul compte utilise sa devise ; plusieurs comptes sont convertis en EUR aux taux locaux actuels, avec arrondi par opération. Un taux manquant empêche le calcul. Les soldes initiaux ne sont pas des revenus. Les deux barres représentent les revenus et les dépenses, sur une même échelle pour toutes les lignes.\n\nLes lignes à zéro incluent les catégories, moyens, comptes sélectionnés, intervalles ou tiers connus des comptes sélectionnés. Mémoriser conserve les comptes, dates et options dans le coffre et les sauvegardes chiffrées. Sans cette action, les changements restent temporaires.</string>
+    <string name="statistics_information">Les dates de début et de fin sont incluses. Les dates de valeur remplacent celles des opérations lorsqu’elles sont renseignées. Les virements internes liés et les occurrences futures non confirmées sont exclus. Un virement externe sans lien reste inclus. Aucune prévision supplémentaire n’est générée.\n\nLes ventilations suivent leurs catégories ; les regroupements par tiers, moyen ou compte comptent chaque opération une seule fois. Toucher la flèche d’une catégorie déplie ses sous-catégories. Le montant du parent inclut toujours ses descendants, une seule fois. Les semaines commencent le lundi ; le premier et le dernier intervalle peuvent être partiels.\n\nUn seul compte utilise sa devise ; plusieurs comptes sont convertis en EUR aux taux locaux actuels, avec arrondi par opération. Un taux manquant empêche le calcul. Les soldes initiaux ne sont pas des revenus. Les onglets proposent un camembert, des barres ou un tableau. Le net conserve son signe et utilise des barres divergentes ou le tableau ; le camembert est réservé aux revenus et aux dépenses. Les pourcentages de la légende utilisent le total des racines, sans ajouter les descendants.\n\nLes lignes à zéro incluent les catégories, moyens, comptes sélectionnés, intervalles ou tiers connus des comptes sélectionnés. Mémoriser conserve les comptes, dates et options dans le coffre et les sauvegardes chiffrées. Sans cette action, les changements restent temporaires.</string>
+    <string name="statistics_accounts_count">%1$d comptes</string>
+    <string name="statistics_filters">Filtres</string>
+    <string name="statistics_apply">Appliquer</string>
+    <string name="statistics_pie">Camembert</string>
+    <string name="statistics_bars">Barres</string>
+    <string name="statistics_table">Tableau</string>
+    <string name="statistics_expenses_label">Dépenses</string>
+    <string name="statistics_income_label">Revenus</string>
+    <string name="statistics_net_label">Net</string>
+    <string name="statistics_sort_name">Nom</string>
+    <string name="statistics_descendants">Inclure les sous-catégories</string>
+    <string name="statistics_marked">Opérations marquées seulement</string>
+    <string name="statistics_chart_accessible">Répartition ; montants et pourcentages dans la légende sélectionnable</string>
+    <string name="statistics_direct">Opérations directes</string>
+    <string name="statistics_biweek">Deux semaines (14 jours)</string>
 </resources>

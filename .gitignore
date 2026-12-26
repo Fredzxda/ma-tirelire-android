@@ -20,3 +20,4 @@ gradle/gradle-daemon-jvm.properties
 
 # Local tooling cache
 __pycache__/
+.pr-work/

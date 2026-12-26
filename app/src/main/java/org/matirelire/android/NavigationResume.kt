@@ -13,7 +13,7 @@ internal class NavigationResume {
         var bytes: ByteArray? = null
         try {
             val scroll = model.operationsScrollPosition?.invoke() ?: model.pendingOperationsScroll ?: (0 to 0)
-            val payload = JSONObject().put("version", 1).put("account", model.account.intValue)
+            val payload = JSONObject().put("version", 2).put("account", model.account.intValue)
                 .put("destination", model.destination.intValue).put("month", model.accountPeriod.month.toString())
                 .put("scope", model.accountPeriod.scope.name).put("current", model.accountPeriod.followsCurrent)
                 .put("from", model.accountPeriod.from?.toString()).put("until", model.accountPeriod.until?.toString())
@@ -34,9 +34,10 @@ internal class NavigationResume {
             try {
                 if (bytes != null && bytes.size in 1..8192) {
                     val state = JSONObject(bytes.toString(Charsets.UTF_8))
-                    require(state.getInt("version") == 1)
-                    val selected = state.getInt("account"); val screen = state.getInt("destination")
-                    require(selected in model.openings.indices && screen in 0..2)
+                    val version = state.getInt("version"); require(version in 1..2)
+                    val selected = state.getInt("account"); val savedScreen = state.getInt("destination")
+                    require(selected in model.openings.indices && savedScreen in 0..(if (version == 1) 2 else 3))
+                    val screen = if (version == 1 && savedScreen == 2) 3 else savedScreen
                     val month = YearMonth.parse(state.getString("month")); require(month.year in 1..9999)
                     val period = AccountPeriod(month, PeriodScope.valueOf(state.getString("scope")), state.getBoolean("current"),
                         state.optString("from").takeIf { it.isNotEmpty() }?.let(java.time.LocalDate::parse),
@@ -56,7 +57,8 @@ internal class NavigationResume {
             finally { bytes?.fill(0) }
         }
         model.account.intValue = (model.draft?.account ?: account).takeIf { it in model.openings.indices } ?: 0
-        model.destination.intValue = destination.takeIf { it in 0..2 } ?: 0
+        model.destination.intValue = destination.takeIf { it in 0..3 } ?: 0
+        if (model.destination.intValue == 2) model.openStatistics()
     }
     fun reset(put: (ByteArray) -> Unit) {
         fallback = null; failedWrite = true

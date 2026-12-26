@@ -37,7 +37,7 @@ internal fun EntryHelp(draft: EntryDraft, linked: Boolean) {
     var open by remember { mutableStateOf(false) }
     val informationLabel = stringResource(R.string.entry_information_title)
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("entry-information").semantics { contentDescription = informationLabel }) {
-        Text("ⓘ", modifier = Modifier, style = MaterialTheme.typography.titleLarge)
+        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_ui_info), null)
     }
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.entry_information_title)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()).testTag("entry-information-content"), verticalArrangement = Arrangement.spacedBy(12.dp)) {

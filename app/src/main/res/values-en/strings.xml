@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Statistics and charts from Accounts: income and expenses by period, category, party, payment method or account. Hierarchical categories and splits, value dates, intervals and zero rows. Settings can be remembered in the encrypted vault and backups. Internal transfers and unconfirmed future forecasts remain excluded.</string>
-    <string name="release_notes_tests">From Accounts, open Statistics and charts. Compare totals for split categories, parties and payment methods, then change the period and value dates. Try portrait, landscape and large text. Remember settings, close and reopen; check the same choices after unlocking.</string>
+    <string name="release_notes_changes">Unified interface: dedicated statistics navigation, pie charts, diverging bars, tables, expandable categories and sorting. Accounts have icons and a projected total at a remembered date (month end by default). Grouped settings, higher contrast input suggestions and legible Android status icons.</string>
+    <string name="release_notes_tests">Compare expenses, income and net in Statistics; expand categories and change sorting. In Accounts, choose a projection date then reopen the vault. Try settings, entry and search in portrait, landscape and large text. Check the visibility of Android time and notification icons.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

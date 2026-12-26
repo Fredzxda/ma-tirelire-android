@@ -121,6 +121,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
             if (landscape && LocalConfiguration.current.fontScale <= 1.3f) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_ui_bank), null, modifier = Modifier.size(24.dp))
                     Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     BalanceValue(R.string.balance, balance, Modifier.weight(1f), compact = true, currencyCode = model.currencyCode(account))
                     BalanceValue(R.string.cleared_balance, clearedBalance, Modifier.weight(1f), compact = true, currencyCode = model.currencyCode(account))
@@ -128,6 +129,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                 }
             } else Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_ui_bank), null, modifier = Modifier.size(24.dp))
                     Text(names[account] + if (model.isArchived(account)) " · " + stringResource(R.string.account_archived_badge) else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     HeaderActions(onInfo = { closeMenu(); showInfo = true }, onNew = { closeMenu(); onNew() }, enabled = !model.isArchived(account))
                 }
@@ -267,9 +269,9 @@ private fun HeaderActions(onInfo: () -> Unit, onNew: () -> Unit, enabled: Boolea
     Row(verticalAlignment = Alignment.CenterVertically) {
         val info = stringResource(R.string.balance_info)
         val add = stringResource(R.string.enter_transaction)
-        IconButton(onClick = onInfo, modifier = Modifier.testTag("operations-info").semantics { contentDescription = info }) { Text("ⓘ") }
+        IconButton(onClick = onInfo, modifier = Modifier.testTag("operations-info").semantics { contentDescription = info }) { Icon(painterResource(R.drawable.ic_ui_info), null) }
         FilledIconButton(onClick = onNew, enabled = enabled, modifier = Modifier.testTag("operations-add").semantics { contentDescription = add }) {
-            Text("+", style = MaterialTheme.typography.headlineSmall)
+            Icon(painterResource(R.drawable.ic_ui_plus), null)
         }
     }
 }
@@ -293,7 +295,9 @@ internal fun orderResource(order: TransactionOrder): Int = when (order) {
 @Composable
 private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEdit: () -> Unit, onToggle: () -> Unit, currencyCode: String = "EUR", editable: Boolean = true, pointingEnabled: Boolean = true, model: DemoViewModel) {
     val markLabel = stringResource(R.string.batch_mark)
-    Card(enabled = editable, onClick = onEdit, modifier = Modifier.fillMaxWidth().testTag("operation-${row.id}")) {
+    Card(enabled = editable, onClick = onEdit, modifier = Modifier.fillMaxWidth().testTag("operation-${row.id}"),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -328,8 +332,8 @@ private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEd
                 Row(Modifier.heightIn(min = 48.dp).testTag("pointing-${row.id}")
                     .toggleable(enabled = pointingEnabled, value = row.cleared, role = Role.Checkbox, onValueChange = { onToggle() }),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (row.cleared) R.string.marked else R.string.unmarked), style = MaterialTheme.typography.labelMedium)
                     Checkbox(enabled = pointingEnabled, checked = row.cleared, onCheckedChange = null)
+                    Text(stringResource(if (row.cleared) R.string.marked else R.string.unmarked), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

@@ -32,10 +32,19 @@
         'Reconciliation' { $units = @('ReconciliationSearchTest','ReconciliationTest','PointingTest','BankDetailsTest','SnapshotCodecTest','DescriptionSuggestionsTest','MerchantTest'); $devices = @('Release084DeviceTest') }
         'ForecastBalances' { $units = @('ForecastBalancesTest','AnticipationTest','UpcomingOccurrencesTest','CurrenciesTest'); $devices = @('ForecastBalancesDeviceTest') }
         'Statistics' { $units = @('StatisticsTest','StatisticsPreferencesTest','SnapshotCodecTest','AnticipationTest'); $devices = @('StatisticsDeviceTest') }
+        'VisualRefresh' { $units = @('StatisticsTest','StatisticsPreferencesTest','AccountProjectionTest','ForecastBalancesTest','NavigationResumeTest','VisualRefreshTest','SnapshotCodecTest','ReferenceCatalogTest','AnticipationTest'); $devices = @(
+            'StatisticsDeviceTest','VisualRefreshDeviceTest',
+            'Release084DeviceTest#fixedSuggestionsPortrait','Release084DeviceTest#fixedSuggestionsLandscape',
+            'OperationsUiDeviceTest#inlineSearchCombinesWithPeriodAndClosingPreservesCriteria',
+            'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry',
+            'OperationsUiDeviceTest#blankOutsideTapDismissesWithoutClearingQuery',
+            'EntryLayoutDeviceTest#portraitCompanionFieldsKeepMostWidthForAmountAndDescription',
+            'EntryLayoutDeviceTest#landscapeCompanionFieldsAndLastActionRemainReachable',
+            'EntryLayoutDeviceTest#enlargedTextStacksSelectorsAndStillReachesFinalAction') }
         'Suggestions' { $units = @('DescriptionSuggestionsTest','MerchantTest'); $devices = @('Release084DeviceTest#fixedSuggestionsPortrait','Release084DeviceTest#fixedSuggestionsLandscape') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('StatisticsDeviceTest','ForecastBalancesDeviceTest','Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, AdvancedSearch, BatchActions, Reconciliation, ForecastBalances, Statistics, Suggestions, Storage ou Full. Aucun test lance.' }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('VisualRefreshDeviceTest','StatisticsDeviceTest','ForecastBalancesDeviceTest','Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
+        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, AdvancedSearch, BatchActions, Reconciliation, ForecastBalances, Statistics, VisualRefresh, Suggestions, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

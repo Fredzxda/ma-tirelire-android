@@ -8,15 +8,34 @@ import org.junit.Test
 
 class StatisticsPreferencesTest {
     private val preferences = StatisticsPreferences(setOf(0, 2), "2026-01-01", "2026-12-31",
-        StatisticsGroup.PERIOD, StatisticsInterval.QUARTER, true, 2, true)
+        StatisticsGroup.PERIOD, StatisticsInterval.QUARTER, true, 2, true,
+        metric = StatisticsMetric.NET, view = StatisticsView.TABLE, sort = StatisticsSort.INCOME,
+        ascending = true, category = "Food", descendants = false, payment = "Card", party = "Synthetic", markedOnly = true)
     private fun ledger() = LedgerData(emptyList(), listOf("Food"), listOf("Card"),
         List(3) { BigDecimal("0.00") }, null, accountNames = listOf("A", "B", "C"))
 
     @Test fun encryptedSnapshotPayloadRoundTripsAllPreferences() {
         val data = ledger().copy(statisticsPreferences = preferences)
         val bytes = SnapshotCodec.encode(data)
-        assertEquals(25, JSONObject(String(bytes, Charsets.UTF_8)).getInt("schema"))
+        assertEquals(26, JSONObject(String(bytes, Charsets.UTF_8)).getInt("schema"))
         assertEquals(data, SnapshotCodec.decode(bytes))
+    }
+
+    @Test fun legacyPreferencesDefaultNewOptionalFieldsAndRejectMalformedOnes() {
+        val json = StatisticsPreferencesCodec.encode(preferences)
+        listOf("metric", "view", "sort", "ascending", "category", "descendants", "payment", "party", "markedOnly").forEach { json.remove(it) }
+        val decoded = StatisticsPreferencesCodec.decode(json, 0..2)
+        assertEquals(StatisticsMetric.EXPENSE, decoded.metric)
+        assertEquals(StatisticsView.PIE, decoded.view)
+        assertEquals(StatisticsSort.EXPENSE, decoded.sort)
+        assertFalse(decoded.ascending); assertTrue(decoded.descendants); assertFalse(decoded.markedOnly)
+        assertEquals("", decoded.category); assertEquals("", decoded.payment); assertEquals("", decoded.party)
+        for ((key, invalid) in listOf("metric" to "BAD", "view" to 3, "sort" to "BAD",
+            "ascending" to "true", "descendants" to 1, "markedOnly" to "false",
+            "category" to 1, "payment" to JSONObject.NULL, "party" to "x".repeat(101))) {
+            val corrupted = JSONObject(json.toString()).put(key, invalid)
+            assertTrue(key, runCatching { StatisticsPreferencesCodec.decode(corrupted, 0..2) }.isFailure)
+        }
     }
 
     @Test fun olderSnapshotsKeepDefaultAbsenceOfPreferences() {

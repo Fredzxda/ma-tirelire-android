@@ -1,0 +1,24 @@
+<resources>
+    <string name="visual_statistics_nav">Statistics</string>
+    <string name="visual_back">Back</string>
+    <string name="visual_add">Add</string>
+    <string name="visual_usage">USAGE</string>
+    <string name="visual_vault">VAULT</string>
+    <string name="visual_references">Reference data</string>
+    <string name="visual_references_detail">Categories, payments, currencies, cheque books</string>
+    <string name="visual_planning">Forecasts and reminders</string>
+    <string name="visual_planning_detail">Series, anticipation and alerts</string>
+    <string name="visual_value_dates">Value dates</string>
+    <string name="visual_value_dates_detail">Rules and calendar</string>
+    <string name="visual_display">Display</string>
+    <string name="visual_display_detail">Order and category icons</string>
+    <string name="visual_security">Security</string>
+    <string name="visual_security_detail">Protection and locking</string>
+    <string name="visual_backups">Backups</string>
+    <string name="visual_backups_detail">Encrypted archives and restoration</string>
+    <string name="visual_maintenance">Maintenance</string>
+    <string name="visual_maintenance_detail">Date normalization</string>
+    <string name="visual_about">About</string>
+    <string name="visual_about_detail">Version, changes and licences</string>
+    <string name="visual_version">Ma Tirelire · %1$s</string>
+</resources>

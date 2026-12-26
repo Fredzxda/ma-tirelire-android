@@ -1,0 +1,24 @@
+<resources>
+    <string name="visual_statistics_nav">Statistiques</string>
+    <string name="visual_back">Retour</string>
+    <string name="visual_add">Ajouter</string>
+    <string name="visual_usage">UTILISATION</string>
+    <string name="visual_vault">COFFRE</string>
+    <string name="visual_references">Référentiels</string>
+    <string name="visual_references_detail">Catégories, moyens, devises, chéquiers</string>
+    <string name="visual_planning">Prévisions et rappels</string>
+    <string name="visual_planning_detail">Séries, anticipation et alertes</string>
+    <string name="visual_value_dates">Dates de valeur</string>
+    <string name="visual_value_dates_detail">Règles et calendrier</string>
+    <string name="visual_display">Affichage</string>
+    <string name="visual_display_detail">Tri et icônes de catégories</string>
+    <string name="visual_security">Sécurité</string>
+    <string name="visual_security_detail">Protection et verrouillage</string>
+    <string name="visual_backups">Sauvegardes</string>
+    <string name="visual_backups_detail">Archives chiffrées et restauration</string>
+    <string name="visual_maintenance">Maintenance</string>
+    <string name="visual_maintenance_detail">Normalisation des dates</string>
+    <string name="visual_about">À propos</string>
+    <string name="visual_about_detail">Version, nouveautés et licences</string>
+    <string name="visual_version">Ma Tirelire · %1$s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_projection_title">Forecast balance date</string>
+    <string name="account_projection_at">Forecast on %1$s</string>
+    <string name="account_projection_default">Return to month end</string>
+    <string name="account_balances_information">Total adds opening balances and recorded entries of active accounts, including already generated forecasts. Cleared includes cleared entries only.\n\nProjected calculates the balance at the displayed date, including recurring due dates, without creating or changing entries. Month end is the default; tap its date to choose and remember it in the vault and backups. A past date or a date more than ten years ahead must be replaced.\n\nConsolidation uses current local rates to EUR. A missing rate or date prevents the relevant calculation.</string>
+</resources>

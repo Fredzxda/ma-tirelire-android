@@ -58,6 +58,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureSystemBars()
         reminderTarget = restoreReminderTarget(ReminderDelivery.openTarget(intent),
             savedInstanceState?.getString("reminderIntent"), savedInstanceState?.getString("reminderTarget"), savedInstanceState != null)
         reminderVisit = savedInstanceState?.getInt("reminderVisit") ?: 0
@@ -65,19 +66,12 @@ class MainActivity : FragmentActivity() {
         vault = ViewModelProvider(this)[VaultController::class.java]
         vault.bindModel(ViewModelProvider(this)[DemoViewModel::class.java])
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF206859),
-                    secondary = Color(0xFF526866),
-                    background = Color(0xFFF7F7F0),
-                    surface = Color(0xFFFEFEF9),
-                    primaryContainer = Color(0xFFDAEBDF),
-                    onPrimaryContainer = Color(0xFF163B32),
-                ),
-            ) {
-                VaultGate(vault, this@MainActivity) { DemoApp(vault, this@MainActivity, reminderTarget, reminderVisit) {
-                    reminderTarget = null
-                } }
+            AppTheme {
+                SystemBarFrame {
+                    VaultGate(vault, this@MainActivity) { DemoApp(vault, this@MainActivity, reminderTarget, reminderVisit) {
+                        reminderTarget = null
+                    } }
+                }
             }
         }
     }
@@ -178,6 +172,15 @@ class DemoViewModel : ViewModel() {
     internal var advancedSearchDraft by mutableStateOf<AdvancedSearchDraft?>(null)
     internal var forecastDraft by mutableStateOf<ForecastDraft?>(null)
     internal var statisticsDraft by mutableStateOf<StatisticsPreferences?>(null)
+    internal var statisticsExpanded by mutableStateOf<Set<String>>(emptySet())
+    internal var statisticsSelectedKey by mutableStateOf<String?>(null)
+    internal var settingsSection by mutableStateOf<SettingsSection?>(null)
+    internal var accountProjectionDate by mutableStateOf<String?>(null)
+        private set
+    internal fun setAccountProjectionDate(value: String?) {
+        require(value == null || OperationDates.parse(value) != null)
+        accountProjectionDate = value; onChange?.invoke()
+    }
     internal var statisticsPreferences by mutableStateOf<StatisticsPreferences?>(null)
         private set
     internal fun openStatistics() {
@@ -185,6 +188,21 @@ class DemoViewModel : ViewModel() {
             accounts = activeAccountIndices().toSet().ifEmpty { openings.indices.toSet() },
             from = calendarToday.withDayOfMonth(1).toString(),
             until = calendarToday.withDayOfMonth(calendarToday.lengthOfMonth()).toString())
+    }
+    internal fun rewriteStatisticsReference(category: Boolean, old: String, next: String?) {
+        fun rewrite(p: StatisticsPreferences) = if (category && p.category == old) p.copy(category = next.orEmpty())
+            else if (!category && p.payment == old) p.copy(payment = next.orEmpty()) else p
+        statisticsPreferences = statisticsPreferences?.let(::rewrite)
+        statisticsDraft = statisticsDraft?.let(::rewrite)
+        if (category) {
+            fun key(value: String): String? = when (value) {
+                "category:$old" -> next?.let { "category:$it" }
+                "direct:$old" -> next?.let { "direct:$it" }
+                else -> value
+            }
+            statisticsExpanded = statisticsExpanded.mapNotNull(::key).toSet()
+            statisticsSelectedKey = statisticsSelectedKey?.let(::key)
+        }
     }
     internal fun saveStatisticsPreferences(): Boolean {
         val value = statisticsDraft ?: return false
@@ -514,7 +532,7 @@ class DemoViewModel : ViewModel() {
     }
     internal fun cancelEntry() { templateUi = TemplateUi(); chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings, statisticsPreferences = statisticsPreferences)
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings, statisticsPreferences = statisticsPreferences, accountProjectionDate = accountProjectionDate)
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -532,6 +550,8 @@ class DemoViewModel : ViewModel() {
         alertSettings = data.alertSettings
         statisticsPreferences = data.statisticsPreferences
         statisticsDraft = null
+        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null
+        accountProjectionDate = data.accountProjectionDate
         templateUi = TemplateUi()
         entryTemplates.clear(); entryTemplates.addAll(data.entryTemplates)
         valueDateSettings = data.valueDateSettings
@@ -567,6 +587,8 @@ class DemoViewModel : ViewModel() {
         pendingOperationsScroll = null
         alertSettings = AlertSettings()
         statisticsPreferences = null; statisticsDraft = null
+        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null
+        accountProjectionDate = null
         templateUi = TemplateUi(); entryTemplates.clear()
         valueDateSettings = ValueDateSettings()
         chequebooks.clear(); chequeProblem = false
@@ -798,11 +820,21 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
     }
     val transactions = model.transactions
     var destination by model.destination
+    var accountsInformation by remember { mutableStateOf(false) }
+    if (accountsInformation) AlertDialog(onDismissRequest = { accountsInformation = false },
+        title = { Text(stringResource(R.string.accounts)) },
+        text = { Text(stringResource(R.string.account_balances_information), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = { accountsInformation = false }) { Text(stringResource(android.R.string.ok)) } },
+        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
     var account by model.account
     val balances = accountNames.indices.map { model.balance(it) }
     val clearedBalances = accountNames.indices.map { model.balance(it, clearedOnly = true) }
-    val labels = listOf(stringResource(R.string.accounts), stringResource(R.string.transactions), stringResource(R.string.settings))
-    val symbols = listOf("◫", "≡", "⚙")
+    val labels = listOf(stringResource(R.string.accounts), stringResource(R.string.transactions), stringResource(R.string.visual_statistics_nav), stringResource(R.string.settings))
+    fun navigate(index: Int) {
+        model.operationsMenu = OperationsMenu.NONE
+        if (index == 2 && model.statisticsDraft == null) model.openStatistics()
+        destination = index
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 720.dp || LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -818,9 +850,9 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                     labels.forEachIndexed { index, label ->
                         NavigationRailItem(
                             selected = destination == index,
-                            onClick = { model.operationsMenu = OperationsMenu.NONE; destination = index },
-                            icon = { Text(symbols[index]) },
-                            label = { Text(label) },
+                            onClick = { navigate(index) },
+                            icon = { AppNavigationIcon(index) },
+                            label = { Text(label, maxLines = 1) },
                         )
                     }
                 }
@@ -829,28 +861,20 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                 modifier = Modifier.weight(1f),
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    if (!wide) NavigationBar {
+                    if (!wide) NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                         labels.forEachIndexed { index, label ->
                             NavigationBarItem(
                                 selected = destination == index,
-                                onClick = { model.operationsMenu = OperationsMenu.NONE; destination = index },
-                                icon = { Text(symbols[index]) },
-                                label = { Text(label) },
+                                onClick = { navigate(index) },
+                                icon = { AppNavigationIcon(index) },
+                                label = { Text(label, maxLines = 1) },
                             )
                         }
                     }
                 },
-                floatingActionButton = {
-                    if (destination == 0 && model.activeAccountIndices().isNotEmpty()) ExtendedFloatingActionButton(onClick = {
-                        if (model.isArchived(model.account.intValue)) model.account.intValue = model.activeAccountIndices().first()
-                        model.beginEntry()
-                    }) {
-                        Text(stringResource(R.string.enter_transaction))
-                    }
-                },
             ) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize()) {
-                    if (!wide && destination != 1) BrandHeader(vault::openReleaseNotes)
+                Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
+                    if (!wide && destination == 0) BrandHeader { accountsInformation = true }
                     when (destination) {
                         0 -> AccountsScreen(accountNames, balances, clearedBalances, model,
                             onConfigure = { model.beginAccount(it, activity.resources.configuration.locales[0]) },
@@ -861,6 +885,7 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                             onReconcile = { model.beginReconciliation(account) },
                             onEdit = { model.editEntry(it, activity.resources.configuration.locales[0]) },
                             onNew = { model.beginEntry() })
+                        2 -> StatisticsScreen(model)
                         else -> SettingsScreen(vault, activity)
                     }
                 }
@@ -879,47 +904,35 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
 
 @Composable
 private fun BrandHeader(onVersion: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFF142D36)).padding(horizontal = 24.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.brand), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.tagline), color = Color(0xFFB9CEC8), style = MaterialTheme.typography.bodyMedium)
-        }
-        Surface(onClick = onVersion, color = Color(0xFF29434A), shape = RoundedCornerShape(12.dp)) {
-            Text(BuildConfig.VERSION_NAME, modifier = Modifier.padding(10.dp), color = Color(0xFFDAEBDF), style = MaterialTheme.typography.labelMedium)
-        }
-    }
+    AppScreenHeader(stringResource(R.string.brand), onInfo = onVersion)
 }
 
 @Composable
 internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, clearedBalances: List<BigDecimal>, model: DemoViewModel, onConfigure: (Int) -> Unit, onAdd: () -> Unit, onAccount: (Int) -> Unit) {
-    StatisticsDialog(model)
-    LazyColumn(Modifier.fillMaxSize().testTag("accounts-list"), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text(stringResource(R.string.overview), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
-        item {
-            OutlinedButton(onClick = model::openStatistics, modifier = Modifier.testTag("statistics-open")) {
-                Text(stringResource(R.string.statistics_title))
-            }
-        }
+    LazyColumn(Modifier.fillMaxSize().testTag("accounts-list"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 90.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text(stringResource(R.string.accounts), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF206859)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {
                     Text(stringResource(R.string.account_active_total), color = Color(0xFFDAEBDF))
                     Text(model.consolidated()?.let { money(it) } ?: stringResource(R.string.currency_missing_rates), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White)
                     Text(stringResource(R.string.consolidated_cleared, model.consolidated(true)?.let { money(it) } ?: stringResource(R.string.currency_missing_rates)), color = Color(0xFFDAEBDF), modifier = Modifier.padding(top = 8.dp))
+                    AccountProjectionValue(model)
                 }
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.your_accounts), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                TextButton(onClick = onAdd, enabled = names.size < 50) { Text(stringResource(R.string.account_add)) }
+                FilledIconButton(onClick = onAdd, enabled = names.size < 50) { Icon(painterResource(R.drawable.ic_ui_plus), stringResource(R.string.account_add)) }
             }
         }
         item { Text(stringResource(R.string.account_swipe_hint), style = MaterialTheme.typography.bodySmall) }
         items(model.activeAccountIndices()) { index ->
             AccountSwipeActions(model, index) {
-            Card(Modifier.fillMaxWidth().clickable { onAccount(index) }) {
-                Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Card(Modifier.fillMaxWidth().clickable { onAccount(index) }, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.background(AppPalette.Sage, RoundedCornerShape(6.dp)).padding(6.dp)) { AppAccountIcon() }
                     Column(Modifier.weight(1f)) {
                         Text(names[index], style = MaterialTheme.typography.titleMedium)
                         Text(model.currencyCode(index), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
@@ -940,7 +953,7 @@ internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, cle
         }
         items(model.archivedAccounts.sorted()) { index ->
             AccountSwipeActions(model, index) {
-                Card(Modifier.fillMaxWidth().clickable { onAccount(index) }) {
+                Card(Modifier.fillMaxWidth().clickable { onAccount(index) }, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(names[index], style = MaterialTheme.typography.titleMedium)
@@ -962,51 +975,72 @@ internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, cle
 }
 
 @Composable
-private fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
+internal fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
     val model: DemoViewModel = viewModel()
-    var showReferences by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (showReferences) ReferenceManagementDialog(model) { model.referenceUiStates.clear(); showReferences = false }
-    var showRules by remember { mutableStateOf(false) }
-    if (showRules) RecurringRulesDialog(model) { showRules = false }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        InformationHeader(R.string.settings, listOf(R.string.order_hint, R.string.date_migration_hint,
-            R.string.security_detail, R.string.privacy_detail, R.string.roadmap_detail, R.string.language_hint),
-            Modifier.testTag("settings-information"))
-        OutlinedButton(onClick = { showReferences = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
-        OutlinedButton(onClick = { showRules = true }) { Text(stringResource(R.string.repeat_manage)) }
-        if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.order_title), style = MaterialTheme.typography.titleMedium)
-                TransactionOrder.entries.forEach { order ->
-                    Row(Modifier.fillMaxWidth().toggleable(value = model.transactionOrder == order,
-                        enabled = !vault.busy, role = androidx.compose.ui.semantics.Role.RadioButton,
-                        onValueChange = { model.setTransactionOrder(order) }), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = model.transactionOrder == order, onClick = null, enabled = !vault.busy)
-                        Text(stringResource(when (order) {
-                            TransactionOrder.ORIGINAL -> R.string.order_original
-                            TransactionOrder.NEWEST -> R.string.order_newest
-                            TransactionOrder.OLDEST -> R.string.order_oldest
-                        }))
+    var info by remember { mutableStateOf(false) }
+    var references by remember { mutableStateOf(false) }
+    var rules by remember { mutableStateOf(false) }
+    if (references) ReferenceManagementDialog(model) { model.referenceUiStates.clear(); references = false }
+    if (rules) RecurringRulesDialog(model) { rules = false }
+    if (info) AlertDialog(onDismissRequest = { info = false },
+        title = { Text(stringResource(R.string.settings)) },
+        text = { Text(listOf(R.string.security_detail, R.string.privacy_detail, R.string.language_hint)
+            .joinToString("\n\n") { activity.getString(it) }, Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = { info = false }) { Text(stringResource(android.R.string.ok)) } },
+        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
+    val section = model.settingsSection
+    if (section == null) {
+        SettingsOverview(onSelect = { model.settingsSection = it }, onInfo = { info = true })
+        return
+    }
+    androidx.activity.compose.BackHandler { model.settingsSection = null }
+    Column(Modifier.fillMaxSize()) {
+        AppScreenHeader(stringResource(section.titleRes), onBack = { model.settingsSection = null }, onInfo = { info = true })
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+            .testTag("settings-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (section) {
+                SettingsSection.REFERENCES -> {
+                    OutlinedButton(onClick = { references = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
+                    CurrencySettings(model)
+                    ChequebookSettings(model)
+                }
+                SettingsSection.PLANNING -> {
+                    OutlinedButton(onClick = { rules = true }) { Text(stringResource(R.string.repeat_manage)) }
+                    if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
+                    AnticipationSettings(model, enabled = !vault.busy)
+                    AlertsButton(model, vault)
+                }
+                SettingsSection.VALUE_DATES -> ValueDateSettingsButton(model)
+                SettingsSection.DISPLAY -> {
+                    Text(stringResource(R.string.order_title), style = MaterialTheme.typography.titleMedium)
+                    TransactionOrder.entries.forEach { order ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = model.transactionOrder == order,
+                            enabled = !vault.busy, role = androidx.compose.ui.semantics.Role.RadioButton,
+                            onValueChange = { model.setTransactionOrder(order) }), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = model.transactionOrder == order, onClick = null, enabled = !vault.busy)
+                            Text(stringResource(orderResource(order)))
+                        }
                     }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = model.showCategoryIcons,
+                        onValueChange = model::setShowCategoryIcons), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(model.showCategoryIcons, null)
+                        Text(stringResource(R.string.icons_show))
+                    }
+                }
+                SettingsSection.SECURITY, SettingsSection.BACKUPS, SettingsSection.ABOUT -> {
+                    VaultSettings(vault, activity, section)
+                    if (section == SettingsSection.ABOUT) TextButton(onClick = vault::openReleaseNotes) {
+                        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+                    }
+                }
+                SettingsSection.MAINTENANCE -> {
+                    InformationHeader(R.string.date_migration_title, listOf(R.string.date_migration_hint))
+                    val unresolved = model.transactions.count { OperationDates.parse(it.date) == null && OperationDates.forOrdering(it.date) == null }
+                    if (unresolved > 0) Text(stringResource(R.string.date_migration_unresolved, unresolved), color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
                 }
             }
         }
-        AlertsButton(model, vault)
-        ValueDateSettingsButton(model)
-        ChequebookSettings(model)
-        CurrencySettings(model)
-        AnticipationSettings(model, enabled = !vault.busy)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.date_migration_title), style = MaterialTheme.typography.titleMedium)
-                val unresolved = model.transactions.count { OperationDates.parse(it.date) == null && OperationDates.forOrdering(it.date) == null }
-                if (unresolved > 0) Text(stringResource(R.string.date_migration_unresolved, unresolved), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
-            }
-        }
-        VaultSettings(vault, activity)
-        TextButton(onClick = vault::openReleaseNotes) { Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelMedium) }
     }
 }
 
@@ -1024,7 +1058,7 @@ private fun PauseScreen(onResume: () -> Unit) {
 }
 
 @Composable
-private fun EntryDialog(names: List<String>, model: DemoViewModel) {
+internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
     val draft = model.draft ?: return
     val locale = LocalConfiguration.current.locales[0]
     var detach by remember { mutableStateOf(false) }
@@ -1056,8 +1090,9 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
             ) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                Column(Modifier.fillMaxSize()) {
+                    OperationsHeaderTheme {
+                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(if (draft.editingId == null) R.string.new_transaction else R.string.edit_transaction),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -1069,12 +1104,11 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                         }
                         if (twoColumns) EntryActions(model, draft, locale)
                     }
-                    if (!twoColumns) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically) { EntryActions(model, draft, locale) }
+                    }
                     HorizontalDivider()
                     // Account navigation stays narrow; the form owns the remaining width.
                     if (twoColumns) {
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Column(Modifier.width(144.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.accounts), style = MaterialTheme.typography.labelLarge)
@@ -1098,7 +1132,7 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                             }
                         }
                     } else {
-                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             EntryTemplateButton(model)
                             EntryBasics(names, model, draft)
@@ -1108,6 +1142,13 @@ private fun EntryDialog(names: List<String>, model: DemoViewModel) {
                             EntryRepeat(model, draft)
                             if (model.limitReached) Text(stringResource(R.string.vault_data_limit), color = MaterialTheme.colorScheme.error)
                             if (draft.attempted && !model.chequeProblem) Text(stringResource(if (draft.repeatFrequency == RepeatFrequency.NONE) R.string.invalid_amount else R.string.repeat_invalid), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    if (!twoColumns) {
+                        HorizontalDivider()
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            EntryActions(model, draft, locale)
                         }
                     }
                 }
@@ -1317,12 +1358,12 @@ private fun EntryActions(model: DemoViewModel, draft: EntryDraft, locale: Locale
     val keyboard = LocalSoftwareKeyboardController.current
     var chooseScope by remember { mutableStateOf(false) }
     val row = model.transactions.firstOrNull { it.id == draft.editingId }
-    TextButton(onClick = model::cancelEntry) { Text(stringResource(R.string.cancel)) }
+    TextButton(onClick = model::cancelEntry, modifier = Modifier.testTag("entry-cancel")) { Text(stringResource(R.string.cancel)) }
     Button(onClick = {
         keyboard?.hide()
         if (model.needsSeriesScope(locale)) chooseScope = true
         else model.saveEntry(locale, java.time.LocalDate.now().toString())
-    }, enabled = !draft.addingCategory && !draft.addingPayment) {
+    }, enabled = !draft.addingCategory && !draft.addingPayment, modifier = Modifier.testTag("entry-save")) {
         Text(stringResource(if (model.seriesOnlyEdit(locale)) R.string.repeat_save_series
             else if (row?.let { RecurringState.of(it, model.calendarToday) } == RecurringState.FORECAST) R.string.repeat_prepare_occurrence
             else if (row?.let { it.seriesId != null && !it.amountConfirmed } == true) R.string.repeat_confirm_occurrence else R.string.save))

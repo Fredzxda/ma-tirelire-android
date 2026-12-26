@@ -1,6 +1,9 @@
 package org.matirelire.android
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,10 +74,12 @@ internal fun EntrySuggestions(visible: Boolean, choices: List<Pair<String, Strin
 internal fun EntrySuggestionStrip(choices: List<Pair<String, String>>, tag: String, select: (Int) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
     scroll: androidx.compose.foundation.ScrollState = rememberScrollState(), leadingSpace: Dp = 0.dp) {
-    Row(modifier.horizontalScroll(scroll).testTag(tag).padding(start = leadingSpace),
+    Row(modifier.background(AppPalette.Sage.copy(alpha = 0.45f)).horizontalScroll(scroll).testTag(tag).padding(start = leadingSpace),
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         choices.forEachIndexed { index, (text, itemTag) ->
             OutlinedButton(onClick = { select(index) }, shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Sage, contentColor = AppPalette.Ink),
+                border = BorderStroke(1.dp, AppPalette.Teal),
                 modifier = Modifier.heightIn(min = 48.dp).testTag(itemTag)) {
                 Text(text, maxLines = 1)
             }

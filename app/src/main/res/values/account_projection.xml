@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_projection_title">Date du solde prévisionnel</string>
+    <string name="account_projection_at">Prévision au %1$s</string>
+    <string name="account_projection_default">Revenir à la fin du mois</string>
+    <string name="account_balances_information">Le total additionne les soldes initiaux et les opérations enregistrées des comptes actifs, y compris les prévisions déjà générées. Le pointé ne retient que les opérations pointées.\n\nLe projeté calcule le solde à la date affichée, avec les échéances des séries, sans créer ni modifier une opération. Il utilise la fin du mois par défaut ; toucher sa date permet de la choisir et de la mémoriser dans le coffre et les sauvegardes. Une date passée ou au-delà de dix ans doit être remplacée.\n\nLa consolidation utilise les taux locaux en EUR. Un taux ou une date manquants empêchent le calcul correspondant.</string>
+</resources>

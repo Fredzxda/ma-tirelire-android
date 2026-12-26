@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="statistics_title">Statistics and charts</string>
+    <string name="statistics_title">Statistics</string>
     <string name="statistics_group">Group by</string>
     <string name="statistics_period">Period</string>
     <string name="statistics_interval">Interval</string>
@@ -25,5 +25,20 @@
     <string name="statistics_empty">No flows match these settings.</string>
     <string name="statistics_no_party">No party</string>
     <string name="statistics_invalid_period">Choose a valid period of ten years or less.</string>
-    <string name="statistics_information">Start and end dates are inclusive. Value dates replace transaction dates when available. Linked internal transfers and unconfirmed future occurrences are excluded. Unlinked external transfers remain included. No additional forecasts are generated.\n\nSplit lines follow their categories; grouping by party, payment method or account counts each transaction once. Category depth groups descendants under their parent. Weeks start on Monday; first and last intervals may be partial.\n\nA single account uses its own currency; multiple accounts are converted to EUR at current local rates, rounded per transaction. A missing rate prevents calculation. Opening balances are not income. The two bars show income and expenses, with the same scale across all rows.\n\nZero rows include categories, payment methods, selected accounts, intervals or known parties of selected accounts. Remember saves accounts, dates and options inside the encrypted vault and backups. Without this action, changes remain temporary.</string>
+    <string name="statistics_information">Start and end dates are inclusive. Value dates replace transaction dates when available. Linked internal transfers and unconfirmed future occurrences are excluded. Unlinked external transfers remain included. No additional forecasts are generated.\n\nSplit lines follow their categories; grouping by party, payment method or account counts each transaction once. Tap a category arrow to expand its children. The parent amount always includes its descendants exactly once. Weeks start on Monday; first and last intervals may be partial.\n\nA single account uses its own currency; multiple accounts are converted to EUR at current local rates, rounded per transaction. A missing rate prevents calculation. Opening balances are not income. Tabs offer a pie, bars or a table. Net retains its sign and uses diverging bars or the table; the pie is reserved for income and expenses. Legend percentages use the root total without adding descendants.\n\nZero rows include categories, payment methods, selected accounts, intervals or known parties of selected accounts. Remember saves accounts, dates and options inside the encrypted vault and backups. Without this action, changes remain temporary.</string>
+    <string name="statistics_accounts_count">%1$d accounts</string>
+    <string name="statistics_filters">Filters</string>
+    <string name="statistics_apply">Apply</string>
+    <string name="statistics_pie">Pie</string>
+    <string name="statistics_bars">Bars</string>
+    <string name="statistics_table">Table</string>
+    <string name="statistics_expenses_label">Expenses</string>
+    <string name="statistics_income_label">Income</string>
+    <string name="statistics_net_label">Net</string>
+    <string name="statistics_sort_name">Name</string>
+    <string name="statistics_descendants">Include subcategories</string>
+    <string name="statistics_marked">Marked transactions only</string>
+    <string name="statistics_chart_accessible">Distribution; amounts and percentages in the selectable legend</string>
+    <string name="statistics_direct">Direct transactions</string>
+    <string name="statistics_biweek">Two weeks (14 days)</string>
 </resources>

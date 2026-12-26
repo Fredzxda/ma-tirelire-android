@@ -120,18 +120,22 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
 
 /** Embedded in the existing settings screen, whose parent owns scrolling. */
 @Composable
-fun VaultSettings(controller: VaultController, activity: FragmentActivity) {
+internal fun VaultSettings(controller: VaultController, activity: FragmentActivity, section: SettingsSection = SettingsSection.BACKUPS) {
     var password by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     var showLicenses by remember { mutableStateOf(false) }
     ClearSecretsOnStop { password = ""; confirmation = "" }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HorizontalDivider()
-        InformationHeader(R.string.vault_settings_title, listOf(R.string.vault_local_directory_hint,
-            R.string.vault_change_password_hint, R.string.vault_setup_password_hint,
-            R.string.vault_weekly_hint, R.string.vault_restore_description, R.string.vault_license_notice))
+        InformationHeader(section.titleRes, when (section) {
+            SettingsSection.SECURITY -> listOf(R.string.security_detail)
+            SettingsSection.ABOUT -> listOf(R.string.vault_license_notice)
+            else -> listOf(R.string.vault_local_directory_hint, R.string.vault_change_password_hint,
+                R.string.vault_setup_password_hint, R.string.vault_weekly_hint, R.string.vault_restore_description)
+        })
         if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (section == SettingsSection.BACKUPS) {
         OutlinedButton(onClick = { controller.pickDirectory?.invoke() }, enabled = !controller.busy) {
             Text(stringResource(if (controller.directorySelected) R.string.vault_change_directory else R.string.vault_choose_directory))
         }
@@ -155,8 +159,9 @@ fun VaultSettings(controller: VaultController, activity: FragmentActivity) {
         RestorePicker(controller)
         if (controller.restorePending) RestoreForm(controller, activity)
         HorizontalDivider()
-        OutlinedButton(onClick = controller::lock, enabled = !controller.busy) { Text(stringResource(R.string.vault_lock_now)) }
-        OutlinedButton(onClick = { showLicenses = !showLicenses }) {
+        }
+        if (section == SettingsSection.SECURITY) OutlinedButton(onClick = controller::lock, enabled = !controller.busy) { Text(stringResource(R.string.vault_lock_now)) }
+        if (section == SettingsSection.ABOUT) OutlinedButton(onClick = { showLicenses = !showLicenses }) {
             Text(stringResource(R.string.vault_licenses))
         }
         if (showLicenses) {

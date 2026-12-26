@@ -13,6 +13,8 @@ internal object StatisticsPreferencesCodec {
         require(from.year in 1..9999 && until.year in 1..9999)
         require(ChronoUnit.DAYS.between(from, until) in 0..3660)
         require(value.categoryDepth in 0..2)
+        require(value.category.length <= 60 && value.payment.length <= 60 && value.party.length <= 100)
+        require(listOf(value.category, value.payment, value.party).none { text -> text.any { Character.isISOControl(it) } })
     }
 
     fun encode(value: StatisticsPreferences): JSONObject = JSONObject()
@@ -21,8 +23,14 @@ internal object StatisticsPreferencesCodec {
         .put("group", value.group.name).put("interval", value.interval.name)
         .put("valueDates", value.valueDates).put("categoryDepth", value.categoryDepth)
         .put("includeZeros", value.includeZeros)
+        .put("metric", value.metric.name).put("view", value.view.name).put("sort", value.sort.name)
+        .put("ascending", value.ascending).put("category", value.category)
+        .put("descendants", value.descendants).put("payment", value.payment)
+        .put("party", value.party).put("markedOnly", value.markedOnly)
 
     fun decode(json: JSONObject, accounts: IntRange): StatisticsPreferences {
+        fun text(key: String, default: String) = if (json.has(key)) requireNotNull(json.get(key) as? String) else default
+        fun boolean(key: String, default: Boolean) = if (json.has(key)) requireNotNull(json.get(key) as? Boolean) else default
         val selected = json.getJSONArray("accounts")
         require(selected.length() in 1..accounts.count())
         val indices = (0 until selected.length()).map {
@@ -37,7 +45,16 @@ internal object StatisticsPreferencesCodec {
             interval = StatisticsInterval.valueOf(requireNotNull(json.get("interval") as? String)),
             valueDates = requireNotNull(json.get("valueDates") as? Boolean),
             categoryDepth = requireNotNull(json.get("categoryDepth") as? Int),
-            includeZeros = requireNotNull(json.get("includeZeros") as? Boolean)
+            includeZeros = requireNotNull(json.get("includeZeros") as? Boolean),
+            metric = StatisticsMetric.valueOf(text("metric", "EXPENSE")),
+            view = StatisticsView.valueOf(text("view", "PIE")),
+            sort = StatisticsSort.valueOf(text("sort", "EXPENSE")),
+            ascending = boolean("ascending", false),
+            category = text("category", ""),
+            descendants = boolean("descendants", true),
+            payment = text("payment", ""),
+            party = text("party", ""),
+            markedOnly = boolean("markedOnly", false)
         ).also { validate(it, accounts) }
     }
 }
