@@ -74,14 +74,17 @@ internal fun EntrySuggestions(visible: Boolean, choices: List<Pair<String, Strin
 internal fun EntrySuggestionStrip(choices: List<Pair<String, String>>, tag: String, select: (Int) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
     scroll: androidx.compose.foundation.ScrollState = rememberScrollState(), leadingSpace: Dp = 0.dp) {
-    Row(modifier.background(AppPalette.Sage.copy(alpha = 0.45f)).horizontalScroll(scroll).testTag(tag).padding(start = leadingSpace),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        choices.forEachIndexed { index, (text, itemTag) ->
-            OutlinedButton(onClick = { select(index) }, shape = RoundedCornerShape(4.dp),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Sage, contentColor = AppPalette.Ink),
-                border = BorderStroke(1.dp, AppPalette.Teal),
-                modifier = Modifier.heightIn(min = 48.dp).testTag(itemTag)) {
-                Text(text, maxLines = 1)
+    Box(modifier.background(androidx.compose.ui.graphics.Color(0xFFDDEBDD), RoundedCornerShape(6.dp)).testTag(tag)
+        .padding(vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = leadingSpace),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            choices.forEachIndexed { index, (text, itemTag) ->
+                OutlinedButton(onClick = { select(index) }, shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Sage, contentColor = AppPalette.Ink),
+                    border = BorderStroke(2.dp, AppPalette.Teal),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag(itemTag)) {
+                    Text(text, maxLines = 1)
+                }
             }
         }
     }

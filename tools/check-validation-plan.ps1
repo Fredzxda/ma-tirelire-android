@@ -7,7 +7,7 @@ foreach ($name in @('play.ps1','build-install.ps1','test-vault-device.ps1','Get-
     if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
 }
 $count = 0
-foreach ($suite in @('None','ReminderClearing','Alerts','TemplateInput','Templates','ChequePayment','ValueDates','Chequebooks','Parties','Merchant','Usability','BankFields','NextDate','Icons','Forms','Operations','AdvancedSearch','BatchActions','Reconciliation','ForecastBalances','Statistics','VisualRefresh','Suggestions','Storage')) {
+foreach ($suite in @('None','ReminderClearing','Alerts','TemplateInput','Templates','ChequePayment','ValueDates','Chequebooks','Parties','Merchant','Usability','BankFields','NextDate','Icons','Forms','Operations','AdvancedSearch','BatchActions','Reconciliation','ForecastBalances','Statistics','VisualRefresh','VisualFidelity','Suggestions','Storage')) {
     $plan = Get-ValidationPlan -Suite $suite
     if ($plan.AllUnitTests) { throw "$suite ne doit pas demander tous les tests unitaires." }
     if ($suite -eq 'None' -and ($plan.DeviceClasses -or $plan.UnitTests.Count)) { throw 'None doit etre vide.' }

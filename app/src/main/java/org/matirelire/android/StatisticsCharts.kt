@@ -3,8 +3,13 @@ package org.matirelire.android
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,16 +33,19 @@ private val chartColors = listOf(Color(0xFF167F70), Color(0xFFDA9227), Color(0xF
 /** Shares of nonnegative income or expenses. Net is presented with divergent bars. */
 @Composable
 internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: StatisticsMetric, currency: String,
-    selected: String?, onSelect: (String) -> Unit) {
+    selected: String?, showZeros: Boolean = false, onSelect: (String) -> Unit) {
     if (metric == StatisticsMetric.NET) return
-    val magnitudes = rows.map { it.metricValue(metric) }
+    val displayRows = if (showZeros) rows else rows.filter { it.metricValue(metric).signum() > 0 }
+    val magnitudes = displayRows.map { it.metricValue(metric) }
     val total = magnitudes.fold(BigDecimal.ZERO, BigDecimal::add)
     val fractions = magnitudes.map { if (total.signum() == 0) 0f else it.divide(total, MathContext.DECIMAL32).toFloat() }
     val description = stringResource(R.string.statistics_chart_accessible)
-    Column {
-        Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            Canvas(Modifier.size(220.dp).semantics { contentDescription = description }
-                .pointerInput(rows, metric) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 200.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        BoxWithConstraints(Modifier.weight(.48f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            val diameter = maxWidth.coerceIn(140.dp, 220.dp)
+            Canvas(Modifier.size(diameter).semantics { contentDescription = description }.testTag("statistics-chart")
+                .pointerInput(displayRows, metric) {
                     detectTapGestures { point ->
                         val dx = point.x - size.width / 2f
                         val dy = point.y - size.height / 2f
@@ -49,7 +57,7 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
                             fractions.forEachIndexed { index, fraction ->
                                 val start = end
                                 end += fraction * 360f
-                                if (angle >= start && angle < end) onSelect(rows[index].key)
+                                if (angle >= start && angle < end) onSelect(displayRows[index].key)
                             }
                         }
                     }
@@ -60,27 +68,38 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
                 if (total.signum() == 0) drawCircle(Color(0xFFD8DFDC), radius = (size.minDimension - stroke) / 2, style = Stroke(stroke))
                 fractions.forEachIndexed { index, fraction ->
                     val sweep = fraction * 360f
-                    drawArc(chartColors[index % chartColors.size].copy(alpha = if (selected == null || selected == rows[index].key) 1f else .45f),
+                    drawArc(chartColors[index % chartColors.size].copy(alpha = if (selected == null || selected == displayRows[index].key) 1f else .45f),
                         start, sweep, false, topLeft = Offset(padding,padding),
                         size = androidx.compose.ui.geometry.Size(size.width - stroke,size.height - stroke), style = Stroke(stroke))
                     start += sweep
                 }
             }
-            Text(money(total, currency), style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.widthIn(max = diameter * .60f), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                Text(money(total, currency), fontSize = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(if (metric == StatisticsMetric.EXPENSE) R.string.statistics_expenses_label else R.string.statistics_income_label), fontSize = 12.sp)
+            }
         }
-        rows.forEachIndexed { index, row ->
-            val percentage = java.text.NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
-                .format(fractions[index].toDouble())
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .background(if (row.key == selected) Color(0xFFDCECE1) else Color.Transparent)
-                .clickable { onSelect(row.key) }.padding(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).background(chartColors[index % chartColors.size]))
-                Text(row.label.ifEmpty { stringResource(R.string.statistics_no_party) }, Modifier.weight(1f).padding(horizontal = 8.dp))
-                Text(money(row.metricValue(metric), currency) + " · " + percentage)
+        LazyColumn(Modifier.weight(.52f).height(220.dp).testTag("statistics-legend")) {
+            itemsIndexed(displayRows) { index, row ->
+                val percentage = statisticsPercent(row.metricValue(metric), total)
+                val label = row.label.ifEmpty { stringResource(R.string.statistics_no_party) }
+                val amount = money(row.metricValue(metric), currency)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("statistics-legend-$index")
+                    .semantics { contentDescription = label + " · " + amount + " · " + percentage }
+                    .background(if (row.key == selected) Color(0xFFDCECE1) else Color.Transparent)
+                    .clickable { onSelect(row.key) }.padding(vertical = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).background(chartColors[index % chartColors.size], CircleShape))
+                    Text(label, Modifier.weight(1f).padding(horizontal = 6.dp), fontSize = 14.sp)
+                    Text(percentage, fontSize = 14.sp)
+                }
             }
         }
     }
 }
+
+internal fun statisticsPercent(value: BigDecimal, total: BigDecimal): String =
+    java.text.NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }.format(
+        if (total.signum() <= 0) 0.0 else value.divide(total, MathContext.DECIMAL32).toDouble())
 
 @Composable
 internal fun StatisticsDivergingBar(value: BigDecimal, maximum: BigDecimal) {

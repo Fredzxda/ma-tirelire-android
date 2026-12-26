@@ -1662,19 +1662,19 @@ internal fun UpcomingDialog(model: DemoViewModel, account: Int, names: List<Stri
 @Composable
 internal fun RecurringBadge(row: DemoTransaction, today: java.time.LocalDate) {
     val state = RecurringState.of(row, today) ?: return
-    val color = when (state) {
-        RecurringState.FORECAST -> MaterialTheme.colorScheme.secondaryContainer
-        RecurringState.PENDING -> MaterialTheme.colorScheme.tertiaryContainer
-        RecurringState.CONFIRMED -> MaterialTheme.colorScheme.primaryContainer
+    val (background, foreground) = when (state) {
+        RecurringState.FORECAST -> Color(0xFFCFE2FF) to Color(0xFF224F87)
+        RecurringState.PENDING -> Color(0xFFFFE9BB) to Color(0xFF5D3C0B)
+        RecurringState.CONFIRMED -> Color(0xFFDAEBDF) to Color(0xFF206859)
     }
     val label = when (state) {
         RecurringState.FORECAST -> R.string.recurring_forecast
         RecurringState.PENDING -> R.string.recurring_pending
         RecurringState.CONFIRMED -> R.string.recurring_confirmed
     }
-    Surface(color = color, shape = MaterialTheme.shapes.small) {
-        Text(stringResource(label), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium)
+    Surface(color = background, contentColor = foreground, shape = RoundedCornerShape(6.dp)) {
+        Text(stringResource(label), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
     }
 }
 

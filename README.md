@@ -2,7 +2,7 @@
 
 Portage Android libre inspiré de [Ma Tirelire Palm de Maxime Soulé](https://github.com/maxatome/ma-tirelire).
 
-**Version de développement : 0.8.6-fix1-dev.** Compilation, lint et 73 tests JVM ciblés réussis ; installation et essais ASUS en attente de connexion. La dernière version validée sur ASUS reste 0.8.6-dev. Le projet est en développement ; la parité
+**Version de développement : 0.8.6-fix2-dev.** Compilation, lint, 47 tests JVM ciblés et 14 tests ASUS réussis. Version installée et relancée sur ASUS ; rendu vérifié sur captures de données synthétiques. Le projet est en développement ; la parité
 fonctionnelle Palm et les validations de la version stable restent en cours.
 Android 12 minimum, téléphone et tablette, portrait/paysage, français et anglais.
 

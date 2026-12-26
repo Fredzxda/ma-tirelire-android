@@ -34,7 +34,6 @@ class VisualRefreshDeviceTest {
 
     private fun exercise(landscape: Boolean) {
         ui.runOnUiThread {
-            ui.activity.configureSystemBars()
             ui.activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -44,6 +43,8 @@ class VisualRefreshDeviceTest {
             ui.activity.resources.configuration.orientation == orientation &&
                 ui.activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         }
+        // Rotation recreates this empty ComponentActivity; configure the resulting window.
+        ui.runOnUiThread { ui.activity.configureSystemBars() }
         val today = LocalDate.now()
         val names = List(40) { "Synthetic account $it with a deliberately long display name" }
         val model = DemoViewModel().apply {
@@ -106,7 +107,6 @@ class VisualRefreshDeviceTest {
             ui.onAllNodes(hasTestTag("account-projection") and hasAnyDescendant(hasText(expectedProjection)),
                 useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        ui.onAllNodesWithTag("app-account-icon", useUnmergedTree = true).onFirst().assertExists()
         ui.onNodeWithTag("account-projection-date").performClick()
         val chosen = today.plusDays(2)
         ui.runOnUiThread {
@@ -121,7 +121,13 @@ class VisualRefreshDeviceTest {
         ui.onNodeWithTag("account-projection-default").assertIsDisplayed().performClick()
         ui.runOnIdle { assertNull(model.accountProjectionDate) }
         ui.onNodeWithTag("accounts-list").performScrollToNode(hasText(names.last()))
-        ui.onNodeWithText(names.last()).assertIsDisplayed().performClick()
+        ui.onNodeWithText(names.last()).assertIsDisplayed()
+        // The large projection card fills the landscape viewport. Account icons are
+        // lazy children, so inspect the actual last card only after bringing it onscreen.
+        ui.onNode(hasTestTag("app-account-icon") and
+            hasAnyAncestor(hasClickAction() and hasAnyDescendant(hasText(names.last()))),
+            useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText(names.last()).performClick()
         ui.runOnIdle {
             assertEquals(39, openedAccount)
             assertEquals(40, model.openings.size)
@@ -136,7 +142,6 @@ class VisualRefreshDeviceTest {
 
     private fun fullEntry(landscape: Boolean) {
         ui.runOnUiThread {
-            ui.activity.configureSystemBars()
             ui.activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             ui.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -146,6 +151,7 @@ class VisualRefreshDeviceTest {
             ui.activity.resources.configuration.orientation == expected &&
                 ui.activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         }
+        ui.runOnUiThread { ui.activity.configureSystemBars() }
         val names = listOf("Synthetic current account", "Synthetic savings account")
         val model = DemoViewModel().apply {
             restoreData(LedgerData(emptyList(), listOf("Food"), listOf("Card"),

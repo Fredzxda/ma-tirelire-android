@@ -110,6 +110,13 @@ class StatisticsDeviceTest {
         ui.onNodeWithTag("statistics-apply").performClick()
         waitResult()
 
+        // The legend scrolls inside its own viewport while the chart stays fixed.
+        reach("statistics-chart")
+        val chartBounds = ui.onNodeWithTag("statistics-chart").fetchSemanticsNode().boundsInRoot
+        ui.onNodeWithTag("statistics-legend").performScrollToIndex(39)
+        ui.onNodeWithTag("statistics-legend-39").assertIsDisplayed()
+        assertEquals(chartBounds, ui.onNodeWithTag("statistics-chart").fetchSemanticsNode().boundsInRoot)
+
         reach("statistics-metric-NET")
         ui.onNodeWithTag("statistics-metric-NET").performClick()
         ui.runOnIdle {

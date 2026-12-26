@@ -63,7 +63,9 @@ réglages et barres Android, suggestions clavier ouvert, menus Opérations et
 formulaires ciblés. Aucun accès automatique au coffre personnel.
 Validation locale du 26 décembre 2026 : compilation application et APK de tests,
 lint sans erreur, 73 tests JVM ciblés réussis. Les 24 plans du harnais passent.
-Les 14 parcours appareil sont compilés mais non exécutés : le harnais ne trouve
-pas l’ASUS autorisé (connexion sans fil absente ou non autorisée). Aucune
-installation de cette version n’est revendiquée, ni observation du rendu réel
-de la barre d’état. La CI GitHub reste distincte de ces preuves locales.
+À la rédaction initiale, les 14 parcours appareil étaient compilés mais en attente
+de connexion ASUS. Après reconnexion, fix1 a été installée et les 14 tests ont
+été exécutés : 13 réussis, un échec de configuration de fenêtre dans la fixture
+paysage après rotation. Cette fixture et les écarts visuels observés sont repris
+dans [0.8.6-fix2-dev](../VALIDATION-0.8.6-fix2-dev.md), validée par 14 tests ASUS.
+La CI GitHub reste distincte de ces preuves locales.

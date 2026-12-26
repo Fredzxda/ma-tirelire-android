@@ -1,6 +1,10 @@
 package org.matirelire.android
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,7 +23,10 @@ internal fun ClearingFilterSelector(model: DemoViewModel) {
         ClearingFilter.UNCLEARED -> R.string.search_clearing_uncleared
     }
     Box {
-        TextButton(onClick = { open = true }, modifier = Modifier.testTag("operations-clearing-filter")) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("operations-clearing-filter"),
+            shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, AppPalette.Teal),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
             Text(stringResource(label(model.clearingFilter)) + " ▾", maxLines = 1)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
