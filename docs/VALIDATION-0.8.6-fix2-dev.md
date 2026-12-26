@@ -38,6 +38,12 @@ Les quatre captures réelles ont été relues : séparateurs et sélection Reche
 totaux sans débordement, camembert à gauche, légende à droite sans groupes à zéro,
 détails avec pourcentages et bandeau de suggestions. Les parcours vérifient
 également le défilement indépendant de la légende et la hauteur stable du menu.
-La CI GitHub reste une preuve distincte de ces résultats locaux.
+La [CI GitHub du commit applicatif 5adc824](https://github.com/Fredzxda/ma-tirelire-android/actions/runs/51983730837)
+a réussi ; elle reste une preuve distincte de ces résultats locaux.
+
+Version clôturée à la demande de Frédéric le 26 décembre 2026. Des écarts
+visuels subsistent : les [maquettes versionnées](design/cible-visuelle-2026-12-26.md)
+restent la cible, sans déclaration de parité. Le prochain chat dispose d’un
+[point de reprise](REPRISE-APRES-0.8.6.md).
 Retour arrière : sauvegarde chiffrée compatible avec le schéma 26 de fix1 ;
 aucun nouveau schéma n’est introduit ici. Pas de désinstallation automatique.

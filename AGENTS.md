@@ -23,5 +23,6 @@
 - Reprise courte : masquer immédiatement l'interface ; session authentifiée conservée en mémoire seulement pour une absence strictement inférieure à 30 s. Horloge monotone, contrôle avant réaffichage, fermeture sur écran éteint, verrouillage ou expiration. Pas de reprise persistée après mort du processus.
 
 ## Interface
+- Cible visuelle durable : lire `docs/design/cible-visuelle-2026-12-26.md` et ses deux PNG versionnés avant toute évolution de présentation. Les maquettes validées restent la cible à atteindre progressivement ; la clôture de 0.8.6-fix2-dev ne vaut pas parité visuelle. Reprise du prochain chat : `docs/REPRISE-APRES-0.8.6.md`.
 - Vue Opérations : lire `.agents/skills/ma-tirelire-operations-ui/SKILL.md` et `docs/design/operations-proposition.md`.
 - Formulaires et sélecteurs : lire `.agents/skills/ma-tirelire-adaptive-forms/SKILL.md` (portrait, paysage, clavier et texte agrandi). Les explications générales des Réglages passent par Informations ; valeurs, erreurs et confirmations nécessaires restent visibles.

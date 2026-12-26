@@ -2,7 +2,8 @@
 
 Référence : les deux planches de maquettes présentées et validées par Frédéric
 le 26 décembre 2026 (Comptes/Statistiques/Saisie, puis Opérations/Recherche/Réglages).
-Les PNG de travail restent dans .pr-work, hors publication. Palette vert
+Les originaux sont désormais [versionnés comme cible durable](cible-visuelle-2026-12-26.md).
+Des écarts restent à réduire après fix2 ; la clôture ne vaut pas parité visuelle. Palette vert
 #206859, encre #142D36, ivoire #F7F7F0, sauge #DAEBDF ; cartes claires bordées,
 typographie sans-serif, commandes et pictogrammes cohérents, cibles de 48 dp.
 
