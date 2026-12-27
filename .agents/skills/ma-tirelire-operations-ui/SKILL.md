@@ -7,6 +7,11 @@ description: Concevoir ou faire évoluer la vue Opérations de Ma Tirelire Andro
 
 Appliquer ce contrat lors d'un changement de présentation de la vue Opérations
 ou de l'ajout d'une commande à cette vue. Il ne concerne pas les autres projets.
+Lire aussi le [socle visuel partagé](../ma-tirelire-visual-system/SKILL.md) :
+palette et typographie AppTheme, boutons AppButton/AppOutlinedButton,
+AppControlShape et navigation englobant icône et texte. Réutiliser ces
+composants ; conserver les thèmes d’en-tête et de panneau dans leur seul périmètre,
+sans les propager aux dialogues Informations.
 La référence versionnée se trouve dans le dépôt `C:/Dev/ma-tirelire-android` :
 `docs/design/operations-proposition.md` et sa maquette HTML voisine.
 

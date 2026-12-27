@@ -6,7 +6,10 @@ description: Concevoir ou modifier les formulaires et sélecteurs de Ma Tirelire
 # Formulaires Ma Tirelire : portrait et paysage
 
 Appliquer aux fiches de saisie, réglages et sélecteurs du projet
-`C:/Dev/ma-tirelire-android`. Pour la liste Opérations, conserver aussi le contrat
+`C:/Dev/ma-tirelire-android`. Lire le [socle visuel partagé](../ma-tirelire-visual-system/SKILL.md)
+pour les composants, formes, couleurs et corrections de rendu ; ne pas recréer
+localement les contrôles de saisie ou les segments.
+Pour la liste Opérations, conserver aussi le contrat
 `.agents/skills/ma-tirelire-operations-ui/SKILL.md`.
 
 ## Portrait validé
@@ -24,6 +27,20 @@ Appliquer aux fiches de saisie, réglages et sélecteurs du projet
   à la ligne. Ne pas remplacer les sélecteurs de date par du texte libre.
 - Conserver le point décoratif des catégories sans enfant et les flèches sur
   celles avec enfants. Flèche et nom restent deux actions tactiles distinctes.
+
+## Implémentation des champs et sélecteurs
+
+- Réutiliser PinnedLabelField pour le libellé fixe, EntryCompactSelector pour
+  date/catégorie/périodicité et les autres champs de sélection.
+- Les valeurs longues en lecture seule peuvent revenir à la ligne. Exception :
+  le code devise compact reste complet sur une ligne ; CurrencySelector retire
+  son chevron dans la colonne étroite. Garder la hauteur du champ Montant.
+- Le compte et le sens de l’opération réutilisent respectivement AppRectangle
+  et AppSegments. Ces derniers sont partagés avec les statistiques.
+- Ne pas envelopper le dialogue Informations dans OperationsHeaderTheme :
+  garder son thème clair et son texte sombre, même depuis un bandeau vert.
+- Vérifier les mêmes contraintes à la modification d’une opération existante,
+  et pas seulement à sa création.
 
 ## Paysage et hauteur disponible
 
@@ -63,7 +80,8 @@ Depuis le correctif de la 0.8.4, la fenêtre des suggestions occupe dès son
 ouverture toute la largeur utile du formulaire et garde cette largeur au défilement.
 La première proposition est initialement alignée sur le bord gauche du champ actif :
 le retrait initial fait partie du contenu défilant. Réserver sa rangée sous les
-champs ; angles de 4 dp, cibles de 48 dp, texte complet défilant.
+champs ; réutiliser les arrondis légers du composant EntrySuggestions,
+cibles de 48 dp, texte complet défilant.
 Mesurer les positions et tailles non rognées des champs, même hors du viewport.
 
 
