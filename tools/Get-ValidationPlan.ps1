@@ -41,8 +41,9 @@
             'EntryLayoutDeviceTest#portraitCompanionFieldsKeepMostWidthForAmountAndDescription',
             'EntryLayoutDeviceTest#landscapeCompanionFieldsAndLastActionRemainReachable',
             'EntryLayoutDeviceTest#enlargedTextStacksSelectorsAndStillReachesFinalAction') }
-        'VisualFidelity' { $units = @('StatisticsTest','DescriptionSuggestionsTest','MerchantTest','TransactionOrderTest','TransactionSearchTest','AccountPeriodTest'); $devices = @(
+        'VisualFidelity' { $units = @('StatisticsTest','AccountProjectionTest','DescriptionSuggestionsTest','MerchantTest','TransactionOrderTest','TransactionSearchTest','AccountPeriodTest'); $devices = @(
             'StatisticsDeviceTest','VisualFidelityDeviceTest',
+            'VisualRefreshDeviceTest#portraitSettingsAccountsAndSystemBarsStayConsistent',
             'VisualRefreshDeviceTest#landscapeLargeTextKeepsSettingsAndLastAccountReachable',
             'VisualRefreshDeviceTest#portraitFullEntryKeepsActionsAboveKeyboard',
             'VisualRefreshDeviceTest#landscapeLargeTextFullEntryKeepsActionsAboveKeyboard',

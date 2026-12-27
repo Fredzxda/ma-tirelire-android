@@ -66,7 +66,7 @@ internal fun ReconciliationDialog(model: DemoViewModel, names: List<String>) {
                         }
                         TextButton(onClick = { model.updateReconciliation { it.copy(criteria = ReconciliationCriteria()) } },
                             modifier = Modifier.testTag("reconcile-reset")) { Text(stringResource(R.string.search_clear)) }
-                        Button(onClick = {
+                        AppButton(onClick = {
                             busy = true
                             job = scope.launch {
                                 val found = withContext(Dispatchers.Default) {
@@ -82,7 +82,7 @@ internal fun ReconciliationDialog(model: DemoViewModel, names: List<String>) {
                             Text(stringResource(if (found.tooMany) R.string.reconcile_too_many else if (found.limited)
                                 R.string.reconcile_limited else if (found.choices.isEmpty()) R.string.reconcile_no_match else R.string.reconcile_proposals))
                             found.choices.forEachIndexed { index, ids ->
-                                OutlinedButton(onClick = { model.updateReconciliation { it.copy(selected = it.selected + ids) } },
+                                AppOutlinedButton(onClick = { model.updateReconciliation { it.copy(selected = it.selected + ids) } },
                                     modifier = Modifier.fillMaxWidth().testTag("reconcile-choice-$index")) {
                                     Column { draft.original.filter { it.id in ids }.forEach { row ->
                                         Text(row.description + " · " + money(row.amount, model.currencyCode(draft.account)))
@@ -114,7 +114,7 @@ internal fun ReconciliationDialog(model: DemoViewModel, names: List<String>) {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = model::cancelReconciliation, modifier = Modifier.testTag("reconcile-cancel")) { Text(stringResource(R.string.cancel)) }
-                    Button(onClick = { approval = draft }, enabled = difference?.signum() == 0,
+                    AppButton(onClick = { approval = draft }, enabled = difference?.signum() == 0,
                         modifier = Modifier.testTag("reconcile-review")) { Text(stringResource(R.string.reconcile_confirm)) }
                 }
             }

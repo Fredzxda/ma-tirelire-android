@@ -39,7 +39,7 @@ internal fun ReferenceManagementDialog(model: DemoViewModel, onDismiss: () -> Un
         Text(stringResource(R.string.refs_title), style = MaterialTheme.typography.titleMedium)
         FilterChip(selected = category, onClick = { category = true }, label = { Text(stringResource(R.string.refs_categories)) })
         FilterChip(selected = !category, onClick = { category = false }, label = { Text(stringResource(R.string.refs_payments)) })
-        OutlinedButton(onClick = { creating = true }) { Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment)) }
+        AppOutlinedButton(onClick = { creating = true }) { Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment)) }
         if (category) ReferenceCheck(stringResource(R.string.icons_show), model.showCategoryIcons) { model.setShowCategoryIcons(it) }
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.refs_close)) }
     }
@@ -73,7 +73,7 @@ internal fun ReferenceManagementDialog(model: DemoViewModel, onDismiss: () -> Un
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = category, onClick = { category = true }, label = { Text(stringResource(R.string.refs_categories)) })
                     FilterChip(selected = !category, onClick = { category = false }, label = { Text(stringResource(R.string.refs_payments)) })
-                    OutlinedButton(onClick = { creating = true }) { Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment)) }
+                    AppOutlinedButton(onClick = { creating = true }) { Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment)) }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val treeHeight = 190.dp.coerceAtMost(maxHeight * .45f)
@@ -147,7 +147,7 @@ private fun ReferenceEditor(model: DemoViewModel, category: Boolean, original: S
     } else Text(stringResource(R.string.refs_transfer_protected), style = MaterialTheme.typography.bodySmall)
     if (error) Text(stringResource(R.string.refs_error), color = MaterialTheme.colorScheme.error)
     if (saved) Text(stringResource(R.string.refs_saved), color = MaterialTheme.colorScheme.primary)
-    Button(onClick = {
+    AppButton(onClick = {
         val options = if (dedicatedTransfer) stored else ReferenceOptions(
             parent = if (category) parent.ifBlank { null } else null,
             kind = ReferenceKind.valueOf(kindName), hidden = hidden, accounts = accounts, icon = if (category) icon else null, inheritIcon = category && inheritIcon)
@@ -187,7 +187,7 @@ private fun ReferenceChoice(label: String, selected: String, choices: List<Pair<
     Column(Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Box {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            AppOutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(selected, Modifier.weight(1f))
                 Text("▾")
             }

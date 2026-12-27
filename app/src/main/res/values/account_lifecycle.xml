@@ -15,6 +15,6 @@
     <string name="account_archived_readonly">Archivé — historique en consultation</string>
     <string name="account_unarchive">Désarchiver le compte</string>
     <string name="account_swipe_hint">Glisser à gauche pour archiver, à droite pour supprimer. Une confirmation est toujours demandée.</string>
-    <string name="account_active_total">Total des comptes actifs (EUR)</string>
+    <string name="account_active_total">Total des comptes</string>
     <string name="account_unarchive_short">Désarchiver</string>
 </resources>

@@ -241,7 +241,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                 FilterChip(shape = RoundedCornerShape(6.dp), colors = FilterChipDefaults.filterChipColors(containerColor = AppPalette.Ivory, selectedContainerColor = AppPalette.Teal, selectedLabelColor = Color.White), selected = period.scope == PeriodScope.ALL,
                                     onClick = { model.accountPeriod = period.copy(scope = PeriodScope.ALL) },
                                     modifier = Modifier.testTag("period-all"), label = { Text(stringResource(R.string.period_all)) })
-                                OutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { model.beginAdvancedSearch(java.util.Locale.getDefault()) }, modifier = Modifier.testTag("period-custom")) {
+                                AppOutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { model.beginAdvancedSearch(java.util.Locale.getDefault()) }, modifier = Modifier.testTag("period-custom")) {
                                     Text(stringResource(R.string.advanced_custom_dates))
                                 }
                                 val undated = transactions.count { OperationDates.forOrdering(it.date) == null }
@@ -257,10 +257,10 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                         else indexes.lastOrNull { it < current } ?: indexes.lastOrNull()
                                     if (target != null) coroutineScope.launch { listState.animateScrollToItem(target) }
                                 }
-                                OutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); onReconcile() }, enabled = !model.isArchived(account)) { Text(stringResource(R.string.reconcile_open)) }
-                                OutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); model.forecastDraft = ForecastDraft(setOf(account)) },
+                                AppOutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); onReconcile() }, enabled = !model.isArchived(account)) { Text(stringResource(R.string.reconcile_open)) }
+                                AppOutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); model.forecastDraft = ForecastDraft(setOf(account)) },
                                     modifier = Modifier.testTag("forecast-open")) { Text(stringResource(R.string.forecast_title)) }
-                                OutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); showUpcoming = true }) { Text(stringResource(R.string.upcoming_open)) }
+                                AppOutlinedButton(shape = RoundedCornerShape(6.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink), onClick = { closeMenu(); showUpcoming = true }) { Text(stringResource(R.string.upcoming_open)) }
                             }
                             else -> Unit
                         }

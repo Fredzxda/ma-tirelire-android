@@ -7,7 +7,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -79,7 +78,7 @@ internal fun EntrySuggestionStrip(choices: List<Pair<String, String>>, tag: Stri
         Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = leadingSpace),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             choices.forEachIndexed { index, (text, itemTag) ->
-                OutlinedButton(onClick = { select(index) }, shape = RoundedCornerShape(8.dp),
+                AppOutlinedButton(onClick = { select(index) }, shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Sage, contentColor = AppPalette.Ink),
                     border = BorderStroke(2.dp, AppPalette.Teal),
                     modifier = Modifier.heightIn(min = 48.dp).testTag(itemTag)) {

@@ -8,6 +8,11 @@ Ce document actualise les lots initiaux du cadrage du 8 novembre ; leur numéro
 ne prouve pas leur achèvement. Les fonctions manquantes des anciens lots sont
 reprises ici. Chaque lot pourra être fractionné selon sa taille et les essais.
 
+Le 27 décembre, les retours visuels de Frédéric sont intégrés dans
+0.8.6-fix3-dev avant les exports : navigation, comptes, statistiques et saisie
+réutilisent les mêmes composants. Voir les [décisions et adaptations](design/harmonisation-0.8.6-fix3.md)
+et la [validation](VALIDATION-0.8.6-fix3-dev.md). Le lot Exports reste en 0.8.7-dev.
+
 ## Déjà disponible
 
 - Coffre local chiffré, authentification Android automatique, code supplémentaire

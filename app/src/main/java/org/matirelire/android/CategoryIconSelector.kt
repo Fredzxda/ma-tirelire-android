@@ -28,7 +28,7 @@ internal fun CategoryGlyph(model: DemoViewModel, category: String) {
 internal fun CategoryIconSelectorField(model: DemoViewModel, icon: String?, inherit: Boolean,
     parentAvailable: Boolean, stateKey: String, onSelect: (String?, Boolean) -> Unit) {
     var open by referenceMemory(model, "$stateKey-open") { false }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("$stateKey-open")) {
+    AppOutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("$stateKey-open")) {
         CategoryIconCatalog.find(icon)?.let { Icon(painterResource(it.drawableRes), null, Modifier.size(24.dp)); Spacer(Modifier.width(8.dp)) }
         Text(if (inherit) stringResource(R.string.icons_inherit) else CategoryIconCatalog.find(icon)?.let { stringResource(it.labelRes) }
             ?: stringResource(R.string.icons_none))

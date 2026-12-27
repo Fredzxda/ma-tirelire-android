@@ -98,11 +98,18 @@ class VisualFidelityDeviceTest {
             beginEntry(today)
             updateDraft(draft!!.copy(amount = "46.80", category = "Alimentation", payment = "Carte"))
         }
+        val accounts = DemoViewModel().apply {
+            restoreData(LedgerData(emptyList(), emptyList(), emptyList(),
+                listOf(BigDecimal("2250.00"), BigDecimal("5000.00")), null, accountNames = names))
+            generateDue(today)
+        }
         var phase by mutableIntStateOf(0)
+        var accountTotal = ""
         ui.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1f)) {
                 AppTheme {
+                    accountTotal = money(BigDecimal("7250.00"), "EUR")
                     SystemBarFrame {
                         Surface {
                             Column(Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -111,6 +118,8 @@ class VisualFidelityDeviceTest {
                                         0 -> TransactionsScreen(names, 0, "2250.00".toBigDecimal(), "2325.00".toBigDecimal(),
                                             operations.transactions, {}, {}, {}, {}, {}, operations)
                                         1 -> StatisticsScreen(statistics)
+                                        3 -> AccountsScreen(names, names.indices.map { accounts.balance(it) },
+                                            names.indices.map { accounts.balance(it, clearedOnly = true) }, accounts, {}, {}, {})
                                         else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                                             Text("Nouvelle opération", style = MaterialTheme.typography.titleLarge)
                                             EntrySuggestionHost {
@@ -122,9 +131,8 @@ class VisualFidelityDeviceTest {
                                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                                     listOf(R.string.accounts, R.string.transactions, R.string.visual_statistics_nav, R.string.settings)
                                         .forEachIndexed { index, label ->
-                                            NavigationBarItem(selected = index == if (phase == 1) 2 else 1,
-                                                onClick = {}, icon = { AppNavigationIcon(index) },
-                                                label = { Text(ui.activity.getString(label), maxLines = 1) })
+                                            AppNavigationItem(index, ui.activity.getString(label),
+                                                index == when (phase) { 1 -> 2; 3 -> 0; else -> 1 }, {}, Modifier.weight(1f))
                                         }
                                 }
                             }
@@ -157,7 +165,12 @@ class VisualFidelityDeviceTest {
 
         ui.runOnIdle { phase = 1 }
         ui.waitUntil(10_000) { ui.onAllNodesWithTag("statistics-totals").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithTag("statistics-view-PIE").assertIsDisplayed()
+        ui.onNodeWithTag("statistics-view-PIE").assertIsDisplayed().assertIsSelected().assertHeightIsAtLeast(48.dp)
+        val periodHeight = ui.onNodeWithTag("statistics-previous").fetchSemanticsNode().boundsInRoot.height
+        val accountsHeight = ui.onNodeWithTag("statistics-accounts").fetchSemanticsNode().boundsInRoot.height
+        val filtersHeight = ui.onNodeWithTag("statistics-filters").fetchSemanticsNode().boundsInRoot.height
+        assertEquals(periodHeight, accountsHeight, 1f)
+        assertEquals(accountsHeight, filtersHeight, 1f)
         ui.onNodeWithTag("statistics-chart").assertIsDisplayed()
         ui.onNodeWithTag("statistics-legend").assertIsDisplayed()
         capture("statistics.png")
@@ -176,7 +189,13 @@ class VisualFidelityDeviceTest {
         ui.waitForIdle()
         ui.onNodeWithTag("description-suggestions").assertIsDisplayed()
         capture("suggestions.png")
-        ui.runOnIdle { operations.clearSensitive(); statistics.clearSensitive(); suggestions.clearSensitive() }
+        ui.runOnIdle { phase = 3 }
+        ui.onNodeWithTag("account-projection").assertIsDisplayed()
+        ui.waitUntil(10_000) {
+            ui.onAllNodes(hasText(accountTotal)).fetchSemanticsNodes().size >= 2
+        }
+        capture("accounts.png")
+        ui.runOnIdle { operations.clearSensitive(); statistics.clearSensitive(); suggestions.clearSensitive(); accounts.clearSensitive() }
     }
 
     private fun capture(name: String) {

@@ -9,6 +9,9 @@ import android.widget.DatePicker
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -165,12 +168,24 @@ class VisualRefreshDeviceTest {
                 AppTheme { SystemBarFrame { EntryDialog(names, model) } }
             }
         }
+        ui.onNodeWithTag("entry-account").performScrollTo().performClick()
+        ui.onNodeWithText(names[1]).performClick()
+        ui.runOnIdle { assertEquals(1, model.draft!!.account) }
+        ui.onNodeWithTag("entry-direction-true").performScrollTo().performClick().assertIsSelected()
+        ui.runOnIdle { assertTrue(model.draft!!.income) }
+        ui.onNodeWithTag("entry-direction-false").performClick().assertIsSelected()
         ui.onNodeWithTag("entry-description").performScrollTo().performClick().performTextInput("Synthetic full entry")
         ui.waitUntil(5_000) { keyboardVisible() }
         ui.onNodeWithTag("entry-cancel").assertIsDisplayed()
         ui.onNodeWithTag("entry-save").assertIsDisplayed()
         ui.onNodeWithTag("entry-information").assertIsDisplayed().performClick()
         ui.onNodeWithTag("entry-information-content").assertExists()
+        val helpLayouts = mutableListOf<TextLayoutResult>()
+        ui.onNodeWithText(ui.activity.getString(R.string.entry_party_information))
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(helpLayouts) }
+        val helpColor = helpLayouts.single().layoutInput.style.color
+        assertTrue("Information text must remain dark and opaque on its light dialog surface",
+            helpColor.luminance() < .3f && helpColor.alpha > .9f)
         ui.onNodeWithText(ui.activity.getString(android.R.string.ok)).performClick()
         ui.onNodeWithTag("entry-information-content").assertDoesNotExist()
         ui.onNodeWithTag("entry-description").performScrollTo().performClick()

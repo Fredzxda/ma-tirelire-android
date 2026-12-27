@@ -10,7 +10,7 @@
     <string name="settings">Settings</string>
     <string name="overview">A clear picture of your accounts</string>
     <string name="total_balance">Total across accounts</string>
-    <string name="consolidated_cleared">Cleared total: %1$s</string>
+    <string name="consolidated_cleared">Cleared: %1$s</string>
     <string name="total_short">Total: %1$s</string>
     <string name="cleared_short">Cleared: %1$s</string>
     <string name="cleared_balance">Cleared balance</string>
@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Presentation refined to follow the mockups: white separators, Operations typography and buttons, tighter cards and distinct state colours. Unified Statistics controls, chart on the left with independently scrolling groups on the right, and detailed percentages below. More visible suggestion strip.</string>
-    <string name="release_notes_tests">In Operations, compare separators, buttons, spacing and states; open Search and the other menus. In Statistics, scroll groups on the right while keeping the chart visible, then expand details and check percentages. Try suggestions with the keyboard open, in portrait and landscape.</string>
+    <string name="release_notes_changes">Navigation highlights both icon and label in a rectangle. Accounts: shorter labels, forecast beside the total and square add button. Statistics: capitalized month, equal height controls, shared compact selectors, white donut percentages when space permits and highlighted expanded categories. Entry: readable help, unified account picker and outlined date, category and frequency fields with fixed labels.</string>
+    <string name="release_notes_tests">Compare all four screens with the mockups. Check account forecasts, statistics selectors and categories, donut percentages and centre text. In New entry, open Information, change account and direction, then choose date, category and frequency. Try portrait, landscape, keyboard and enlarged text.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

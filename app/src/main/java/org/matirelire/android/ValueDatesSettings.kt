@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 @Composable
 internal fun ValueDateSettingsButton(model: DemoViewModel) {
     var open by referenceMemory(model,"value-settings-open") { false }
-    OutlinedButton(onClick={open=true},modifier=Modifier.testTag("value-settings-open")) { Text(stringResource(R.string.value_rules)) }
+    AppOutlinedButton(onClick={open=true},modifier=Modifier.testTag("value-settings-open")) { Text(stringResource(R.string.value_rules)) }
     if(open) ValueDateSettingsDialog(model) { open=false }
 }
 
@@ -50,7 +50,7 @@ internal fun ValueDateSettingsDialog(model: DemoViewModel, close: () -> Unit) {
             TextButton(onClick={info=true}) { Text(stringResource(R.string.value_information)) }
             var expanded by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(onClick={expanded=true},modifier=Modifier.testTag("value-payment")) { Text(payment) }
+                AppOutlinedButton(onClick={expanded=true},modifier=Modifier.testTag("value-payment")) { Text(payment) }
                 DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
                     model.payments.forEach { name -> DropdownMenuItem(text={Text(name)},onClick={payment=name;expanded=false}) }
                 }
@@ -66,8 +66,8 @@ internal fun ValueDateSettingsDialog(model: DemoViewModel, close: () -> Unit) {
             if(rule!=null) {
                 Text(stringResource(R.string.value_delay,rule.days))
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick={save(rule.copy(days=rule.days-1))},enabled=rule.days > -365,modifier=Modifier.testTag("value-delay-minus")) { Text("−") }
-                    OutlinedButton(onClick={save(rule.copy(days=rule.days+1))},enabled=rule.days < 365,modifier=Modifier.testTag("value-delay-plus")) { Text("+") }
+                    AppOutlinedButton(onClick={save(rule.copy(days=rule.days-1))},enabled=rule.days > -365,modifier=Modifier.testTag("value-delay-minus")) { Text("−") }
+                    AppOutlinedButton(onClick={save(rule.copy(days=rule.days+1))},enabled=rule.days < 365,modifier=Modifier.testTag("value-delay-plus")) { Text("+") }
                 }
                 Row {
                     Checkbox(checked=rule.workingDays,onCheckedChange={save(rule.copy(workingDays=it))})
@@ -92,7 +92,7 @@ internal fun ValueDateSettingsDialog(model: DemoViewModel, close: () -> Unit) {
                 }
             }
             val pickerTitle=stringResource(R.string.value_closed_dates)
-            OutlinedButton(onClick={
+            AppOutlinedButton(onClick={
                 val today=LocalDate.now()
                 picker?.dismiss()
                 picker=DatePickerDialog(context,{_,y,m,d ->

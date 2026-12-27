@@ -19,7 +19,7 @@ private data class BookForm(val account: Int, val name: String = "", val first: 
 @Composable
 internal fun ChequebookSettings(model: DemoViewModel) {
     var open by referenceMemory(model,"chequebooks-open") { false }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("chequebooks-settings")) { Text(stringResource(R.string.books_title)) }
+    AppOutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("chequebooks-settings")) { Text(stringResource(R.string.books_title)) }
     if(open) ChequebookDialog(model) { open = false }
 }
 @Composable
@@ -77,7 +77,7 @@ private fun BookFormContent(model: DemoViewModel, form: BookForm, change: (BookF
         PinnedLabelField(form.last,{change(form.copy(last=it,failed=false))},stringResource(R.string.books_last),Modifier.fillMaxWidth().testTag("books-last"),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),maxLength=12)
         if(form.failed) Text(stringResource(R.string.books_invalid),color=MaterialTheme.colorScheme.error)
         val chequePaymentName = stringResource(R.string.books_payment_name)
-        Button(onClick={change(if(model.addChequebook(form.account,form.name,form.first,form.last,chequePaymentName)) BookForm(form.account) else form.copy(failed=true))},modifier=Modifier.testTag("books-add")) {
+        AppButton(onClick={change(if(model.addChequebook(form.account,form.name,form.first,form.last,chequePaymentName)) BookForm(form.account) else form.copy(failed=true))},modifier=Modifier.testTag("books-add")) {
             Text(stringResource(R.string.books_add))
         }
     }

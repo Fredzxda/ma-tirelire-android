@@ -15,7 +15,7 @@ internal fun EntryCompactSelector(label: String, value: String, onClick: () -> U
     val prompt = stringResource(R.string.choose_reference)
     Box(modifier.heightIn(min = 56.dp).semantics(mergeDescendants = true) {}) {
         PinnedLabelField(value, {}, label, Modifier.fillMaxWidth().clearAndSetSemantics {},
-            readOnly = true, placeholder = prompt)
+            readOnly = true, placeholder = prompt, trailingIcon = { AppDropdownChevron() })
         Spacer(Modifier.matchParentSize().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "$label: ${value.ifBlank { prompt }}" })
     }

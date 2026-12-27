@@ -13,16 +13,19 @@ import androidx.compose.ui.Modifier
 @Composable
 internal fun PinnedLabelField(value: String, onValueChange: (String) -> Unit, label: String,
     modifier: Modifier = Modifier, readOnly: Boolean = false, placeholder: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default, maxLength: Int = Int.MAX_VALUE) {
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default, maxLength: Int = Int.MAX_VALUE,
+    trailingIcon: @Composable (() -> Unit)? = null) {
     val state = remember { TextFieldState(initialText = value) }
     val currentOnChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(value) {
         if (state.text.toString() != value) state.edit { replace(0, length, value) }
     }
     OutlinedTextField(state = state, modifier = modifier, readOnly = readOnly,
+        shape = AppControlShape, trailingIcon = trailingIcon,
         labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
         label = { Text(label) }, placeholder = { if (placeholder != null) Text(placeholder, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-        textStyle = MaterialTheme.typography.bodyLarge, lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        lineLimits = if (readOnly) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
         keyboardOptions = keyboardOptions,
         inputTransformation = InputTransformation {
             if (length > maxLength) replace(maxLength, length, "")

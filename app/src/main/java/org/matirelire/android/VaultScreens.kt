@@ -80,7 +80,7 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
                     controller.needsCode -> {
                         Text(stringResource(R.string.vault_extra_required))
                         SecretField(code, { code = it }, R.string.vault_extra_code, !controller.busy)
-                        Button(onClick = { controller.submitExtraCode(code); code = "" },
+                        AppButton(onClick = { controller.submitExtraCode(code); code = "" },
                             enabled = !controller.busy && code.isNotBlank()) {
                             Text(stringResource(R.string.vault_continue))
                         }
@@ -93,7 +93,7 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
                         Text(stringResource(R.string.vault_locked_description))
                         if (controller.restorePending) Text(stringResource(R.string.vault_restore_unlock_first))
                         else if (controller.directorySelected) Text(stringResource(R.string.vault_directory_unlock_first))
-                        Button(onClick = { controller.unlock(activity) }, enabled = !controller.busy) {
+                        AppButton(onClick = { controller.unlock(activity) }, enabled = !controller.busy) {
                             Text(stringResource(R.string.vault_unlock_phone))
                         }
                     }
@@ -104,11 +104,11 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
                         if (code.isNotEmpty()) SecretField(confirmation, { confirmation = it }, R.string.vault_confirm_code, !controller.busy)
                         val codeMatches = code.isEmpty() || code == confirmation
                         if (!codeMatches && confirmation.isNotEmpty()) Text(stringResource(R.string.vault_mismatch), color = MaterialTheme.colorScheme.error)
-                        Button(onClick = { controller.create(activity, code); code = ""; confirmation = "" },
+                        AppButton(onClick = { controller.create(activity, code); code = ""; confirmation = "" },
                             enabled = !controller.busy && codeMatches) {
                             Text(stringResource(R.string.vault_create))
                         }
-                        OutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
+                        AppOutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
                             Text(stringResource(R.string.vault_restore_pick))
                         }
                     }
@@ -136,7 +136,7 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
         if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (section == SettingsSection.BACKUPS) {
-        OutlinedButton(onClick = { controller.pickDirectory?.invoke() }, enabled = !controller.busy) {
+        AppOutlinedButton(onClick = { controller.pickDirectory?.invoke() }, enabled = !controller.busy) {
             Text(stringResource(if (controller.directorySelected) R.string.vault_change_directory else R.string.vault_choose_directory))
         }
         if (controller.directorySelected) {
@@ -144,7 +144,7 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
             SecretField(password, { password = it }, R.string.vault_backup_password, !controller.busy)
             SecretField(confirmation, { confirmation = it }, R.string.vault_confirm_password, !controller.busy)
             if (confirmation.isNotEmpty() && password != confirmation) Text(stringResource(R.string.vault_mismatch), color = MaterialTheme.colorScheme.error)
-            Button(onClick = { controller.configureBackup(password); password = ""; confirmation = "" },
+            AppButton(onClick = { controller.configureBackup(password); password = ""; confirmation = "" },
                 enabled = !controller.busy && password.length >= 16 && password == confirmation) {
                 Text(stringResource(R.string.vault_configure_backup))
             }
@@ -152,7 +152,7 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
         val last = if (controller.lastBackupMillis > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(controller.lastBackupMillis))
             else stringResource(R.string.vault_no_backup)
         Text(stringResource(R.string.vault_last_backup, last))
-        Button(onClick = controller::backupNow, enabled = controller.backupConfigured && !controller.busy) {
+        AppButton(onClick = controller::backupNow, enabled = controller.backupConfigured && !controller.busy) {
             Text(stringResource(R.string.vault_backup_now))
         }
         HorizontalDivider()
@@ -160,8 +160,8 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
         if (controller.restorePending) RestoreForm(controller, activity)
         HorizontalDivider()
         }
-        if (section == SettingsSection.SECURITY) OutlinedButton(onClick = controller::lock, enabled = !controller.busy) { Text(stringResource(R.string.vault_lock_now)) }
-        if (section == SettingsSection.ABOUT) OutlinedButton(onClick = { showLicenses = !showLicenses }) {
+        if (section == SettingsSection.SECURITY) AppOutlinedButton(onClick = controller::lock, enabled = !controller.busy) { Text(stringResource(R.string.vault_lock_now)) }
+        if (section == SettingsSection.ABOUT) AppOutlinedButton(onClick = { showLicenses = !showLicenses }) {
             Text(stringResource(R.string.vault_licenses))
         }
         if (showLicenses) {
@@ -175,7 +175,7 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
 
 @Composable
 private fun RestorePicker(controller: VaultController) {
-    OutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
+    AppOutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
         Text(stringResource(if (controller.restorePending) R.string.vault_restore_change else R.string.vault_restore_pick))
     }
     if (controller.restorePending) Text(stringResource(R.string.vault_restore_selected))
@@ -202,7 +202,7 @@ private fun RestoreForm(controller: VaultController, activity: FragmentActivity)
             Checkbox(checked = accepted, onCheckedChange = { accepted = it }, enabled = !controller.busy)
             Text(stringResource(R.string.vault_restore_accept), modifier = Modifier.weight(1f).padding(top = 12.dp))
         }
-        Button(onClick = {
+        AppButton(onClick = {
             controller.restore(activity, password, extraCode)
             password = ""
             extraCode = ""

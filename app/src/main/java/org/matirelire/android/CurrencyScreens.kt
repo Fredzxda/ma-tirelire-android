@@ -36,7 +36,7 @@ internal fun CurrencySelector(code: String, onSelect: (String) -> Unit, enabled:
         modifier.testTag("currency-selector"), enabled = enabled)
     else Column(modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.labelLarge)
-        OutlinedButton(onClick = { query = ""; open = true }, enabled = enabled,
+        AppOutlinedButton(onClick = { query = ""; open = true }, enabled = enabled,
             modifier = Modifier.fillMaxWidth().testTag("currency-selector")) {
             Text("$code · ${runCatching { Currency.getInstance(code).getDisplayName(locale) }.getOrDefault(code)}",
                 Modifier.weight(1f))
@@ -102,7 +102,7 @@ internal fun CurrencySettings(model: DemoViewModel) {
                 PinnedLabelField(text, { text = it; failed = false; saved = false },
                     stringResource(R.string.currency_local_rate_label, code), Modifier.fillMaxWidth().testTag("currency-local-rate"),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), maxLength = 48)
-                Button(onClick = {
+                AppButton(onClick = {
                     saved = model.setLocalRate(code, text, locale)
                     failed = !saved
                 }, modifier = Modifier.testTag("currency-save-rate")) { Text(stringResource(R.string.save)) }

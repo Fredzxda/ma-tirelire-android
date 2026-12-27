@@ -27,10 +27,10 @@ internal fun BatchCommands(model: DemoViewModel, visible: List<DemoTransaction>,
         Text(stringResource(R.string.batch_count, marked))
         TextButton(onClick = { navigate(false) }) { Text(stringResource(R.string.batch_previous)) }
         TextButton(onClick = { navigate(true) }) { Text(stringResource(R.string.batch_next)) }
-        OutlinedButton(onClick = { model.batchPlan = model.previewBatch(BatchAction.CLEAR, ids) },
+        AppOutlinedButton(onClick = { model.batchPlan = model.previewBatch(BatchAction.CLEAR, ids) },
             enabled = model.previewBatch(BatchAction.CLEAR, ids) != null,
             modifier = Modifier.testTag("batch-clear")) { Text(stringResource(R.string.batch_clear)) }
-        OutlinedButton(onClick = { model.batchPlan = model.previewBatch(BatchAction.DELETE, ids) },
+        AppOutlinedButton(onClick = { model.batchPlan = model.previewBatch(BatchAction.DELETE, ids) },
             enabled = model.previewBatch(BatchAction.DELETE, ids) != null,
             modifier = Modifier.testTag("batch-delete")) { Text(stringResource(R.string.batch_delete)) }
     }

@@ -848,12 +848,7 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                         }
                     }
                     labels.forEachIndexed { index, label ->
-                        NavigationRailItem(
-                            selected = destination == index,
-                            onClick = { navigate(index) },
-                            icon = { AppNavigationIcon(index) },
-                            label = { Text(label, maxLines = 1) },
-                        )
+                        AppNavigationItem(index, label, destination == index, { navigate(index) }, Modifier.width(112.dp))
                     }
                 }
             }
@@ -863,12 +858,7 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                 bottomBar = {
                     if (!wide) NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                         labels.forEachIndexed { index, label ->
-                            NavigationBarItem(
-                                selected = destination == index,
-                                onClick = { navigate(index) },
-                                icon = { AppNavigationIcon(index) },
-                                label = { Text(label, maxLines = 1) },
-                            )
+                            AppNavigationItem(index, label, destination == index, { navigate(index) }, Modifier.weight(1f))
                         }
                     }
                 },
@@ -913,18 +903,33 @@ internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, cle
         item { Text(stringResource(R.string.accounts), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF206859)), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(stringResource(R.string.account_active_total), color = Color(0xFFDAEBDF))
-                    Text(model.consolidated()?.let { money(it) } ?: stringResource(R.string.currency_missing_rates), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(stringResource(R.string.consolidated_cleared, model.consolidated(true)?.let { money(it) } ?: stringResource(R.string.currency_missing_rates)), color = Color(0xFFDAEBDF), modifier = Modifier.padding(top = 8.dp))
-                    AccountProjectionValue(model)
+                BoxWithConstraints(Modifier.padding(16.dp)) {
+                    val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.3f
+                    val totals: @Composable (Modifier) -> Unit = { modifier ->
+                        Column(modifier) {
+                            Text(stringResource(R.string.account_active_total), color = AppPalette.Sage,
+                                style = MaterialTheme.typography.titleMedium)
+                            Text(model.consolidated()?.let { money(it) } ?: stringResource(R.string.currency_missing_rates),
+                                style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(stringResource(R.string.consolidated_cleared, model.consolidated(true)?.let { money(it) }
+                                ?: stringResource(R.string.currency_missing_rates)), color = AppPalette.Sage,
+                                modifier = Modifier.padding(top = 8.dp))
+                        }
+                    }
+                    if (stacked) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        totals(Modifier.fillMaxWidth())
+                        AccountProjectionValue(model)
+                    } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                        totals(Modifier.weight(1f))
+                        Box(Modifier.weight(1f)) { AccountProjectionValue(model) }
+                    }
                 }
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.your_accounts), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                FilledIconButton(onClick = onAdd, enabled = names.size < 50) { Icon(painterResource(R.drawable.ic_ui_plus), stringResource(R.string.account_add)) }
+                FilledIconButton(onClick = onAdd, enabled = names.size < 50, shape = AppControlShape) { Icon(painterResource(R.drawable.ic_ui_plus), stringResource(R.string.account_add)) }
             }
         }
         item { Text(stringResource(R.string.account_swipe_hint), style = MaterialTheme.typography.bodySmall) }
@@ -1000,12 +1005,12 @@ internal fun SettingsScreen(vault: VaultController, activity: FragmentActivity) 
             .testTag("settings-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (section) {
                 SettingsSection.REFERENCES -> {
-                    OutlinedButton(onClick = { references = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
+                    AppOutlinedButton(onClick = { references = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
                     CurrencySettings(model)
                     ChequebookSettings(model)
                 }
                 SettingsSection.PLANNING -> {
-                    OutlinedButton(onClick = { rules = true }) { Text(stringResource(R.string.repeat_manage)) }
+                    AppOutlinedButton(onClick = { rules = true }) { Text(stringResource(R.string.repeat_manage)) }
                     if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
                     AnticipationSettings(model, enabled = !vault.busy)
                     AlertsButton(model, vault)
@@ -1037,7 +1042,7 @@ internal fun SettingsScreen(vault: VaultController, activity: FragmentActivity) 
                     InformationHeader(R.string.date_migration_title, listOf(R.string.date_migration_hint))
                     val unresolved = model.transactions.count { OperationDates.parse(it.date) == null && OperationDates.forOrdering(it.date) == null }
                     if (unresolved > 0) Text(stringResource(R.string.date_migration_unresolved, unresolved), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
+                    AppOutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
                 }
             }
         }
@@ -1052,7 +1057,7 @@ private fun PauseScreen(onResume: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.pause_detail))
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onResume) { Text(stringResource(R.string.resume)) }
+            AppButton(onClick = onResume) { Text(stringResource(R.string.resume)) }
         }
     }
 }
@@ -1091,19 +1096,18 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 Column(Modifier.fillMaxSize()) {
-                    OperationsHeaderTheme {
-                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+                    Row(Modifier.fillMaxWidth().background(AppPalette.Teal).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(if (draft.editingId == null) R.string.new_transaction else R.string.edit_transaction),
-                            modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
                         EntryHelp(draft, linked = toDelete?.peerId != null)
-                        if (toDelete?.peerId != null) TextButton(onClick = { detach = true }) { Text(stringResource(R.string.currency_detach)) }
+                        if (toDelete?.peerId != null) TextButton(onClick = { detach = true },
+                            colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.currency_detach)) }
                         if (draft.editingId != null) IconButton(onClick = { confirmDelete = true }) {
                             Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.delete_action),
-                                tint = MaterialTheme.colorScheme.error)
+                                tint = Color.White)
                         }
-                        if (twoColumns) EntryActions(model, draft, locale)
-                    }
+                        if (twoColumns) EntryActions(model, draft, locale, onHeader = true)
                     }
                     HorizontalDivider()
                     // Account navigation stays narrow; the form owns the remaining width.
@@ -1117,10 +1121,8 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                             VerticalDivider()
                             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    EntryDirection(model, draft)
-                                    EntryDate(model, draft)
-                                }
+                                EntryDirection(model, draft)
+                                EntryDate(model, draft)
                                 EntryTemplateButton(model)
                                 EntryFinancialFields(model, draft)
                                 EntryCategory(model, draft)
@@ -1172,20 +1174,18 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
 }
 
 @Composable
-private fun EntryAccounts(names: List<String>, model: DemoViewModel, draft: EntryDraft, horizontal: Boolean = false) {
-    if (horizontal) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+private fun EntryAccounts(names: List<String>, model: DemoViewModel, draft: EntryDraft) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        AppRectangle(names[draft.account], Modifier.fillMaxWidth().testTag("entry-account"),
+            leadingIcon = R.drawable.ic_ui_bank, dropdown = true) { expanded = true }
+        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             names.forEachIndexed { index, name ->
-                if (!model.isArchived(index) || draft.account == index) FilterChip(selected = draft.account == index,
-                    onClick = { model.changeDraftAccount(index) }, enabled = draft.editingId == null || draft.transferTarget == null,
-                    label = { Text(name, maxLines = 1) })
+                if (!model.isArchived(index) || draft.account == index) DropdownMenuItem(
+                    text = { Text(name) }, enabled = draft.editingId == null || draft.transferTarget == null,
+                    onClick = { model.changeDraftAccount(index); expanded = false })
             }
         }
-    } else {
-        names.forEachIndexed { index, name -> if (!model.isArchived(index) || draft.account == index) FilterChip(selected = draft.account == index, onClick = { model.changeDraftAccount(index) }, enabled = draft.editingId == null || draft.transferTarget == null, modifier = Modifier.fillMaxWidth(), label = { Text(name) }) }
     }
 }
 
@@ -1195,9 +1195,9 @@ private fun EntryDirection(model: DemoViewModel, draft: EntryDraft) {
         Text(stringResource(if (draft.income) R.string.transfer_received else R.string.transfer_sent))
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = !draft.income, onClick = { model.updateDraft(draft.copy(income = false)) }, label = { Text(stringResource(R.string.expense)) })
-        FilterChip(selected = draft.income, onClick = { model.updateDraft(draft.copy(income = true)) }, label = { Text(stringResource(R.string.income)) })
+    AppSegments(listOf(false, true), draft.income,
+        { stringResource(if (it) R.string.income else R.string.expense) }, "entry-direction") {
+        model.updateDraft(draft.copy(income = it))
     }
 }
 
@@ -1256,7 +1256,7 @@ private fun EntryAmountCurrency(model: DemoViewModel, draft: EntryDraft, modifie
 
 @Composable
 private fun EntryBasics(names: List<String>, model: DemoViewModel, draft: EntryDraft) {
-    EntryAccounts(names, model, draft, horizontal = true)
+    EntryAccounts(names, model, draft)
     EntryDirection(model, draft)
     EntryDate(model, draft)
     EntryFinancialFields(model, draft)
@@ -1354,16 +1354,20 @@ private fun ReleaseNotesDialog(vault: VaultController) {
 }
 
 @Composable
-private fun EntryActions(model: DemoViewModel, draft: EntryDraft, locale: Locale) {
+private fun EntryActions(model: DemoViewModel, draft: EntryDraft, locale: Locale, onHeader: Boolean = false) {
     val keyboard = LocalSoftwareKeyboardController.current
     var chooseScope by remember { mutableStateOf(false) }
     val row = model.transactions.firstOrNull { it.id == draft.editingId }
-    TextButton(onClick = model::cancelEntry, modifier = Modifier.testTag("entry-cancel")) { Text(stringResource(R.string.cancel)) }
-    Button(onClick = {
+    TextButton(onClick = model::cancelEntry, modifier = Modifier.testTag("entry-cancel"),
+        colors = ButtonDefaults.textButtonColors(contentColor = if (onHeader) Color.White else MaterialTheme.colorScheme.primary)) { Text(stringResource(R.string.cancel)) }
+    AppButton(onClick = {
         keyboard?.hide()
         if (model.needsSeriesScope(locale)) chooseScope = true
         else model.saveEntry(locale, java.time.LocalDate.now().toString())
-    }, enabled = !draft.addingCategory && !draft.addingPayment, modifier = Modifier.testTag("entry-save")) {
+    }, enabled = !draft.addingCategory && !draft.addingPayment, modifier = Modifier.testTag("entry-save"),
+        shape = AppControlShape,
+        colors = if (onHeader) ButtonDefaults.buttonColors(containerColor = AppPalette.Sage, contentColor = AppPalette.Ink)
+            else ButtonDefaults.buttonColors()) {
         Text(stringResource(if (model.seriesOnlyEdit(locale)) R.string.repeat_save_series
             else if (row?.let { RecurringState.of(it, model.calendarToday) } == RecurringState.FORECAST) R.string.repeat_prepare_occurrence
             else if (row?.let { it.seriesId != null && !it.amountConfirmed } == true) R.string.repeat_confirm_occurrence else R.string.save))
@@ -1407,7 +1411,7 @@ private fun AccountDialog(model: DemoViewModel) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (draft.index != null && model.isArchived(draft.index)) {
                     Text(stringResource(R.string.account_archived_readonly))
-                    Button(onClick = { model.unarchiveAccount(draft.index) }, modifier = Modifier.testTag("account-unarchive")) { Text(stringResource(R.string.account_unarchive)) }
+                    AppButton(onClick = { model.unarchiveAccount(draft.index) }, modifier = Modifier.testTag("account-unarchive")) { Text(stringResource(R.string.account_unarchive)) }
                 }
                 CurrencySelector(draft.currency, { model.updateAccountDraft(draft.copy(currency = it)) },
                     enabled = draft.index == null || (!model.isArchived(draft.index) && model.openings[draft.index].signum() == 0 && model.transactions.none { it.account == draft.index } && model.rules.none { it.account == draft.index || it.target == draft.index }), model = model, stateKey = "account-currency-selector")
@@ -1436,7 +1440,7 @@ private fun EntryDate(model: DemoViewModel, draft: EntryDraft) {
     val legacy = model.transactions.firstOrNull { it.id == draft.editingId }?.date
     val shown = draft.date.ifEmpty { legacy.orEmpty() }
     Column {
-        OutlinedButton(onClick = {
+        EntryCompactSelector(stringResource(R.string.entry_date_label), OperationDates.display(shown, locale), {
             val date = OperationDates.parse(draft.date) ?: java.time.LocalDate.now()
             picker?.dismiss()
             picker = DatePickerDialog(context, { _, year, month, day ->
@@ -1446,7 +1450,7 @@ private fun EntryDate(model: DemoViewModel, draft: EntryDraft) {
                 window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 show()
             }
-        }) { Text(stringResource(R.string.operation_date, OperationDates.display(shown, locale))) }
+        }, Modifier.fillMaxWidth().testTag("entry-date"))
         if (draft.date.isEmpty() && legacy != null) Text(stringResource(R.string.operation_date_legacy),
             style = MaterialTheme.typography.bodySmall)
     }
@@ -1512,7 +1516,8 @@ internal fun EntryRepeat(model: DemoViewModel, draft: EntryDraft) {
             IconButton(onClick = { information = true }, modifier = Modifier.testTag("repeat-information").semantics { contentDescription = infoLabel }) { Text("ⓘ") }
         }
         Box {
-            OutlinedButton(onClick = { expanded = true }) { Text(repeatLabel(draft.repeatFrequency)) }
+            EntryCompactSelector(stringResource(R.string.repeat_title), repeatLabel(draft.repeatFrequency),
+                { expanded = true }, Modifier.fillMaxWidth().testTag("entry-frequency"))
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 RepeatFrequency.entries.forEach { frequency ->
                     DropdownMenuItem(text = { Text(repeatLabel(frequency)) }, onClick = {

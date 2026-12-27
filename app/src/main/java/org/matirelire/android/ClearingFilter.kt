@@ -23,7 +23,7 @@ internal fun ClearingFilterSelector(model: DemoViewModel) {
         ClearingFilter.UNCLEARED -> R.string.search_clearing_uncleared
     }
     Box {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("operations-clearing-filter"),
+        AppOutlinedButton(onClick = { open = true }, modifier = Modifier.testTag("operations-clearing-filter"),
             shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, AppPalette.Teal),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {

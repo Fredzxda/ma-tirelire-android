@@ -22,6 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import kotlin.math.cos
+import kotlin.math.sin
 import java.math.BigDecimal
 import java.math.MathContext
 import kotlin.math.atan2
@@ -40,6 +45,9 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
     val total = magnitudes.fold(BigDecimal.ZERO, BigDecimal::add)
     val fractions = magnitudes.map { if (total.signum() == 0) 0f else it.divide(total, MathContext.DECIMAL32).toFloat() }
     val description = stringResource(R.string.statistics_chart_accessible)
+    val textMeasurer = rememberTextMeasurer()
+    val percentageStyle = MaterialTheme.typography.labelMedium.copy(color = Color.White, fontWeight = FontWeight.Bold)
+    val percentageLabels = magnitudes.map { statisticsPercent(it, total) }
     Row(Modifier.fillMaxWidth().heightIn(min = 200.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         BoxWithConstraints(Modifier.weight(.48f), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -71,12 +79,36 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
                     drawArc(chartColors[index % chartColors.size].copy(alpha = if (selected == null || selected == displayRows[index].key) 1f else .45f),
                         start, sweep, false, topLeft = Offset(padding,padding),
                         size = androidx.compose.ui.geometry.Size(size.width - stroke,size.height - stroke), style = Stroke(stroke))
+                    val label = textMeasurer.measure(percentageLabels[index], percentageStyle)
+                    val radius = (size.minDimension - stroke) / 2f
+                    val angle = Math.toRadians((start + sweep / 2f).toDouble())
+                    val center = Offset(cos(angle).toFloat() * radius, sin(angle).toFloat() * radius)
+                    val halfWidth = label.size.width / 2f + 2.dp.toPx()
+                    val halfHeight = label.size.height / 2f + 2.dp.toPx()
+                    // All corners, including a safety margin, must stay inside this annular sector.
+                    val nearestX = (kotlin.math.abs(center.x) - halfWidth).coerceAtLeast(0f)
+                    val nearestY = (kotlin.math.abs(center.y) - halfHeight).coerceAtLeast(0f)
+                    val clearsHole = sqrt(nearestX * nearestX + nearestY * nearestY) >= radius - stroke / 2f
+                    val fits = clearsHole && listOf(-halfWidth, halfWidth).all { x ->
+                        listOf(-halfHeight, halfHeight).all { y ->
+                            val point = center + Offset(x, y)
+                            val distance = sqrt(point.x * point.x + point.y * point.y)
+                            val degrees = Math.toDegrees(atan2(point.y.toDouble(), point.x.toDouble())).toFloat()
+                            val relativeAngle = ((degrees - start) % 360f + 360f) % 360f
+                            distance >= radius - stroke / 2f && distance <= radius + stroke / 2f &&
+                                relativeAngle <= sweep
+                        }
+                    }
+                    if (fits) drawText(label, topLeft = Offset(
+                        size.width / 2f + center.x - label.size.width / 2f,
+                        size.height / 2f + center.y - label.size.height / 2f))
                     start += sweep
                 }
             }
             Column(Modifier.widthIn(max = diameter * .60f), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                Text(money(total, currency), fontSize = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text(stringResource(if (metric == StatisticsMetric.EXPENSE) R.string.statistics_expenses_label else R.string.statistics_income_label), fontSize = 12.sp)
+                Text(money(total, currency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(if (metric == StatisticsMetric.EXPENSE) R.string.statistics_expenses_label else R.string.statistics_income_label), style = MaterialTheme.typography.bodySmall)
             }
         }
         LazyColumn(Modifier.weight(.52f).height(220.dp).testTag("statistics-legend")) {

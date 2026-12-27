@@ -1,6 +1,7 @@
 package org.matirelire.android
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,7 +48,10 @@ internal fun AppTheme(content: @Composable () -> Unit) {
     )
     fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
         fontFamily = FontFamily.SansSerif, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp)
-    MaterialTheme(colorScheme = colors, typography = Typography(
+    MaterialTheme(colorScheme = colors, shapes = Shapes(
+        extraSmall = AppControlShape, small = AppControlShape,
+        medium = RoundedCornerShape(8.dp), large = RoundedCornerShape(10.dp), extraLarge = RoundedCornerShape(12.dp)),
+        typography = Typography(
         displayLarge = style(28, 36), displayMedium = style(26, 34), displaySmall = style(24, 32),
         headlineLarge = style(24, 32, FontWeight.SemiBold),
         headlineMedium = style(22, 28, FontWeight.SemiBold), headlineSmall = style(20, 26, FontWeight.SemiBold),

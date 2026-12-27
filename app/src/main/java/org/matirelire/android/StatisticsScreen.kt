@@ -5,8 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -15,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -85,26 +84,27 @@ internal fun StatisticsScreen(model: DemoViewModel) {
     Column(Modifier.fillMaxSize()) {
         AppScreenHeader(stringResource(R.string.visual_statistics_nav), onInfo = { information = true })
         LazyColumn(Modifier.fillMaxSize().testTag("statistics-scroll"), contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            verticalArrangement = Arrangement.spacedBy(2.dp)) {
             item {
                 Surface(shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, Color(0xFFA8B0AC))) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { shift(-1) }, Modifier.size(48.dp).testTag("statistics-previous")) { Text("‹", fontSize = 24.sp) }
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { shift(-1) }, Modifier.size(48.dp).testTag("statistics-previous")) { Icon(painterResource(R.drawable.ic_ui_back), null, Modifier.size(20.dp)) }
                     TextButton(onClick = { filters = true }, modifier = Modifier.weight(1f).testTag("statistics-period")) {
                         val from = OperationDates.parse(p.from)
                         val until = OperationDates.parse(p.until)
                         Text(if (from != null && until == from.withDayOfMonth(from.lengthOfMonth()) && from.dayOfMonth == 1)
-                            from.format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale))
-                        else OperationDates.display(p.from, locale) + " – " + OperationDates.display(p.until, locale))
+                            from.format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) }
+                        else OperationDates.display(p.from, locale) + " – " + OperationDates.display(p.until, locale),
+                            style = MaterialTheme.typography.titleMedium)
                     }
-                    TextButton(onClick = { shift(1) }, Modifier.size(48.dp).testTag("statistics-next")) { Text("›", fontSize = 24.sp) }
+                    TextButton(onClick = { shift(1) }, Modifier.size(48.dp).testTag("statistics-next")) { Icon(painterResource(R.drawable.ic_ui_back), null, Modifier.size(20.dp).rotate(180f)) }
                 }
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatisticsRectangle(stringResource(R.string.statistics_accounts_count, p.accounts.size) + "  ⌄",
-                        Modifier.weight(1f).testTag("statistics-accounts")) { accounts = true }
-                    StatisticsRectangle(stringResource(R.string.statistics_filters),
+                    AppRectangle(stringResource(R.string.statistics_accounts_count, p.accounts.size),
+                        Modifier.weight(1f).testTag("statistics-accounts"), dropdown = true) { accounts = true }
+                    AppRectangle(stringResource(R.string.statistics_filters),
                         Modifier.weight(1f).testTag("statistics-filters"), leadingIcon = R.drawable.ic_ui_sliders) { filters = true }
                 }
             }
@@ -145,12 +145,12 @@ internal fun StatisticsScreen(model: DemoViewModel) {
                                 { change { it.copy(ascending = !it.ascending) } })
                         }
                     }
-                    StatisticsSegments(StatisticsView.entries, presentationView, { stringResource(when(it) {
+                    AppSegments(StatisticsView.entries, presentationView, { stringResource(when(it) {
                         StatisticsView.PIE -> R.string.statistics_pie
                         StatisticsView.BARS -> R.string.statistics_bars
                         StatisticsView.TABLE -> R.string.statistics_table
                     }) }, "statistics-view", { !(it == StatisticsView.PIE && p.metric == StatisticsMetric.NET) }) { v -> change { it.copy(view = v) } }
-                    StatisticsSegments(StatisticsMetric.entries, p.metric, { stringResource(statisticsMetricLabel(it)) },
+                    AppSegments(StatisticsMetric.entries, p.metric, { stringResource(statisticsMetricLabel(it)) },
                         "statistics-metric") { metric -> change { it.copy(metric = metric,
                             view = if (metric == StatisticsMetric.NET && it.view == StatisticsView.PIE) StatisticsView.BARS else it.view) } }
                 }
@@ -174,18 +174,25 @@ internal fun StatisticsScreen(model: DemoViewModel) {
 private fun StatisticsResultRow(row: StatisticsDisplayRow, index: Int, model: DemoViewModel,
     p: StatisticsPreferences, view: StatisticsView, maximum: java.math.BigDecimal, currency: String, total: java.math.BigDecimal) {
     val expanded = row.key in model.statisticsExpanded
-    Column(Modifier.fillMaxWidth().background(if (row.key == model.statisticsSelectedKey) Color(0xFFDCECE1) else Color.Transparent)
-        .testTag("statistics-result-$index").padding(start = (row.depth * 12).dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (row.expandable) TextButton(onClick = {
+    Column(Modifier.fillMaxWidth().testTag("statistics-result-$index").padding(start = (row.depth * 12).dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .background(if (expanded || row.key == model.statisticsSelectedKey) AppPalette.Sage else Color.Transparent,
+                RoundedCornerShape(4.dp)), verticalAlignment = Alignment.CenterVertically) {
+            if (row.expandable) IconButton(onClick = {
                 model.statisticsExpanded = if (expanded) model.statisticsExpanded - row.key else model.statisticsExpanded + row.key
-            }, modifier = Modifier.testTag("statistics-expand-$index")) { Text(if (expanded) "⌄" else "›") }
+            }, modifier = Modifier.size(48.dp).testTag("statistics-expand-$index")) {
+                Box(Modifier.then(if (expanded) Modifier else Modifier.rotate(-90f))) { AppDropdownChevron() }
+            } else Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Text("·") }
             Text(if (row.isDirect) stringResource(R.string.statistics_direct)
                 else row.label.ifEmpty { stringResource(R.string.statistics_no_party) },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { model.statisticsSelectedKey = row.key }.padding(8.dp))
-            Text(money(row.metricValue(p.metric), currency), modifier = Modifier.padding(8.dp), fontSize = 14.sp)
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (row.depth == 0) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { model.statisticsSelectedKey = row.key }
+                    .wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp))
+            Text(money(row.metricValue(p.metric), currency), modifier = Modifier.padding(horizontal = 6.dp),
+                style = MaterialTheme.typography.bodyMedium)
             if (p.metric != StatisticsMetric.NET) Text(statisticsPercent(row.metricValue(p.metric), total),
-                modifier = Modifier.padding(end = 4.dp).testTag("statistics-percent-$index"), fontSize = 14.sp)
+                modifier = Modifier.padding(end = 4.dp).testTag("statistics-percent-$index"), style = MaterialTheme.typography.bodyMedium)
         }
         if (view == StatisticsView.BARS) StatisticsDivergingBar(row.metricValue(p.metric), maximum)
         if (view == StatisticsView.TABLE) {
@@ -247,7 +254,7 @@ private fun StatisticsFilters(model: DemoViewModel, accountsOnly: Boolean, close
                 item {
                     val valid = runCatching { StatisticsPreferencesCodec.validate(p, model.openings.indices) }.isSuccess
                     if (!valid) Text(stringResource(R.string.statistics_invalid_period), color = MaterialTheme.colorScheme.error)
-                    Button(onClick = close, enabled = valid, modifier = Modifier.fillMaxWidth().testTag("statistics-apply")) {
+                    AppButton(onClick = close, enabled = valid, modifier = Modifier.fillMaxWidth().testTag("statistics-apply")) {
                         Text(stringResource(R.string.statistics_apply))
                     }
                     TextButton(onClick = { model.saveStatisticsPreferences() }, enabled = valid,
@@ -272,7 +279,7 @@ private fun StatisticsToggle(label: String, value: Boolean, tag: String, onChang
 private fun <T> StatisticsSelector(label: String, selected: T, values: List<T>, text: @Composable (T) -> String, tag: String, onChange: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        StatisticsRectangle((if (label.isBlank()) "" else "$label : ") + text(selected) + "  ⌄", Modifier.fillMaxWidth().testTag(tag)) { open = true }
+        AppRectangle((if (label.isBlank()) "" else "$label : ") + text(selected), Modifier.fillMaxWidth().testTag(tag), dropdown = true) { open = true }
         DropdownMenu(open, { open = false }) { values.forEach { value ->
             DropdownMenuItem(text = { Text(text(value)) }, onClick = { onChange(value); open = false }, modifier = Modifier.testTag("$tag-$value"))
         } }
@@ -294,47 +301,6 @@ private fun StatisticsSortControl(p: StatisticsPreferences, onSort: (StatisticsS
             StatisticsSort.entries.forEach { value ->
                 DropdownMenuItem(text = { Text(stringResource(statisticsSortLabel(value))) },
                     onClick = { onSort(value); open = false }, modifier = Modifier.testTag("statistics-sort-$value"))
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatisticsRectangle(label: String, modifier: Modifier = Modifier, leadingIcon: Int? = null, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-        Surface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
-            shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, Color(0xFFA8B0AC)),
-            color = MaterialTheme.colorScheme.surface) {
-            Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                leadingIcon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(18.dp)) }
-                Text(label, fontSize = 14.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun <T> StatisticsSegments(values: List<T>, selectedValue: T, label: @Composable (T) -> String,
-    tag: String, enabled: (T) -> Boolean = { true }, onChange: (T) -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-        Surface(shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, Color(0xFFA8B0AC))) {
-            Row(Modifier.fillMaxWidth()) {
-                values.forEachIndexed { index, value ->
-                    val active = value == selectedValue
-                    val allowed = enabled(value)
-                    Box(Modifier.weight(1f).heightIn(min = 48.dp).testTag("$tag-$value")
-                        .semantics { selected = active }
-                        .toggleable(value = active, enabled = allowed, role = Role.RadioButton, onValueChange = { onChange(value) }),
-                        contentAlignment = Alignment.Center) {
-                        Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)
-                            .background(if (active) Color(0xFF176B58) else MaterialTheme.colorScheme.surface)
-                            .padding(horizontal = 4.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-                            Text(label(value), fontSize = 14.sp, color = if (!allowed) Color.Gray else if (active) Color.White else MaterialTheme.colorScheme.onSurface)
-                        }
-                    }
-                    if (index < values.lastIndex) VerticalDivider(Modifier.height(40.dp), color = Color(0xFFA8B0AC))
-                }
             }
         }
     }

@@ -30,7 +30,7 @@ internal fun EntryBankFields(model: DemoViewModel, draft: EntryDraft) {
     val clear=stringResource(R.string.bank_clear)
     var datePicker by remember { mutableStateOf<DatePickerDialog?>(null) }
     DisposableEffect(Unit) { onDispose { datePicker?.dismiss() } }
-    OutlinedButton(onClick={open=!open},modifier=Modifier.testTag("bank-fields-toggle")) { Text(stringResource(R.string.bank_fields)+if(open) " ▴" else " ▾") }
+    AppOutlinedButton(onClick={open=!open},modifier=Modifier.testTag("bank-fields-toggle")) { Text(stringResource(R.string.bank_fields)+if(open) " ▴" else " ▾") }
     if(open) Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         EntryCompactSelector(valueLabel,draft.bank.valueDate.takeIf { it.isNotEmpty() }?.let { OperationDates.display(it,locale) }.orEmpty(),{
             val selected=OperationDates.parse(draft.bank.valueDate) ?: OperationDates.parse(draft.date) ?: LocalDate.now()

@@ -88,13 +88,9 @@ internal fun CategoryTree(model: DemoViewModel, selected: String, selectable: Li
 internal fun CategorySelectorField(model: DemoViewModel, selected: String, options: List<String>, stateKey: String,
     onSelect: (String) -> Unit, label: String, allowNone: Boolean = false, onCreate: (() -> Unit)? = null) {
     var open by referenceMemory(model, "$stateKey-open") { false }
-    Column {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().testTag("$stateKey-open")) {
-            Text(model.categoryPath(selected).ifEmpty { stringResource(if (allowNone) R.string.refs_no_parent else R.string.choose_reference) }, Modifier.weight(1f))
-            Text("▾")
-        }
-    }
+    EntryCompactSelector(label,
+        model.categoryPath(selected).ifEmpty { stringResource(if (allowNone) R.string.refs_no_parent else R.string.choose_reference) },
+        { open = true }, Modifier.fillMaxWidth().testTag("$stateKey-open"))
     if (open) Dialog(onDismissRequest = { open = false }, properties = DialogProperties(
         usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn, decorFitsSystemWindows = false)) {
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -145,7 +141,7 @@ internal fun ReferenceCreateDialog(model: DemoViewModel, category: Boolean, init
                 if (error) Text(stringResource(R.string.refs_create_error), color = MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-                    Button(onClick = {
+                    AppButton(onClick = {
                         val created = model.createReference(category, name, if (category) parent.ifBlank { null } else null, if (category) icon else null, category && inheritIcon)
                         if (created != null) onCreated(created) else error = true
                     }, enabled = name.isNotBlank(), modifier = Modifier.testTag("reference-create-confirm")) { Text(stringResource(R.string.refs_create)) }

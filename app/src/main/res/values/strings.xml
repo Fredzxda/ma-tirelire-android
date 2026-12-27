@@ -10,7 +10,7 @@
     <string name="settings">Réglages</string>
     <string name="overview">Une vue claire sur vos comptes</string>
     <string name="total_balance">Total des comptes</string>
-    <string name="consolidated_cleared">Total pointé : %1$s</string>
+    <string name="consolidated_cleared">Pointé : %1$s</string>
     <string name="total_short">Total : %1$s</string>
     <string name="cleared_short">Pointé : %1$s</string>
     <string name="cleared_balance">Solde pointé</string>
@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Présentation affinée pour suivre les maquettes : séparateurs blancs, typographie et boutons Opérations, cartes plus compactes et couleurs distinctes des états. Commandes Statistiques unifiées, graphe à gauche et groupes défilants à droite, détail avec pourcentages dessous. Bandeau de suggestions plus visible.</string>
-    <string name="release_notes_tests">Dans Opérations, comparer les séparateurs, boutons, espacements et états ; ouvrir Recherche et les autres menus. Dans Statistiques, faire défiler les groupes à droite sans déplacer le graphe, puis déplier les détails et contrôler les pourcentages. Essayer les suggestions avec clavier ouvert, en portrait et paysage.</string>
+    <string name="release_notes_changes">Navigation avec icône et texte sur une sélection rectangulaire. Comptes : libellés simplifiés, prévision à droite du total et ajout carré. Statistiques : mois capitalisé, commandes de même hauteur, sélecteurs compacts partagés, pourcentages blancs sur le camembert si la place suffit et catégories dépliées mises en évidence. Saisie : aide lisible, choix du compte unifié et champs de date, catégorie et périodicité à libellé fixe.</string>
+    <string name="release_notes_tests">Comparer les quatre vues aux maquettes. Vérifier la prévision des comptes, les sélecteurs et catégories des statistiques, les pourcentages et le centre du camembert. Dans Nouvelle opération, ouvrir Informations, changer de compte et de sens, choisir date, catégorie et périodicité. Essayer portrait, paysage, clavier et texte agrandi.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

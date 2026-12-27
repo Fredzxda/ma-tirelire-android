@@ -15,6 +15,6 @@
     <string name="account_archived_readonly">Archived — history is read-only</string>
     <string name="account_unarchive">Unarchive account</string>
     <string name="account_swipe_hint">Swipe left to archive, right to delete. Confirmation is always required.</string>
-    <string name="account_active_total">Active accounts total (EUR)</string>
+    <string name="account_active_total">Accounts total</string>
     <string name="account_unarchive_short">Unarchive</string>
 </resources>

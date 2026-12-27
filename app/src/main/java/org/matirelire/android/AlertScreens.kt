@@ -94,7 +94,7 @@ import java.time.format.FormatStyle
         ReminderDelivery.channel(context)
         if(Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else systemSettings()
     }
-    OutlinedButton(onClick={open=true},modifier=Modifier.testTag("alerts-open")) { Text(stringResource(R.string.alert_title)) }
+    AppOutlinedButton(onClick={open=true},modifier=Modifier.testTag("alerts-open")) { Text(stringResource(R.string.alert_title)) }
     if(open) {
         // Observe permission changes after the Android dialog or a trip to system settings.
         val owner=androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -149,12 +149,12 @@ import java.time.format.FormatStyle
                 Row {Switch(settings.recurring,onCheckedChange={model.setAlertSettings(settings.copy(recurring=it))},modifier=Modifier.testTag("alerts-recurring"));Text(stringResource(R.string.alert_recurring),Modifier.padding(12.dp))}
                 Row {Switch(settings.operations,onCheckedChange={model.setAlertSettings(settings.copy(operations=it))},modifier=Modifier.testTag("alerts-operations"));Text(stringResource(R.string.alert_operations),Modifier.padding(12.dp))}
                 Box {
-                    OutlinedButton(onClick={daysMenu=true},modifier=Modifier.testTag("alerts-days")) {Text(stringResource(R.string.alert_lead,settings.leadDays))}
+                    AppOutlinedButton(onClick={daysMenu=true},modifier=Modifier.testTag("alerts-days")) {Text(stringResource(R.string.alert_lead,settings.leadDays))}
                     DropdownMenu(expanded=daysMenu,onDismissRequest={daysMenu=false}) {
                         listOf(0,1,3,7,14,30).forEach { days -> DropdownMenuItem(text={Text(stringResource(R.string.alert_lead,days))},onClick={model.setAlertSettings(settings.copy(leadDays=days));daysMenu=false},modifier=Modifier.testTag("alerts-days-$days")) }
                     }
                 }
-                OutlinedButton(onClick={
+                AppOutlinedButton(onClick={
                     timePicker=TimePickerDialog(context,{_,hour,minute -> model.setAlertSettings(model.alertSettings.copy(hour=hour,minute=minute))},settings.hour,settings.minute,android.text.format.DateFormat.is24HourFormat(context)).apply {
                         setOnDismissListener {timePicker=null};show();window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
@@ -162,7 +162,7 @@ import java.time.format.FormatStyle
                 HorizontalDivider()
                 Text(stringResource(R.string.alert_threshold),style=MaterialTheme.typography.titleSmall)
                 Box {
-                    OutlinedButton(onClick={accountsMenu=true},modifier=Modifier.testTag("alerts-account")) {Text(model.accountNames.getOrNull(selected).orEmpty())}
+                    AppOutlinedButton(onClick={accountsMenu=true},modifier=Modifier.testTag("alerts-account")) {Text(model.accountNames.getOrNull(selected).orEmpty())}
                     DropdownMenu(accountsMenu,onDismissRequest={accountsMenu=false}) {
                         model.activeAccountIndices().forEach { index -> DropdownMenuItem(text={Text(model.accountNames[index])},onClick={selected=index;accountsMenu=false}) }
                     }

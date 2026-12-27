@@ -148,7 +148,7 @@ internal fun AdvancedSearchDialog(model: DemoViewModel) {
                     change { AdvancedSearchDraft(from = it.from, until = it.until) }
                 }, modifier = Modifier.testTag("advanced-reset")) { Text(stringResource(R.string.advanced_reset)) }
                 TextButton(onClick = ::close, modifier = Modifier.testTag("advanced-cancel")) { Text(stringResource(R.string.cancel)) }
-                Button(onClick = { model.applyAdvancedSearch(locale) }, modifier = Modifier.fillMaxWidth().testTag("advanced-apply")) {
+                AppButton(onClick = { model.applyAdvancedSearch(locale) }, modifier = Modifier.fillMaxWidth().testTag("advanced-apply")) {
                     Text(stringResource(R.string.advanced_apply))
                 }
             }
