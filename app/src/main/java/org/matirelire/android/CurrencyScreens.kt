@@ -33,7 +33,7 @@ internal fun CurrencySelector(code: String, onSelect: (String) -> Unit, enabled:
     var query by queryState
     val title = stringResource(R.string.currency_label)
     if (compact) EntryCompactSelector(title, code, { query = ""; open = true },
-        modifier.testTag("currency-selector"), enabled = enabled)
+        modifier.testTag("currency-selector"), enabled = enabled, singleLine = true, showChevron = false)
     else Column(modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.labelLarge)
         AppOutlinedButton(onClick = { query = ""; open = true }, enabled = enabled,

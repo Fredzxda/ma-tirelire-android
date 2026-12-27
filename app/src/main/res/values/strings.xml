@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Navigation avec icône et texte sur une sélection rectangulaire. Comptes : libellés simplifiés, prévision à droite du total et ajout carré. Statistiques : mois capitalisé, commandes de même hauteur, sélecteurs compacts partagés, pourcentages blancs sur le camembert si la place suffit et catégories dépliées mises en évidence. Saisie : aide lisible, choix du compte unifié et champs de date, catégorie et périodicité à libellé fixe.</string>
-    <string name="release_notes_tests">Comparer les quatre vues aux maquettes. Vérifier la prévision des comptes, les sélecteurs et catégories des statistiques, les pourcentages et le centre du camembert. Dans Nouvelle opération, ouvrir Informations, changer de compte et de sens, choisir date, catégorie et périodicité. Essayer portrait, paysage, clavier et texte agrandi.</string>
+    <string name="release_notes_changes">Correction du code devise sur une seule ligne lors de la modification. Camembert : pourcentages compacts et anneau adapté aux petits graphiques et au texte agrandi. Les sous-catégories dépliées ne sont plus séparées par des traits. Les barres de dépenses partent à gauche en rouge ; revenus et net conservent leur sens.</string>
+    <string name="release_notes_tests">Modifier une opération et vérifier EUR complet sur une ligne. Contrôler les pourcentages du camembert en texte normal et agrandi, déplier une catégorie puis passer en barres : dépenses à gauche en rouge, revenus à droite et net selon son signe.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

@@ -163,7 +163,8 @@ internal fun StatisticsScreen(model: DemoViewModel) {
                 if (rows.isEmpty()) item { Text(stringResource(R.string.statistics_empty)) }
                 itemsIndexed(rows) { index, row ->
                     StatisticsResultRow(row, index, model, p, presentationView, maximum, calculated.currency,
-                        if (p.metric == StatisticsMetric.EXPENSE) calculated.expense else calculated.income)
+                        separator = rows.getOrNull(index + 1)?.depth == 0 || index == rows.lastIndex,
+                        total = if (p.metric == StatisticsMetric.EXPENSE) calculated.expense else calculated.income)
                 }
             }
         }
@@ -172,7 +173,8 @@ internal fun StatisticsScreen(model: DemoViewModel) {
 
 @Composable
 private fun StatisticsResultRow(row: StatisticsDisplayRow, index: Int, model: DemoViewModel,
-    p: StatisticsPreferences, view: StatisticsView, maximum: java.math.BigDecimal, currency: String, total: java.math.BigDecimal) {
+    p: StatisticsPreferences, view: StatisticsView, maximum: java.math.BigDecimal, currency: String,
+    separator: Boolean, total: java.math.BigDecimal) {
     val expanded = row.key in model.statisticsExpanded
     Column(Modifier.fillMaxWidth().testTag("statistics-result-$index").padding(start = (row.depth * 12).dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -194,13 +196,13 @@ private fun StatisticsResultRow(row: StatisticsDisplayRow, index: Int, model: De
             if (p.metric != StatisticsMetric.NET) Text(statisticsPercent(row.metricValue(p.metric), total),
                 modifier = Modifier.padding(end = 4.dp).testTag("statistics-percent-$index"), style = MaterialTheme.typography.bodyMedium)
         }
-        if (view == StatisticsView.BARS) StatisticsDivergingBar(row.metricValue(p.metric), maximum)
+        if (view == StatisticsView.BARS) StatisticsDivergingBar(row.barValue(p.metric), maximum)
         if (view == StatisticsView.TABLE) {
             Text(stringResource(R.string.statistics_income, money(row.income, currency)), Modifier.padding(8.dp))
             Text(stringResource(R.string.statistics_expense, money(row.expense, currency)), Modifier.padding(8.dp))
             Text(stringResource(R.string.statistics_net, money(row.income - row.expense, currency)), Modifier.padding(8.dp))
         }
-        HorizontalDivider()
+        if (separator) HorizontalDivider(Modifier.testTag("statistics-separator-$index"))
     }
 }
 

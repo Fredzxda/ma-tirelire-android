@@ -7,6 +7,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StatisticsTest {
+    @Test fun expenseBarsAreNegativeWithoutChangingReportedAmounts() {
+        val row = StatisticsDisplayRow("food", "Food", BigDecimal("30.00"), BigDecimal("50.00"))
+        assertEquals(BigDecimal("-50.00"), row.barValue(StatisticsMetric.EXPENSE))
+        assertEquals(BigDecimal("50.00"), row.metricValue(StatisticsMetric.EXPENSE))
+        assertEquals(BigDecimal("30.00"), row.barValue(StatisticsMetric.INCOME))
+        assertEquals(BigDecimal("-20.00"), row.barValue(StatisticsMetric.NET))
+        val positive = row.copy(income = BigDecimal("70.00"))
+        assertEquals(BigDecimal("20.00"), positive.barValue(StatisticsMetric.NET))
+    }
+
     private fun row(id: Long = 1, amount: String = "-10.00", date: String = "2026-12-15", account: Int = 0) =
         DemoTransaction(id, account, "Synthetic", amount.toBigDecimal(), "Food", "Card", date)
     private fun data(rows: List<DemoTransaction> = emptyList()) = LedgerData(rows, listOf("Food", "Groceries", "Salary"),

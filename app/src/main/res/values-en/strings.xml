@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Navigation highlights both icon and label in a rectangle. Accounts: shorter labels, forecast beside the total and square add button. Statistics: capitalized month, equal height controls, shared compact selectors, white donut percentages when space permits and highlighted expanded categories. Entry: readable help, unified account picker and outlined date, category and frequency fields with fixed labels.</string>
-    <string name="release_notes_tests">Compare all four screens with the mockups. Check account forecasts, statistics selectors and categories, donut percentages and centre text. In New entry, open Information, change account and direction, then choose date, category and frequency. Try portrait, landscape, keyboard and enlarged text.</string>
+    <string name="release_notes_changes">Fixed the currency code wrapping when editing an entry. Donut: compact percentages and a ring adapted to small charts and enlarged text. Expanded subcategories no longer have internal separators. Expense bars extend left in red; income and net retain their direction.</string>
+    <string name="release_notes_tests">Edit an entry and check that EUR is fully visible on one line. Check donut percentages with standard and enlarged text, expand a category and switch to bars: expenses left in red, income right, and net according to its sign.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

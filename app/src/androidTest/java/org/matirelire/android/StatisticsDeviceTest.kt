@@ -3,6 +3,12 @@ package org.matirelire.android
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -20,6 +26,50 @@ class StatisticsDeviceTest {
     @get:Rule val ui = createAndroidComposeRule<androidx.activity.ComponentActivity>()
     @Test fun statisticsPortraitCalculatesAndRemembersPreferences() = exercise(false)
     @Test fun statisticsLandscapeLargeTextKeepsLastResultAndActionsReachable() = exercise(true)
+
+    @Test fun compactDonutShowsWhitePercentagesAndExpensesPointLeft() {
+        val expenses = listOf(50, 25, 15, 10).mapIndexed { index, value ->
+            StatisticsDisplayRow("category-$index", "Synthetic $index", BigDecimal.ZERO, value.toBigDecimal())
+        }
+        var enlarged by mutableStateOf(false)
+        ui.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, if (enlarged) 1.5f else 1f)) {
+                AppTheme {
+                    Column(Modifier.width(360.dp)) {
+                        StatisticsDonut(expenses, StatisticsMetric.EXPENSE, "EUR", null) {}
+                        Box(Modifier.testTag("expense-bar")) {
+                            StatisticsDivergingBar(expenses.first().barValue(StatisticsMetric.EXPENSE), BigDecimal("100"))
+                        }
+                    }
+                }
+            }
+        }
+        repeat(2) { scale ->
+            ui.runOnIdle { enlarged = scale == 1 }
+            val chart = ui.onNodeWithTag("statistics-chart").captureToImage().asAndroidBitmap()
+            val counts = IntArray(4)
+            val ends = listOf(180.0, 270.0, 324.0, 360.0)
+            for (y in 0 until chart.height) for (x in 0 until chart.width) {
+                val dx = x - chart.width / 2.0
+                val dy = y - chart.height / 2.0
+                val distance = kotlin.math.sqrt(dx * dx + dy * dy)
+                if (distance < chart.width * .27 || distance > chart.width * .49) continue
+                val pixel = chart.getPixel(x, y)
+                if (android.graphics.Color.red(pixel) < 250 || android.graphics.Color.green(pixel) < 250 ||
+                    android.graphics.Color.blue(pixel) < 250) continue
+                val angle = (Math.toDegrees(kotlin.math.atan2(dy, dx)) + 450) % 360
+                counts[ends.indexOfFirst { angle < it }.coerceAtLeast(0)]++
+            }
+            assertTrue("50% must be drawn inside its slice at font scale $scale", counts[0] > 20)
+            assertTrue("25% must be drawn inside its slice at font scale $scale", counts[1] > 20)
+        }
+        val bar = ui.onNodeWithTag("expense-bar").captureToImage().asAndroidBitmap()
+        assertEquals("Expense must be red on the left", android.graphics.Color.rgb(177, 81, 55),
+            bar.getPixel(bar.width * 3 / 8, bar.height / 2))
+        assertNotEquals("Expense must not extend to the right", android.graphics.Color.rgb(177, 81, 55),
+            bar.getPixel(bar.width * 5 / 8, bar.height / 2))
+    }
 
     private fun exercise(landscape: Boolean) {
         val expected = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
@@ -73,6 +123,8 @@ class StatisticsDeviceTest {
         ui.onNodeWithTag("statistics-result-0").assert(hasAnyDescendant(hasText(expectedExpense)))
         ui.onNodeWithTag("statistics-expand-0").performClick()
         ui.runOnIdle { assertTrue("category:Food" in model.statisticsExpanded) }
+        ui.onNodeWithTag("statistics-separator-0").assertDoesNotExist()
+        ui.onNodeWithTag("statistics-separator-1").assertDoesNotExist()
         // Opening the branch never changes its aggregate amount.
         ui.onNodeWithTag("statistics-result-0").assert(hasAnyDescendant(hasText(expectedExpense)))
         reach("statistics-result-2")

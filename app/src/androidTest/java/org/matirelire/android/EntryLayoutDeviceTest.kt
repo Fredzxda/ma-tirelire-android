@@ -19,7 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
-import java.time.LocalDate
 
 /** Isolated form components; never opens the user's vault or changes Android settings. */
 class EntryLayoutDeviceTest {
@@ -29,7 +28,7 @@ class EntryLayoutDeviceTest {
     } }
     private fun model() = DemoViewModel().apply {
         initialize(listOf(DemoTransaction(1, 0, "Fixture", BigDecimal("-5.00"), "Food", "Card", "2026-11-22")))
-        beginEntry(LocalDate.of(2026, 11, 22))
+        editEntry(transactions.first().id, java.util.Locale.FRANCE)
         updateDraft(draft!!.copy(amount = "50", description = "Fixture", category = "Food", payment = "Card", repeatFrequency = RepeatFrequency.MONTH))
     }
     @Test fun portraitCompanionFieldsKeepMostWidthForAmountAndDescription() = companionRows(false)
@@ -48,6 +47,10 @@ class EntryLayoutDeviceTest {
         assertTrue(amount.left < currency.left)
         assertTrue(amount.width > currency.width)
         assertTrue(kotlin.math.abs(amount.top - currency.top) < 4)
+        assertEquals("Currency must keep the same single-line height as the amount",
+            amount.height, currency.height, 4f)
+        ui.onNodeWithTag("currency-selector").assert(hasAnyDescendant(hasContentDescription(
+            ui.activity.getString(R.string.currency_label) + ": EUR")))
         ui.onNodeWithTag("description-party-row").performScrollTo()
         val description = ui.onNodeWithTag("entry-description").fetchSemanticsNode().boundsInRoot
         val payment = ui.onNodeWithTag("entry-merchant").fetchSemanticsNode().boundsInRoot
