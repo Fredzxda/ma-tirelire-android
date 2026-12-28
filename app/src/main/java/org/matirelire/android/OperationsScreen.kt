@@ -54,7 +54,8 @@ internal enum class OperationsMenu { NONE, ACCOUNT, FILTER, SEARCH, FUNCTIONS }
 internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigDecimal,
     clearedBalance: BigDecimal, transactions: List<DemoTransaction>, onAccount: (Int) -> Unit,
     onToggle: (Long) -> Unit, onReconcile: () -> Unit, onEdit: (Long) -> Unit,
-    onNew: () -> Unit, model: DemoViewModel = viewModel()) {
+    onNew: () -> Unit, model: DemoViewModel = viewModel(),
+    onExport: ((List<DemoTransaction>) -> Unit)? = null) {
     var showUpcoming by rememberSaveable { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -250,6 +251,10 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                     label = { Text(stringResource(R.string.period_undated, undated)) })
                             }
                             OperationsMenu.FUNCTIONS -> {
+                                if (onExport != null) AppOutlinedButton(shape = AppControlShape,
+                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink),
+                                    onClick = { closeMenu(); onExport(visible.toList()) }, enabled = visible.isNotEmpty(),
+                                    modifier = Modifier.testTag("operations-export")) { Text(stringResource(R.string.export_title)) }
                                 BatchCommands(model, visible) { forward ->
                                     val indexes = visible.indices.filter { visible[it].marked }
                                     val current = listState.firstVisibleItemIndex
@@ -322,7 +327,7 @@ private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEd
     Card(enabled = editable, onClick = onEdit, modifier = Modifier.fillMaxWidth().testTag("operation-${row.id}"),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (model.markingMode) Row(Modifier.heightIn(min = 48.dp).testTag("marking-${row.id}")

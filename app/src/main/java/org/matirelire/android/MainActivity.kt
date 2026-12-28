@@ -874,8 +874,9 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                             onAccount = { account = it }, onToggle = model::toggleCleared,
                             onReconcile = { model.beginReconciliation(account) },
                             onEdit = { model.editEntry(it, activity.resources.configuration.locales[0]) },
-                            onNew = { model.beginEntry() })
-                        2 -> StatisticsScreen(model)
+                            onNew = { model.beginEntry() },
+                            onExport = { rows -> if (!vault.busy) vault.exports.open(ExportSource.Operations(model.exportData(), rows)) })
+                        2 -> StatisticsScreen(model, onExport = { if (!vault.busy) vault.exports.open(it) })
                         else -> SettingsScreen(vault, activity)
                     }
                 }
@@ -1034,6 +1035,9 @@ internal fun SettingsScreen(vault: VaultController, activity: FragmentActivity) 
                 }
                 SettingsSection.SECURITY, SettingsSection.BACKUPS, SettingsSection.ABOUT -> {
                     VaultSettings(vault, activity, section)
+                    if (section == SettingsSection.BACKUPS) AppOutlinedButton(
+                        onClick = { vault.exports.open(ExportSource.EncryptedFile) }, enabled = !vault.busy,
+                        modifier = Modifier.testTag("export-read")) { Text(stringResource(R.string.export_read)) }
                     if (section == SettingsSection.ABOUT) TextButton(onClick = vault::openReleaseNotes) {
                         Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
                     }

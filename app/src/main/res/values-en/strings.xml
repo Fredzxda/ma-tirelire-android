@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Fixed the currency code wrapping when editing an entry. Donut: compact percentages and a ring adapted to small charts and enlarged text. Expanded subcategories no longer have internal separators. Expense bars extend left in red; income and net retain their direction.</string>
-    <string name="release_notes_tests">Edit an entry and check that EUR is fully visible on one line. Check donut percentages with standard and enlarged text, expand a category and switch to bars: expenses left in red, income right, and net according to its sign.</string>
+    <string name="release_notes_changes">Export the filtered entry list and statistics as CSV using regional formats. Encryption is selected by default with a separate password; plain CSV requires confirmation every time. Decrypt exports in Settings > Backups. Shorter entry cards with the same layout.</string>
+    <string name="release_notes_tests">Export a filtered list from Functions and check its entries and amounts. Export a statistics report and check its total. Try encrypted CSV, decryption and the plain CSV confirmation. Check entry cards in portrait, landscape and enlarged text.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

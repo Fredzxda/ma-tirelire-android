@@ -21,6 +21,7 @@ toute connexion ADB. Les commandes -PlanOnly permettent de relire le périmètre
 | Icônes des catégories | Icons | 3 tests des icônes |
 | Agencement de saisie | Forms | 5 tests de formulaire |
 | Recherche/menus des opérations | Operations | 3 méthodes ciblées |
+| Exports 0.8.7 et cartes compactes | Exports | 6 parcours synthétiques : chiffrement par défaut, confirmation du clair à chaque export, annulation, paysage/grand texte/clavier, sélection filtrée, rapport sans virements et déchiffrement ; 3 régressions menus/pointage. JVM : CSV régional/échappement/précision, archive chiffrée, statistiques, recherche, tri et période. |
 | Recherche avancée | AdvancedSearch | 2 scénarios portrait/paysage (dates, critères, grands textes, clavier visible), 3 régressions du menu et le sélecteur Catégories partagé ; JVM : critères, recherche, période, tri et reprise chiffrée |
 | Marquage et corrections 0.8.3 | BatchActions | 4 parcours : actions/icônes/pointage, suggestions portrait, suggestions paysage et Informations ; JVM : marquage, pointage, codec, séries, rapprochement, virements, liens |
 | Rapprochement avancé et interface 0.8.4 | Reconciliation | 4 parcours : rapprochement/en-tête portrait et paysage, suggestions extensibles portrait et paysage ; JVM : combinaisons bornées, sélection, références, pointage, codec et suggestions |

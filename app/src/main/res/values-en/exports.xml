@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_title">Export</string>
+    <string name="export_read">Decrypt an export</string>
+    <string name="export_encrypted">Encrypted CSV</string>
+    <string name="export_plain">Plain CSV</string>
+    <string name="export_password">Export password (at least 16 characters)</string>
+    <string name="export_row_count">%1$d entries in the filtered list</string>
+    <string name="export_information">Exports contain the filtered list or selected statistics as semicolon-separated UTF-8 CSV using the phone’s regional formats. Text that could be interpreted as a spreadsheet formula is prefixed with an apostrophe. Encrypted CSV uses a separate password and the .mtcsv extension. To open it in a spreadsheet, use Decrypt an export in Settings &gt; Backups. An export is not a restorable vault backup. Choose local storage; cloud providers are refused. After 30 seconds outside the app or when the vault locks, the pending export is cancelled: retry after authentication.</string>
+    <string name="export_read_detail">Choose a .mtcsv file created by Ma Tirelire, then save its decrypted CSV copy. No entries will be imported. Enter the password used for that export.</string>
+    <string name="export_choose_encrypted">Choose encrypted file</string>
+    <string name="export_choose_destination">Choose destination file</string>
+    <string name="export_plain_warning">This CSV will contain financial information readable without a password. Anyone with access to the file can read and copy it. Confirmation is required for every plain export. Save anyway?</string>
+    <string name="export_plain_confirm">Save plain CSV</string>
+    <string name="export_password_or_size">The password is too predictable or the export is too large. Use a varied, nonrepeating phrase of at least 16 characters. Maximum size: 40 MiB.</string>
+    <string name="export_failed">Export failed. Choose an accessible local file and check available space. The destination file is kept and may be empty or incomplete.</string>
+    <string name="export_read_failed">Cannot decrypt this export: check the password, the .mtcsv file and its local location.</string>
+    <string name="export_success">Export saved and read back successfully.</string>
+    <string name="export_cancelled">Export cancelled after the vault closed. Retry after authentication.</string>
+</resources>

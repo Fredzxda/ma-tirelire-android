@@ -40,6 +40,7 @@ import javax.crypto.SecretKey
 
 class VaultController(application: Application) : AndroidViewModel(application) {
     private val app = application
+    internal val exports = ExportCoordinator(application, viewModelScope)
     private val store = VaultStore(app)
     private lateinit var ledger: DemoViewModel
     private var alertJob: Job? = null
@@ -254,6 +255,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         authenticationCancellation?.cancel(); authenticationCancellation = null
         authenticating = false
         pendingInner?.fill(0); pendingInner = null
+        exports.clear()
         if (::ledger.isInitialized) { ledger.onChange = null; ledger.clearSensitive() }
         store.close()
         backupConfigured = false

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_title">Exporter</string>
+    <string name="export_read">Déchiffrer un export</string>
+    <string name="export_encrypted">CSV chiffré</string>
+    <string name="export_plain">CSV en clair</string>
+    <string name="export_password">Mot de passe de l’export (16 caractères minimum)</string>
+    <string name="export_row_count">%1$d opérations dans la liste filtrée</string>
+    <string name="export_information">L’export reprend la liste filtrée ou les résultats statistiques sélectionnés, dans un CSV UTF-8 à séparateur point-virgule et aux formats régionaux du téléphone. Les textes pouvant être interprétés comme des formules sont précédés d’une apostrophe. Le CSV chiffré est protégé par un mot de passe distinct et porte l’extension .mtcsv. Pour le lire dans un tableur, utiliser Déchiffrer un export dans Réglages &gt; Sauvegardes. Ce fichier ne constitue pas une sauvegarde restaurable du coffre. Choisir un emplacement local ; les fournisseurs cloud sont refusés. Après 30 secondes hors de l’application ou au verrouillage, l’export en attente est annulé : recommencer après authentification.</string>
+    <string name="export_read_detail">Choisir un fichier .mtcsv créé par Ma Tirelire, puis enregistrer sa copie CSV déchiffrée. Aucune écriture ne sera importée. Saisir le mot de passe utilisé lors de cet export.</string>
+    <string name="export_choose_encrypted">Choisir le fichier chiffré</string>
+    <string name="export_choose_destination">Choisir le fichier de destination</string>
+    <string name="export_plain_warning">Ce CSV contiendra des informations financières lisibles sans mot de passe. Toute personne ayant accès au fichier pourra les lire et les copier. Cette confirmation est nécessaire pour chaque export en clair. Enregistrer quand même ?</string>
+    <string name="export_plain_confirm">Enregistrer en clair</string>
+    <string name="export_password_or_size">Mot de passe trop prévisible ou export trop volumineux. Utiliser une phrase de 16 caractères minimum, variée et non répétitive. Taille maximale : 40 Mio.</string>
+    <string name="export_failed">Export impossible. Choisir un fichier local accessible et vérifier l’espace disponible. Le fichier de destination est conservé et peut être vide ou incomplet.</string>
+    <string name="export_read_failed">Impossible de déchiffrer cet export : vérifier le mot de passe, le fichier .mtcsv et son emplacement local.</string>
+    <string name="export_success">Export enregistré et relu avec succès.</string>
+    <string name="export_cancelled">Export annulé après fermeture du coffre. Recommencer après authentification.</string>
+</resources>

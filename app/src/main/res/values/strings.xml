@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Correction du code devise sur une seule ligne lors de la modification. Camembert : pourcentages compacts et anneau adapté aux petits graphiques et au texte agrandi. Les sous-catégories dépliées ne sont plus séparées par des traits. Les barres de dépenses partent à gauche en rouge ; revenus et net conservent leur sens.</string>
-    <string name="release_notes_tests">Modifier une opération et vérifier EUR complet sur une ligne. Contrôler les pourcentages du camembert en texte normal et agrandi, déplier une catégorie puis passer en barres : dépenses à gauche en rouge, revenus à droite et net selon son signe.</string>
+    <string name="release_notes_changes">Export de la liste filtrée des opérations et des statistiques en CSV aux formats régionaux. Chiffrement par défaut avec un mot de passe distinct ; export en clair après confirmation à chaque fois. Déchiffrement des exports dans Réglages > Sauvegardes. Cartes des opérations moins hautes, avec le même agencement.</string>
+    <string name="release_notes_tests">Dans Fonctions, exporter une liste filtrée puis vérifier ses lignes et montants. Exporter un rapport statistique et contrôler son total. Essayer le CSV chiffré, son déchiffrement et la confirmation du CSV en clair. Vérifier les cartes en portrait, paysage et texte agrandi.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

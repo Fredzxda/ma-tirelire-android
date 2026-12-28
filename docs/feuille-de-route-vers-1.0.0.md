@@ -13,6 +13,13 @@ Le 27 décembre, les retours visuels de Frédéric sont intégrés dans
 réutilisent les mêmes composants. Voir les [décisions et adaptations](design/harmonisation-0.8.6-fix3.md)
 et la [validation](VALIDATION-0.8.6-fix3-dev.md). Le lot Exports reste en 0.8.7-dev.
 
+Le 28 décembre, la 0.8.7-dev intègre les exports et le correctif de hauteur des
+cartes Opérations. Validation locale : 47 tests JVM, compilation et lint ; neuf
+parcours synthétiques ASUS validés au total, version installée et relancée.
+Le choix réel du fournisseur de documents reste à vérifier ; voir le
+[bilan et ses limites](VALIDATION-0.8.7-dev.md). Prochain lot proposé : import
+bancaire CSV en 0.8.8-dev.
+
 ## Déjà disponible
 
 - Coffre local chiffré, authentification Android automatique, code supplémentaire
@@ -45,7 +52,7 @@ non-régression et les validations finales de sécurité/récupération.
 | 0.8.4-dev | Rapprochement avancé | Implémenté : propositions par solde cible, critères dates/nombre, références et confirmation explicite ; recherche bornée et limites visibles. Voir [le périmètre et les validations](rapprochement-avance-0.8.4.md). |
 | 0.8.5-dev | Soldes prévisionnels complets | Implémenté et validé localement/ASUS : aujourd’hui, date/aujourd’hui+N, minimum quotidien, modes pointé/marqué et sélection temporaire des comptes ; réutilisation de l’anticipation et de sa réserve sans doublon. Voir [le périmètre et les adaptations](soldes-previsionnels-0.8.5.md). |
 | 0.8.6-dev | Statistiques et graphiques | Implémentés et validés localement/ASUS : revenus/dépenses par période, catégorie, tiers, moyen ou compte ; ventilations, hiérarchie, dates de valeur, intervalles, zéros et paramètres chiffrés. Voir [le périmètre et les adaptations](statistiques-graphiques-0.8.6.md). |
-| 0.8.7-dev | Exports | Export des écritures et statistiques, formats régionaux et CSV ; export chiffré par défaut, CSV en clair seulement après avertissement confirmé à chaque export. |
+| 0.8.7-dev | Exports | Implémentation : liste filtrée et statistiques en CSV régional, chiffrement par défaut, confirmation du clair à chaque export et déchiffrement documentaire. Cartes Opérations compactées sans réagencement. Voir [le périmètre et les adaptations](exports-0.8.7.md) et [la validation](VALIDATION-0.8.7-dev.md). |
 | 0.8.8-dev | Import bancaire CSV | Choix du compte et des colonnes, date de début incluse et fin facultative, aperçu des écritures existantes et rapprochement anti-doublon avant validation atomique. Traitement local. |
 | 0.8.9-dev | Import OFX/QIF | Formats supplémentaires, références bancaires et anti-doublon entre relevés chevauchants ; association aux saisies, séries et virements existants. |
 | 0.8.10-dev | Plusieurs bases et propriétés complètes | Créer/ouvrir/cloner/supprimer des bases distinctes, propriétés et notes ; compléter les propriétés des comptes (numéro, notes, sélection pour consolidation) et leurs parcours de gestion. |

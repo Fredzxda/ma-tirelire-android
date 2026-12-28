@@ -40,6 +40,7 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
             controller.unlockAutomatically(activity)
         }
     }
+    ExportFileHost(controller)
     // Keep registrations alive even when onStop locks and disposes the settings.
     val directoryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) controller.selectDirectory(uri)
@@ -224,11 +225,12 @@ private fun PrototypeNote() {
 }
 
 @Composable
-private fun SecretField(value: String, onValueChange: (String) -> Unit, label: Int, enabled: Boolean) {
+internal fun SecretField(value: String, onValueChange: (String) -> Unit, label: Int, enabled: Boolean,
+    modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { onValueChange(it.take(256)) },
         label = { Text(stringResource(label)) }, visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), enabled = enabled,
-        singleLine = true, modifier = Modifier.fillMaxWidth())
+        singleLine = true, shape = AppControlShape, modifier = modifier.fillMaxWidth())
 }
 
 /** Input secrets are not retained while the app is in the background. */

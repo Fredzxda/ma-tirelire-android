@@ -44,7 +44,7 @@ internal fun StatisticsDialog(model: DemoViewModel) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun StatisticsScreen(model: DemoViewModel) {
+internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Report) -> Unit)? = null) {
     val p = model.statisticsDraft ?: return
     var information by remember { mutableStateOf(false) }
     var filters by remember { mutableStateOf(false) }
@@ -107,6 +107,12 @@ internal fun StatisticsScreen(model: DemoViewModel) {
                     AppRectangle(stringResource(R.string.statistics_filters),
                         Modifier.weight(1f).testTag("statistics-filters"), leadingIcon = R.drawable.ic_ui_sliders) { filters = true }
                 }
+            }
+            if (onExport != null) item {
+                AppOutlinedButton(onClick = {
+                    calculated?.takeIf { it.issue == null }?.let { onExport(ExportSource.Report(data, it, p)) }
+                }, enabled = valid && calculated != null && calculated.issue == null,
+                    modifier = Modifier.fillMaxWidth().testTag("statistics-export")) { Text(stringResource(R.string.export_title)) }
             }
             if (!valid || calculated?.issue != null) item {
                 Text(stringResource(when {
