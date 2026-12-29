@@ -20,6 +20,11 @@ Le choix réel du fournisseur de documents reste à vérifier ; voir le
 [bilan et ses limites](VALIDATION-0.8.7-dev.md). Prochain lot proposé : import
 bancaire CSV en 0.8.8-dev.
 
+Le 29 décembre, la 0.8.7-fix1-dev corrige le centrage des cartes, harmonise les
+contrôles, ajoute le camembert Net et réorganise création/modification avec le
+dernier moyen proposé et une icône des modèles. Voir les [décisions](corrections-0.8.7-fix1.md)
+et la [validation](VALIDATION-0.8.7-fix1-dev.md). Le prochain lot reste 0.8.8-dev.
+
 ## Déjà disponible
 
 - Coffre local chiffré, authentification Android automatique, code supplémentaire

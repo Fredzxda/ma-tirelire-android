@@ -66,7 +66,7 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
     val calculated = result?.takeIf { it.first == request }?.second
     val configuration = LocalConfiguration.current
     val locale = configuration.locales[0]
-    val presentationView = if (p.metric == StatisticsMetric.NET && p.view == StatisticsView.PIE) StatisticsView.BARS else p.view
+    val presentationView = p.view
     fun shift(direction: Long) {
         val from = OperationDates.parse(p.from) ?: return
         val until = OperationDates.parse(p.until) ?: return
@@ -86,8 +86,7 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
         LazyColumn(Modifier.fillMaxSize().testTag("statistics-scroll"), contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)) {
             item {
-                Surface(shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, Color(0xFFA8B0AC))) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppControlFrame(Modifier.fillMaxWidth()) {
                     TextButton(onClick = { shift(-1) }, Modifier.size(48.dp).testTag("statistics-previous")) { Icon(painterResource(R.drawable.ic_ui_back), null, Modifier.size(20.dp)) }
                     TextButton(onClick = { filters = true }, modifier = Modifier.weight(1f).testTag("statistics-period")) {
                         val from = OperationDates.parse(p.from)
@@ -98,7 +97,6 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
                             style = MaterialTheme.typography.titleMedium)
                     }
                     TextButton(onClick = { shift(1) }, Modifier.size(48.dp).testTag("statistics-next")) { Icon(painterResource(R.drawable.ic_ui_back), null, Modifier.size(20.dp).rotate(180f)) }
-                }
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +110,7 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
                 AppOutlinedButton(onClick = {
                     calculated?.takeIf { it.issue == null }?.let { onExport(ExportSource.Report(data, it, p)) }
                 }, enabled = valid && calculated != null && calculated.issue == null,
-                    modifier = Modifier.fillMaxWidth().testTag("statistics-export")) { Text(stringResource(R.string.export_title)) }
+                    modifier = Modifier.fillMaxWidth().testTag("statistics-export")) { Text(stringResource(R.string.statistics_export_title)) }
             }
             if (!valid || calculated?.issue != null) item {
                 Text(stringResource(when {
@@ -130,7 +128,7 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
                             R.string.statistics_net_label to (calculated.income - calculated.expense)).forEachIndexed { index, (label, amount) ->
                             Surface(Modifier.weight(1f), color = if (index == 1) Color(0xFFF5E4DB) else Color(0xFFDCECE1),
                                 shape = RoundedCornerShape(6.dp)) {
-                                Column(Modifier.padding(8.dp)) {
+                                Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.Center) {
                                     val ink = if (index == 1) Color(0xFF944C3C) else Color(0xFF206859)
                                     Text(stringResource(label), fontSize = 14.sp, color = ink)
                                     Text((if (index == 2 && amount.signum() > 0) "+" else "") + money(amount, calculated.currency),
@@ -155,10 +153,9 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
                         StatisticsView.PIE -> R.string.statistics_pie
                         StatisticsView.BARS -> R.string.statistics_bars
                         StatisticsView.TABLE -> R.string.statistics_table
-                    }) }, "statistics-view", { !(it == StatisticsView.PIE && p.metric == StatisticsMetric.NET) }) { v -> change { it.copy(view = v) } }
+                    }) }, "statistics-view") { v -> change { it.copy(view = v) } }
                     AppSegments(StatisticsMetric.entries, p.metric, { stringResource(statisticsMetricLabel(it)) },
-                        "statistics-metric") { metric -> change { it.copy(metric = metric,
-                            view = if (metric == StatisticsMetric.NET && it.view == StatisticsView.PIE) StatisticsView.BARS else it.view) } }
+                        "statistics-metric") { metric -> change { it.copy(metric = metric) } }
                 }
                 val rows = StatisticsPresentation.tree(data, calculated, p, model.statisticsExpanded)
                 val roots = StatisticsPresentation.roots(data, calculated, p)
@@ -297,13 +294,11 @@ private fun <T> StatisticsSelector(label: String, selected: T, values: List<T>, 
 private fun StatisticsSortControl(p: StatisticsPreferences, onSort: (StatisticsSort) -> Unit, onDirection: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Surface(shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, Color(0xFFA8B0AC))) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        AppControlFrame(Modifier.fillMaxWidth()) {
                 Text(stringResource(statisticsSortLabel(p.sort)), Modifier.weight(1f).heightIn(min = 48.dp)
-                    .testTag("statistics-sort").clickable { open = true }.padding(horizontal = 10.dp, vertical = 13.dp), fontSize = 14.sp)
+                    .testTag("statistics-sort").clickable { open = true }.wrapContentHeight(Alignment.CenterVertically), fontSize = 14.sp)
                 TextButton(onClick = onDirection, modifier = Modifier.width(48.dp).heightIn(min = 48.dp)
                     .testTag("statistics-sort-direction")) { Text(if (p.ascending) "↑" else "↓", fontSize = 14.sp) }
-            }
         }
         DropdownMenu(open, { open = false }) {
             StatisticsSort.entries.forEach { value ->

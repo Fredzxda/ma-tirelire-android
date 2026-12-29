@@ -3,6 +3,7 @@ package org.matirelire.android
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.graphics.SolidColor
@@ -29,6 +30,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -254,7 +257,7 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                 if (onExport != null) AppOutlinedButton(shape = AppControlShape,
                                     colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink),
                                     onClick = { closeMenu(); onExport(visible.toList()) }, enabled = visible.isNotEmpty(),
-                                    modifier = Modifier.testTag("operations-export")) { Text(stringResource(R.string.export_title)) }
+                                    modifier = Modifier.testTag("operations-export")) { Text(stringResource(R.string.operations_export_list)) }
                                 BatchCommands(model, visible) { forward ->
                                     val indexes = visible.indices.filter { visible[it].marked }
                                     val current = listState.firstVisibleItemIndex
@@ -324,10 +327,18 @@ internal fun orderResource(order: TransactionOrder): Int = when (order) {
 @Composable
 private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEdit: () -> Unit, onToggle: () -> Unit, currencyCode: String = "EUR", editable: Boolean = true, pointingEnabled: Boolean = true, model: DemoViewModel) {
     val markLabel = stringResource(R.string.batch_mark)
+    val density = LocalDensity.current
+    var metadataHeight by remember { mutableIntStateOf(0) }
+    var pointingHeight by remember { mutableIntStateOf(with(density) { 24.dp.roundToPx() }) }
+    // Keep the existing card height but split the unused pointing-row space
+    // above and below its visible content. Toggleable retains Compose's expanded
+    // minimum touch target; the adjacent editable row owns its direct hit region.
+    val visibleTail = maxOf(metadataHeight, pointingHeight)
+    val shift = with(density) { ((48.dp.roundToPx() - visibleTail).coerceAtLeast(0) / 2f).toDp() }
     Card(enabled = editable, onClick = onEdit, modifier = Modifier.fillMaxWidth().testTag("operation-${row.id}"),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp + shift)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (model.markingMode) Row(Modifier.heightIn(min = 48.dp).testTag("marking-${row.id}")
@@ -344,25 +355,27 @@ private fun OperationCard(row: DemoTransaction, today: java.time.LocalDate, onEd
                 Text(OperationDates.display(row.date, LocalConfiguration.current.locales[0]),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
             }
-            Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.Top,
+            Row(Modifier.fillMaxWidth().padding(top = 2.dp).clickable(enabled = editable, onClick = onEdit), verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(row.description, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 22.sp), modifier = Modifier.weight(1f))
                 Text(money(row.amount, currencyCode), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 22.sp), textAlign = androidx.compose.ui.text.style.TextAlign.End, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(max = 200.dp),
                     color = if (row.amount.signum() < 0) Color(0xFF944C3C) else MaterialTheme.colorScheme.primary)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).onSizeChanged { metadataHeight = it.height }) {
                     val categoryText = Splits.categorySummary(row)
                     Text(if (row.peerId != null) stringResource(R.string.transfer_linked) else "$categoryText · ${row.payment}", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp))
                     if (row.originalAmount != null && row.originalCurrency != null) Text(money(row.originalAmount, row.originalCurrency), style = MaterialTheme.typography.bodySmall)
                     if (OperationDates.forOrdering(row.date) == null) Text(stringResource(R.string.date_needs_review),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 }
-                Row(Modifier.heightIn(min = 48.dp).testTag("pointing-${row.id}")
-                    .toggleable(enabled = pointingEnabled, value = row.cleared, role = Role.Checkbox, onValueChange = { onToggle() }),
-                    verticalAlignment = Alignment.Top) {
-                    Checkbox(enabled = pointingEnabled, checked = row.cleared, onCheckedChange = null, modifier = Modifier.size(24.dp))
-                    Text(stringResource(if (row.cleared) R.string.marked else R.string.unmarked), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 24.sp))
+                Box(Modifier.testTag("pointing-${row.id}")
+                    .toggleable(enabled = pointingEnabled, value = row.cleared, role = Role.Checkbox, onValueChange = { onToggle() })) {
+                    Row(Modifier.onSizeChanged { pointingHeight = it.height },
+                        verticalAlignment = Alignment.Top) {
+                        Checkbox(enabled = pointingEnabled, checked = row.cleared, onCheckedChange = null, modifier = Modifier.size(24.dp))
+                        Text(stringResource(if (row.cleared) R.string.marked else R.string.unmarked), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 24.sp))
+                    }
                 }
             }
         }

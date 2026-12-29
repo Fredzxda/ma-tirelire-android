@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -109,7 +108,8 @@ class ExportDeviceTest {
             TransactionsScreen(model.accountNames, 0, model.balance(0), model.balance(0, true), model.transactions.toList(),
                 {}, {}, {}, {}, {}, model, onExport = { exported = it })
         } }
-        ui.onNodeWithTag("pointing-1").assertHeightIsAtLeast(48.dp)
+        assertTrue(ui.onNodeWithTag("pointing-1").fetchSemanticsNode().touchBoundsInRoot.height >=
+            48f * ui.activity.resources.displayMetrics.density - 1f)
         ui.onNodeWithTag("operation-1").assertIsDisplayed()
         ui.onNodeWithTag("operation-2").assertDoesNotExist()
         ui.onNodeWithTag("operation-3").assertDoesNotExist()

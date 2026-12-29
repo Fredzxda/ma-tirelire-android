@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Export the filtered entry list and statistics as CSV using regional formats. Encryption is selected by default with a separate password; plain CSV requires confirmation every time. Decrypt exports in Settings > Backups. Shorter entry cards with the same layout.</string>
-    <string name="release_notes_tests">Export a filtered list from Functions and check its entries and amounts. Export a statistics report and check its total. Try encrypted CSV, decryption and the plain CSV confirmation. Check entry cards in portrait, landscape and enlarged text.</string>
+    <string name="release_notes_changes">Centered entry cards and consistent controls. Statistics: shorter totals and a net donut using absolute magnitudes with signed amounts. Forms: Payment below Amount, Other account alongside when needed, Description beside Party. The latest recorded payment is suggested for new entries; templates and macros now use a title bar icon. Export labels clarified.</string>
+    <string name="release_notes_tests">Check card centering and separate amount/clearing actions. Compare selector heights. Try the Net donut with positive and negative groups. Create and edit an entry: full payment name, template icon and matching layout in portrait and landscape with keyboard and enlarged text.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

@@ -99,9 +99,11 @@ class StatisticsDeviceTest {
         var changes = 0
         model.onChange = { changes++ }
         var expectedExpense = ""
+        var expectedNet = ""
         var chartDescription = ""
         ui.setContent {
             expectedExpense = money(BigDecimal("40.00"))
+            expectedNet = money(BigDecimal("-40.00"))
             chartDescription = stringResource(R.string.statistics_chart_accessible)
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, if (landscape) 1.5f else 1f)) {
@@ -173,9 +175,19 @@ class StatisticsDeviceTest {
         ui.onNodeWithTag("statistics-metric-NET").performClick()
         ui.runOnIdle {
             assertEquals(StatisticsMetric.NET, model.statisticsDraft!!.metric)
-            assertEquals(StatisticsView.BARS, model.statisticsDraft!!.view)
+            assertEquals(StatisticsView.PIE, model.statisticsDraft!!.view)
         }
-        ui.onNodeWithTag("statistics-view-PIE").assertIsNotEnabled()
+        ui.onNodeWithTag("statistics-view-PIE").assertIsEnabled().assertIsSelected()
+        reach("statistics-net-pie-basis")
+        ui.onNodeWithTag("statistics-net-pie-basis").assertIsDisplayed()
+        reach("statistics-chart")
+        ui.onNodeWithTag("statistics-chart-total").assertTextEquals(expectedNet)
+        val netCapture = ui.onRoot().captureToImage().asAndroidBitmap()
+        val captureDirectory = java.io.File(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            .targetContext.getExternalFilesDir(null), "visual-fix087").apply { check(exists() || mkdirs()) }
+        java.io.File(captureDirectory, if (landscape) "statistics-net-landscape.png" else "statistics-net-portrait.png").outputStream().use {
+            assertTrue(netCapture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+        }
         reach("statistics-sort")
         ui.onNodeWithTag("statistics-sort").performClick()
         ui.onNodeWithTag("statistics-sort-NET").performClick()

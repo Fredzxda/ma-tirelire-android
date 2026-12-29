@@ -15,9 +15,11 @@ Pour la liste Opérations, conserver aussi le contrat
 ## Portrait validé
 
 - Garder une colonne principale lisible. Pour la saisie d’opération, disposition
-  validée le 6 décembre 2026 : Montant / Devise / Moyen sur une ligne,
-  Description / Tiers sur la suivante. Pour un virement, Autre compte se place
-  sous Moyen ; pas de tiers si un compte interne est choisi. Empiler si la largeur
+  actualisée le 29 décembre 2026 : Montant / Devise sur une ligne,
+  Moyen sur la suivante, avec Autre compte à sa droite uniquement pour un virement,
+  puis Description / Tiers. Même organisation en création et modification.
+  Pas de tiers si un compte interne est choisi. Modèles/macros : icône à gauche
+  du i dans la barre de titre. Empiler si la largeur
   ou le texte agrandi empêchent de garder des champs lisibles et atteignables.
 - Dans les réglages de catégories, arbre au-dessus des propriétés sur téléphone,
   avec défilements distincts et hauteur utile pour les deux. Sur tablette large,

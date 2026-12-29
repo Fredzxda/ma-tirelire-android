@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_net_pie_basis">Parts selon la valeur absolue du net de chaque groupe ; montants signés.</string>
+    <string name="statistics_export_title">Exporter les statistiques</string>
+</resources>

@@ -18,6 +18,13 @@
         'NextDate' { $units = @('SeriesNextDateTest','SeriesRevisionTest','RecurrencesTest'); $devices = @('SeriesNextDateDeviceTest') }
         'Icons' { $units = @('CategoryIconsTest','CategoryHierarchyTest','ReferenceCatalogTest'); $devices = @('CategoryIconsDeviceTest') }
         'Forms' { $units = @('DemoViewModelTest','TransferWorkflowTest','CurrenciesTest'); $devices = @('EntryLayoutDeviceTest') }
+        'Visual087' { $units = @('StatisticsTest','StatisticsPreferencesTest','EntryPaymentDefaultsTest','DemoViewModelTest','TransferWorkflowTest','CurrenciesTest','DescriptionSuggestionsTest','MerchantTest','EntryTemplatesTest'); $devices = @(
+            'CompactCardsDeviceTest','StatisticsDeviceTest','EntryLayoutDeviceTest',
+            'EntryTemplatesDeviceTest#saveFindApplyAndLandscapeControlsRemainReachable',
+            'VisualRefreshDeviceTest#portraitFullEntryKeepsActionsAboveKeyboard',
+            'VisualRefreshDeviceTest#landscapeLargeTextFullEntryKeepsActionsAboveKeyboard',
+            'ExportDeviceTest#operationsExportUsesFilteredRowsAndPreservesPointingTarget',
+            'OperationsUiDeviceTest#firstOutsideClickEditsOnceAndPointingNeverOpensEntry') }
         'Exports' { $units = @('LedgerCsvExportTest','ExportArchiveTest','StatisticsTest','TransactionOrderTest','TransactionSearchTest','AccountPeriodTest'); $devices = @(
             'ExportDeviceTest',
             'OperationsUiDeviceTest#inlineSearchCombinesWithPeriodAndClosingPreservesCriteria',
@@ -61,8 +68,8 @@
             'EntryLayoutDeviceTest#enlargedTextStacksSelectorsAndStillReachesFinalAction') }
         'Suggestions' { $units = @('DescriptionSuggestionsTest','MerchantTest'); $devices = @('Release084DeviceTest#fixedSuggestionsPortrait','Release084DeviceTest#fixedSuggestionsLandscape') }
         'Storage' { $units = @('SnapshotCodecTest','security.*','BackupCheckpointTest'); $devices = @('VaultStorageDeviceTest') }
-        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('ExportDeviceTest','VisualFidelityDeviceTest','VisualRefreshDeviceTest','StatisticsDeviceTest','ForecastBalancesDeviceTest','Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
-        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Exports, AdvancedSearch, BatchActions, Reconciliation, ForecastBalances, Statistics, VisualRefresh, VisualFidelity, Suggestions, Storage ou Full. Aucun test lance.' }
+        'Full' { if ([string]::IsNullOrWhiteSpace($FullReason)) { throw 'Full exige -FullReason avec une justification concrete.' }; $devices = @('CompactCardsDeviceTest','ExportDeviceTest','VisualFidelityDeviceTest','VisualRefreshDeviceTest','StatisticsDeviceTest','ForecastBalancesDeviceTest','Release084DeviceTest','Release083DeviceTest','AdvancedSearchDeviceTest','AlertsDeviceTest','EntryTemplatesDeviceTest','VaultStorageDeviceTest','OperationsUiDeviceTest','EntryLayoutDeviceTest','CategoryIconsDeviceTest','SeriesNextDateDeviceTest','BankFieldsDeviceTest','UsabilityDeviceTest','MerchantDeviceTest','PartiesDeviceTest','ChequebooksDeviceTest','ValueDatesDeviceTest','SessionMaskDeviceTest') }
+        default { throw 'Choisir explicitement -Suite None, ReminderClearing, Alerts, TemplateInput, Templates, ChequePayment, ValueDates, Chequebooks, Parties, Merchant, Usability, BankFields, NextDate, Icons, Forms, Operations, Exports, Visual087, AdvancedSearch, BatchActions, Reconciliation, ForecastBalances, Statistics, VisualRefresh, VisualFidelity, Suggestions, Storage ou Full. Aucun test lance.' }
     }
     [pscustomobject]@{
         Suite = $Suite

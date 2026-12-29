@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_net_pie_basis">Shares use each group’s absolute net; amounts retain their signs.</string>
+    <string name="statistics_export_title">Export statistics</string>
+</resources>

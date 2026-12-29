@@ -459,7 +459,10 @@ class DemoViewModel : ViewModel() {
             chequeProblem = false
             if (isArchived(account.intValue)) return
             referenceUiStates.keys.removeAll { it.startsWith("entry-category") }
-            draft = EntryDraft(account = account.intValue, date = today.toString())
+            val choices = referenceChoices(false, account.intValue, false)
+            val payment = EntryPaymentDefaults.latest(transactions, choices, account.intValue, false)
+            draft = Chequebooks.propose(EntryDraft(account = account.intValue, date = today.toString(),
+                payment = payment), chequebooks, transactions + deferredForecasts)
             onChange?.invoke()
         }
     }
@@ -509,8 +512,14 @@ class DemoViewModel : ViewModel() {
         if (next.editingId == null && (previous.account != next.account || previous.income != next.income)) {
             val categoryChoices = referenceChoices(true, next.account, next.income)
             val paymentChoices = referenceChoices(false, next.account, next.income)
+            val previousDefault = EntryPaymentDefaults.latest(transactions,
+                referenceChoices(false, previous.account, previous.income), previous.account, previous.income)
+            val followsDefault = next.payment == previous.payment &&
+                (previous.payment.isBlank() || previous.payment == previousDefault)
+            val nextPayment = if (followsDefault) EntryPaymentDefaults.latest(transactions, paymentChoices, next.account, next.income)
+                else next.payment.takeIf { it in paymentChoices }.orEmpty()
             value = value.copy(category = next.category.takeIf { it in categoryChoices }.orEmpty(),
-                payment = next.payment.takeIf { it in paymentChoices }.orEmpty())
+                payment = nextPayment)
             if (!isTransferPayment(value.payment)) value = value.copy(transferTarget = null)
         }
         if (value.bank.chequebookId != null && (previous.account != value.account || value.income || value.transferTarget != null || !isChequePayment(value.payment)))
@@ -1104,6 +1113,7 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(if (draft.editingId == null) R.string.new_transaction else R.string.edit_transaction),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        EntryTemplateButton(model, tint = Color.White)
                         EntryHelp(draft, linked = toDelete?.peerId != null)
                         if (toDelete?.peerId != null) TextButton(onClick = { detach = true },
                             colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.currency_detach)) }
@@ -1127,7 +1137,6 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 EntryDirection(model, draft)
                                 EntryDate(model, draft)
-                                EntryTemplateButton(model)
                                 EntryFinancialFields(model, draft)
                                 EntryCategory(model, draft)
                                 EntrySplits(model, draft)
@@ -1140,7 +1149,6 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                     } else {
                         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            EntryTemplateButton(model)
                             EntryBasics(names, model, draft)
                             EntryCategory(model, draft)
                             EntrySplits(model, draft)
@@ -1222,20 +1230,17 @@ internal fun EntryFinancialFields(model: DemoViewModel, draft: EntryDraft) {
                 EntryDescriptionSuggestions(model, draft, Modifier.fillMaxWidth())
                 if (draft.transferTarget == null) EntryParty(model, draft, Modifier.fillMaxWidth())
             } else {
-                Row(Modifier.fillMaxWidth().testTag("amount-currency-payment-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                Row(Modifier.fillMaxWidth().testTag("amount-currency-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                     EntryAmount(model, draft, Modifier.weight(1f))
                     EntryAmountCurrency(model, draft, Modifier.width(80.dp))
-                    EntryPayment(model, draft, Modifier.width(112.dp))
                 }
-                if (transfer) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                        EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
-                        Box(Modifier.width(112.dp)) { TransferTargetPicker(model, draft, linked) }
-                    }
-                    if (draft.transferTarget == null) EntryParty(model, draft, Modifier.fillMaxWidth())
-                } else Row(Modifier.fillMaxWidth().testTag("description-party-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                Row(Modifier.fillMaxWidth().testTag("payment-target-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                    EntryPayment(model, draft, Modifier.weight(1f))
+                    if (transfer) Box(Modifier.weight(1f)) { TransferTargetPicker(model, draft, linked) }
+                }
+                Row(Modifier.fillMaxWidth().testTag("description-party-row"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                     EntryDescriptionSuggestions(model, draft, Modifier.weight(1f))
-                    EntryParty(model, draft, Modifier.weight(0.8f))
+                    if (draft.transferTarget == null) EntryParty(model, draft, Modifier.weight(0.8f))
                 }
             }
             EntryCurrencyFields(model, draft, showSelector = false)

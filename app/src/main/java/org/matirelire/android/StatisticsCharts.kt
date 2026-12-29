@@ -36,13 +36,14 @@ import kotlin.math.sqrt
 private val chartColors = listOf(Color(0xFF167F70), Color(0xFFDA9227), Color(0xFF4D83C3),
     Color(0xFFA05287), Color(0xFF747C2A), Color(0xFFBC684B), Color(0xFF527877), Color(0xFF7763AE))
 
-/** Shares of nonnegative income or expenses. Net is presented with divergent bars. */
+/** Sector areas use magnitudes; net amounts retain their signs in the center and legend. */
 @Composable
 internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: StatisticsMetric, currency: String,
     selected: String?, showZeros: Boolean = false, onSelect: (String) -> Unit) {
-    if (metric == StatisticsMetric.NET) return
-    val displayRows = if (showZeros) rows else rows.filter { it.metricValue(metric).signum() > 0 }
-    val magnitudes = displayRows.map { it.metricValue(metric) }
+    val displayRows = if (showZeros) rows else rows.filter { it.pieMagnitude(metric).signum() > 0 }
+    val magnitudes = displayRows.map { it.pieMagnitude(metric) }
+    val signedTotal = displayRows.fold(BigDecimal.ZERO) { sum, row -> sum + row.metricValue(metric) }
+    @Composable fun signedAmount(value: BigDecimal) = (if (metric == StatisticsMetric.NET && value.signum() > 0) "+" else "") + money(value, currency)
     val total = magnitudes.fold(BigDecimal.ZERO, BigDecimal::add)
     val fractions = magnitudes.map { if (total.signum() == 0) 0f else it.divide(total, MathContext.DECIMAL32).toFloat() }
     val description = stringResource(R.string.statistics_chart_accessible)
@@ -55,6 +56,9 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
             .filterNot(Char::isWhitespace)
     }
     val chartWeight = if (LocalDensity.current.fontScale > 1.3f) .58f else .48f
+    Column {
+    if (metric == StatisticsMetric.NET) Text(stringResource(R.string.statistics_net_pie_basis),
+        style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("statistics-net-pie-basis"))
     Row(Modifier.fillMaxWidth().heightIn(min = 200.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         BoxWithConstraints(Modifier.weight(chartWeight), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -107,27 +111,37 @@ internal fun StatisticsDonut(rows: List<StatisticsDisplayRow>, metric: Statistic
                 }
             }
             Column(Modifier.widthIn(max = diameter * .50f), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                Text(money(total, currency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                Text(signedAmount(signedTotal), modifier = Modifier.testTag("statistics-chart-total"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text(stringResource(if (metric == StatisticsMetric.EXPENSE) R.string.statistics_expenses_label else R.string.statistics_income_label), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(when (metric) {
+                    StatisticsMetric.EXPENSE -> R.string.statistics_expenses_label
+                    StatisticsMetric.INCOME -> R.string.statistics_income_label
+                    StatisticsMetric.NET -> R.string.statistics_net_label
+                }), style = MaterialTheme.typography.bodySmall)
             }
         }
         LazyColumn(Modifier.weight(1f - chartWeight).height(220.dp).testTag("statistics-legend")) {
             itemsIndexed(displayRows) { index, row ->
-                val percentage = statisticsPercent(row.metricValue(metric), total)
+                val percentage = statisticsPercent(row.pieMagnitude(metric), total)
                 val label = row.label.ifEmpty { stringResource(R.string.statistics_no_party) }
-                val amount = money(row.metricValue(metric), currency)
+                val amount = signedAmount(row.metricValue(metric))
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("statistics-legend-$index")
                     .semantics { contentDescription = label + " · " + amount + " · " + percentage }
                     .background(if (row.key == selected) Color(0xFFDCECE1) else Color.Transparent)
                     .clickable { onSelect(row.key) }.padding(vertical = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).background(chartColors[index % chartColors.size], CircleShape))
                     Text(label, Modifier.weight(1f).padding(horizontal = 6.dp), fontSize = 14.sp)
-                    Text(percentage, fontSize = 14.sp)
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                        if (metric == StatisticsMetric.NET) Text(amount, style = MaterialTheme.typography.bodySmall,
+                            color = if (row.net.signum() < 0) Color(0xFF944C3C) else MaterialTheme.colorScheme.primary)
+                        Text(percentage, fontSize = 14.sp)
+                    }
                 }
             }
         }
     }
+}
+
 }
 
 /** Keep the full label rectangle within its annular sector, including the inner edge. */

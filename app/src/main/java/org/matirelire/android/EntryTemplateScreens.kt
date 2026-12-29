@@ -14,9 +14,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 
-@Composable internal fun EntryTemplateButton(model: DemoViewModel) {
-    TextButton(onClick = { model.templateUi = TemplateUi(open = true) }, modifier = Modifier.testTag("entry-templates")) {
-        Text(stringResource(R.string.templates_title))
+@Composable internal fun EntryTemplateButton(model: DemoViewModel, tint: androidx.compose.ui.graphics.Color = LocalContentColor.current) {
+    IconButton(onClick = { model.templateUi = TemplateUi(open = true) }, modifier = Modifier.testTag("entry-templates")) {
+        Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_entry_templates),
+            contentDescription = stringResource(R.string.templates_title),
+            tint = tint)
     }
 }
 

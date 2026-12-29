@@ -14,10 +14,10 @@ class DescriptionSuggestionsTest {
         ensureTransferPayment("Transfer")
         beginEntry(LocalDate.of(2026, 11, 17))
     }
-    @Test fun newEntryIsEmptyAndExactDescriptionUsesLatestEntryDespiteBackdatedOperation() {
+    @Test fun newEntryReusesOnlyPaymentAndExactDescriptionUsesLatestEntryDespiteBackdatedOperation() {
         val m = model()
         assertEquals("", m.draft!!.category)
-        assertEquals("", m.draft!!.payment)
+        assertEquals("Cash", m.draft!!.payment)
         m.changeDescription("epicerie"); m.completeDescription()
         assertEquals("Other", m.draft!!.category)
         assertEquals("Cash", m.draft!!.payment)
@@ -53,6 +53,7 @@ class DescriptionSuggestionsTest {
         val m = model()
         m.referenceOptions[ReferenceCatalog.key(true, "Other")] = ReferenceOptions(hidden = true)
         m.referenceOptions[ReferenceCatalog.key(false, "Cash")] = ReferenceOptions(kind = ReferenceKind.INCOME)
+        m.updateDraft(m.draft!!.copy(payment = "")) // Exercise filling an empty field, without the initial default.
         m.changeDescription("epicerie"); m.completeDescription()
         assertEquals("", m.draft!!.category)
         assertEquals("", m.draft!!.payment)
@@ -63,6 +64,7 @@ class DescriptionSuggestionsTest {
     }
     @Test fun hiddenForecastsAndSplitTechnicalCategoryAreNotUsedAsDefaults() {
         val m = model()
+        m.updateDraft(m.draft!!.copy(payment = "")) // Test suggestion defaults independently of the initial payment.
         m.deferredForecasts.add(row(20, "Hidden"))
         m.changeDescription("Hidden")
         assertTrue(m.descriptionSuggestions().isEmpty())

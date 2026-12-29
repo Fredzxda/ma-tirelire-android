@@ -168,6 +168,7 @@ internal data class StatisticsDisplayRow(
     val net: BigDecimal get() = income - expense
     fun barValue(metric: StatisticsMetric): BigDecimal =
         if (metric == StatisticsMetric.EXPENSE) expense.negate() else metricValue(metric)
+    fun pieMagnitude(metric: StatisticsMetric): BigDecimal = metricValue(metric).abs()
     fun metricValue(metric: StatisticsMetric): BigDecimal = when (metric) {
         StatisticsMetric.EXPENSE -> expense
         StatisticsMetric.INCOME -> income

@@ -7,7 +7,7 @@ description: Concevoir ou modifier la présentation de Ma Tirelire Android en r�
 
 Appliquer dans ce dépôt pour toute évolution de présentation, y compris les
 vues nouvelles. Les règles ci-dessous décrivent les décisions intégrées jusqu’à
-0.8.6-fix4-dev ; elles ne certifient pas une parité complète avec les maquettes.
+0.8.7-fix1-dev ; elles ne certifient pas une parité complète avec les maquettes.
 
 Lire la [cible visuelle et ses deux PNG](../../../docs/design/cible-visuelle-2026-12-26.md).
 Pour les interactions Opérations, lire le [skill dédié](../ma-tirelire-operations-ui/SKILL.md) ;
@@ -37,6 +37,9 @@ pilule. Conserver les adaptations spécifiques déjà nécessaires à une vue.
   la hiérarchie des formes du thème ; les pastilles de légende peuvent être rondes.
 - Chevrons des sélecteurs dessinés par AppDropdownChevron, avec trait constant ;
   ne pas les remplacer par des caractères « ▾ » ou « ⌄ » dépendants de la police.
+- AppRectangle et les contrôles mois/tri réutilisent AppControlFrame : même cadre
+  visible de 36 dp dans une cible de 48 dp que les segments au texte standard.
+  Préserver la hauteur des champs à libellé fixe, distincts de ces contrôles.
 - AppSegments : cadre visible compact de 36 dp au texte standard dans une cible
   tactile de 48 dp, sélection verte arrondie alignée sur le cadre, sans traits
   verticaux entre options. Agrandir ensemble les options si le texte le demande.
@@ -61,8 +64,8 @@ pilule. Conserver les adaptations spécifiques déjà nécessaires à une vue.
 
 ## Statistiques
 
-- Mois capitalisé et lisible ; mois, Comptes et Filtres ont la même hauteur
-  de base de 48 dp. Les deux rangées de choix utilisent AppSegments.
+- Mois capitalisé et lisible ; mois, Comptes, Filtres, regroupement et tri ont
+  le même cadre visible de 36 dp et la même cible de 48 dp que les segments. Les deux rangées de choix utilisent AppSegments.
 - Camembert à gauche, légende défilante indépendante à droite, détail dépliable
   dessous. Donner davantage de largeur au graphe en grand texte.
 - Pourcentages blancs réellement dessinés dans les secteurs : libellés entiers
@@ -72,6 +75,10 @@ pilule. Conserver les adaptations spécifiques déjà nécessaires à une vue.
   en respectant le trou central et le bord extérieur (percentageFits).
 - Catégorie développée sur fond sauge ; détails rapprochés. Séparateurs entre
   groupes principaux uniquement, jamais entre leurs sous-catégories dépliées.
+- Net en camembert : secteurs proportionnels aux valeurs absolues des nets par
+  groupe ; montants signés conservés dans la légende, net signé réel au centre,
+  base des pourcentages explicitement visible. Jamais de secteur négatif ni de
+  confusion entre somme absolue et net comptable.
 - Barres : dépenses rouges vers la gauche, revenus verts vers la droite,
   net selon son signe. Utiliser StatisticsDisplayRow.barValue pour le dessin ;
   metricValue et les montants comptables restent inchangés.

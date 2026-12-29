@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Export de la liste filtrée des opérations et des statistiques en CSV aux formats régionaux. Chiffrement par défaut avec un mot de passe distinct ; export en clair après confirmation à chaque fois. Déchiffrement des exports dans Réglages > Sauvegardes. Cartes des opérations moins hautes, avec le même agencement.</string>
-    <string name="release_notes_tests">Dans Fonctions, exporter une liste filtrée puis vérifier ses lignes et montants. Exporter un rapport statistique et contrôler son total. Essayer le CSV chiffré, son déchiffrement et la confirmation du CSV en clair. Vérifier les cartes en portrait, paysage et texte agrandi.</string>
+    <string name="release_notes_changes">Cartes des opérations recentrées et contrôles harmonisés. Statistiques : totaux plus compacts et camembert du net en valeurs absolues avec montants signés. Fiches : Moyen sous Montant, Autre compte à droite si nécessaire, Description et Tiers côte à côte. Dernier moyen enregistré proposé en création ; modèles et macros accessibles par une icône dans le titre. Libellés des exports précisés.</string>
+    <string name="release_notes_tests">Vérifier le centrage des cartes et les clics montant/pointage. Comparer les hauteurs des sélecteurs. Essayer le camembert Net avec des groupes positifs et négatifs. Créer puis modifier une opération : moyen complet, icône des modèles et disposition identique, en portrait et paysage avec clavier et texte agrandi.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

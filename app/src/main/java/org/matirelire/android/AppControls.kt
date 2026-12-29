@@ -2,6 +2,7 @@ package org.matirelire.android
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -36,19 +37,28 @@ internal fun AppDropdownChevron(expanded: Boolean = false) {
     }
 }
 
+/** Shared 36 dp visible frame inside a 48 dp target; grows with multiline content. */
+@Composable
+internal fun AppControlFrame(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Box(modifier.heightIn(min = 48.dp)) {
+        Surface(Modifier.matchParentSize().padding(vertical = 6.dp), shape = AppControlShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            color = MaterialTheme.colorScheme.surface) {}
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
 /** Compact visible frames live inside a 48 dp minimum touch target. */
 @Composable
 internal fun AppRectangle(label: String, modifier: Modifier = Modifier, leadingIcon: Int? = null,
     dropdown: Boolean = false, onClick: () -> Unit) {
-    AppOutlinedButton(onClick, modifier.heightIn(min = 48.dp), shape = AppControlShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
+    AppControlFrame(modifier.clickable(role = Role.Button, onClick = onClick)) {
         if (leadingIcon != null) {
             Icon(androidx.compose.ui.res.painterResource(leadingIcon), null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(label, Modifier.weight(1f).padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium)
         if (dropdown) AppDropdownChevron()
     }
 }

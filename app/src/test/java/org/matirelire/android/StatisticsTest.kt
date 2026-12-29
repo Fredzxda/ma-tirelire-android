@@ -7,6 +7,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StatisticsTest {
+    @Test fun netPieUsesAbsoluteAreasButPreservesSignedAmounts() {
+        val positive = StatisticsDisplayRow("a", "A", BigDecimal("70"), BigDecimal("10"))
+        val negative = StatisticsDisplayRow("b", "B", BigDecimal("10"), BigDecimal("50"))
+        val zero = StatisticsDisplayRow("c", "C", BigDecimal("20"), BigDecimal("20"))
+        val rows = listOf(positive, negative, zero)
+        assertEquals(listOf(BigDecimal("60"), BigDecimal("40"), BigDecimal.ZERO),
+            rows.map { it.pieMagnitude(StatisticsMetric.NET) })
+        assertEquals(BigDecimal("100"), rows.fold(BigDecimal.ZERO) { sum, row -> sum + row.pieMagnitude(StatisticsMetric.NET) })
+        assertEquals(BigDecimal("20"), rows.fold(BigDecimal.ZERO) { sum, row -> sum + row.net })
+        assertEquals(BigDecimal("-40"), negative.metricValue(StatisticsMetric.NET))
+        assertEquals(BigDecimal("50"), negative.pieMagnitude(StatisticsMetric.EXPENSE))
+        assertEquals(BigDecimal("10"), negative.pieMagnitude(StatisticsMetric.INCOME))
+    }
+
     @Test fun expenseBarsAreNegativeWithoutChangingReportedAmounts() {
         val row = StatisticsDisplayRow("food", "Food", BigDecimal("30.00"), BigDecimal("50.00"))
         assertEquals(BigDecimal("-50.00"), row.barValue(StatisticsMetric.EXPENSE))
