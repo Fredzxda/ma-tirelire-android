@@ -107,7 +107,8 @@ class StatisticsDeviceTest {
             chartDescription = stringResource(R.string.statistics_chart_accessible)
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, if (landscape) 1.5f else 1f)) {
-                MaterialTheme { StatisticsDialog(model) }
+                // Exercise the current screen in this synthetic activity, not the legacy secure dialog host.
+                MaterialTheme { StatisticsScreen(model) }
             }
         }
         fun reach(tag: String, filters: Boolean = false) {
@@ -182,7 +183,9 @@ class StatisticsDeviceTest {
         ui.onNodeWithTag("statistics-net-pie-basis").assertIsDisplayed()
         reach("statistics-chart")
         ui.onNodeWithTag("statistics-chart-total").assertTextEquals(expectedNet)
-        val netCapture = ui.onRoot().captureToImage().asAndroidBitmap()
+        // Capture the synthetic activity directly; avoid Compose's multi-window redraw timeout.
+        val netCapture = requireNotNull(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            .uiAutomation.takeScreenshot())
         val captureDirectory = java.io.File(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
             .targetContext.getExternalFilesDir(null), "visual-fix087").apply { check(exists() || mkdirs()) }
         java.io.File(captureDirectory, if (landscape) "statistics-net-landscape.png" else "statistics-net-portrait.png").outputStream().use {

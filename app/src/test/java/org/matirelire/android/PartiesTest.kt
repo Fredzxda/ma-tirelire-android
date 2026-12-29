@@ -18,7 +18,7 @@ class PartiesTest {
         assertEquals(listOf("Employeur"),PartySuggestions.find(m.transactions,m.draft!!))
         val before=m.draft!!;m.selectParty("Employeur")
         assertEquals(before.copy(merchant="Employeur",merchantEdited=true),m.draft)
-        assertEquals("",m.draft!!.description);assertEquals("",m.draft!!.category);assertEquals("",m.draft!!.payment)
+        assertEquals("",m.draft!!.description);assertEquals("",m.draft!!.category);assertEquals("Card",m.draft!!.payment)
         m.changeParty("epi");assertEquals(listOf("épicerie"),PartySuggestions.find(m.transactions,m.draft!!))
         m.changeParty("");assertTrue(PartySuggestions.find(m.transactions,m.draft!!).isEmpty())
     }

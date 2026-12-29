@@ -18,7 +18,7 @@
         'NextDate' { $units = @('SeriesNextDateTest','SeriesRevisionTest','RecurrencesTest'); $devices = @('SeriesNextDateDeviceTest') }
         'Icons' { $units = @('CategoryIconsTest','CategoryHierarchyTest','ReferenceCatalogTest'); $devices = @('CategoryIconsDeviceTest') }
         'Forms' { $units = @('DemoViewModelTest','TransferWorkflowTest','CurrenciesTest'); $devices = @('EntryLayoutDeviceTest') }
-        'Visual087' { $units = @('StatisticsTest','StatisticsPreferencesTest','EntryPaymentDefaultsTest','DemoViewModelTest','TransferWorkflowTest','CurrenciesTest','DescriptionSuggestionsTest','MerchantTest','EntryTemplatesTest'); $devices = @(
+        'Visual087' { $units = @('StatisticsTest','StatisticsPreferencesTest','EntryPaymentDefaultsTest','DemoViewModelTest','TransferWorkflowTest','CurrenciesTest','DescriptionSuggestionsTest','MerchantTest','EntryTemplatesTest','PartiesTest','ReferenceCatalogTest'); $devices = @(
             'CompactCardsDeviceTest','StatisticsDeviceTest','EntryLayoutDeviceTest',
             'EntryTemplatesDeviceTest#saveFindApplyAndLandscapeControlsRemainReachable',
             'VisualRefreshDeviceTest#portraitFullEntryKeepsActionsAboveKeyboard',

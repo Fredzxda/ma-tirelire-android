@@ -44,8 +44,10 @@ class CompactCardsDeviceTest {
             useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val pointLabel = ui.onNodeWithText(ui.activity.getString(R.string.unmarked), useUnmergedTree = true)
             .fetchSemanticsNode().boundsInRoot
-        assertEquals("Visible content is centered", date.top - card.top, card.bottom - pointLabel.bottom, 2f)
         val pointer = ui.onNodeWithTag("pointing-1").fetchSemanticsNode()
+        // The checkbox is taller than its label: include the entire visible pointing row.
+        val visibleBottom = maxOf(pointLabel.bottom, pointer.boundsInRoot.bottom)
+        assertEquals("Visible content is centered", date.top - card.top, card.bottom - visibleBottom, 2f)
         val density = ui.activity.resources.displayMetrics.density
         assertTrue("Expanded touch target remains 48 dp", pointer.touchBoundsInRoot.height >= 48f * density - 1f)
         ui.onNode(hasText(displayedAmount) and hasAnyAncestor(hasTestTag("operation-1")),

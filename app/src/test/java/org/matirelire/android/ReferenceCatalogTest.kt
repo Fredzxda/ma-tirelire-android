@@ -67,7 +67,7 @@ class ReferenceCatalogTest {
         m.saveReference(true, "Food", "Food", ReferenceOptions(kind = ReferenceKind.EXPENSE, accounts = setOf(0)))
         m.beginEntry()
         assertEquals("", m.draft!!.category)
-        assertEquals("", m.draft!!.payment)
+        assertEquals("Card", m.draft!!.payment)
         m.updateDraft(m.draft!!.copy(category = "Food", payment = "Card"))
         m.updateDraft(m.draft!!.copy(income = true, amount = "10.00", description = "Test"))
         assertEquals("", m.draft!!.category)
@@ -76,7 +76,8 @@ class ReferenceCatalogTest {
         m.updateDraft(m.draft!!.copy(income = false))
         m.changeDraftAccount(1)
         assertEquals("", m.draft!!.category)
-        m.updateDraft(m.draft!!.copy(category = "Other"))
+        assertEquals("", m.draft!!.payment) // This account has no recorded payment to propose.
+        m.updateDraft(m.draft!!.copy(category = "Other", payment = "Card"))
         assertTrue(m.saveEntry(Locale.US, "unused"))
     }
     @Test fun referenceEditorMemoryIsDiscardedAtLock() {

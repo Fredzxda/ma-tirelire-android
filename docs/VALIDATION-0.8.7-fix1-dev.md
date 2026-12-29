@@ -5,9 +5,14 @@ Version 0.8.7-fix1-dev, code 72, sur dev/android-port.
 
 ## Validation locale
 
-- Application et APK de tests compilés, lint et 79 tests JVM ciblés réussis.
+- Application et APK de tests compilés, lint et 93 tests JVM ciblés réussis.
   Le lot Visual087 couvre statistiques/préférences, dernier moyen, saisie,
-  virements/devises, suggestions, tiers et modèles.
+  virements/devises, suggestions, tiers, modèles et référentiels.
+- La CI du commit 3ae9b04 a exécuté 374 tests JVM et relevé deux attentes
+  supplémentaires supposant un moyen initial vide (PartiesTest et
+  ReferenceCatalogTest). Adaptées sans changer le comportement applicatif ; les
+  contrôles d’indépendance des tiers et de références interdites sont conservés.
+  Ces deux classes sont ajoutées au lot ciblé (93 JVM réussis localement).
 - Première passe : trois attentes des suggestions supposaient encore un moyen
   vide à la création. Adaptées au nouveau défaut ; les tests de remplissage d’un
   champ vide le vident explicitement et conservent leurs contrôles de références.
@@ -24,22 +29,37 @@ Version 0.8.7-fix1-dev, code 72, sur dev/android-port.
   Comparaison de structure à la cible versionnée ; pas de parité complète
   revendiquée. Le fond transparent des aperçus isolés n’est pas le fond de l’application.
 
-## Vérification ASUS en attente
+## Vérification ASUS
 
-Le harnais n’a pas trouvé l’ASUS configuré (absent ou non autorisé).
-Aucune installation de cette version, aucun test appareil ni relancement n’a
-donc été réalisé. Les 17 parcours synthétiques du lot Visual087 sont préparés :
-centrage/clics/pointage, contrôles partagés, camembert Net et graphique, fiches
-création/modification/moyen long/compte cible, modèles, clavier et grand texte.
+Après reconnexion, installation de la 0.8.7-fix1-dev vérifiée ; 17 parcours
+synthétiques validés au total, puis application relancée. Le coffre personnel
+n’a pas été ouvert par les tests. Aucun changement de code applicatif entre
+l’installation et les reprises ciblées des tests.
 
-Les captures à générer par ces tests restent à relire sur le rendu ASUS.
-Les aperçus ne remplacent ni les mesures des cibles tactiles ni les essais clavier
-et rotation. Les noms exceptionnellement longs et le texte agrandi peuvent
-faire grandir les champs afin de rester lisibles.
+- Première passe : 14 parcours réussis. L’assertion de centrage mesurait le bas
+  du seul texte de pointage au lieu du bas de la case, plus haute ; corrigée
+  pour mesurer tout le contenu visible, sans relâcher la tolérance. Clic montant
+  ouvrant la fiche sans pointer, pointage séparé et cible tactile native de
+  48 dp validés après reprise.
+- Deux parcours statistiques ont expiré dans la capture Compose multi-fenêtres.
+  Les assertions du Net ont ensuite réussi ; la capture système du dialogue
+  de compatibilité était noire, conformément à sa protection. Ces tests suivent
+  désormais StatisticsScreen, comme la destination de production, dans leur
+  activité fictive, sans modifier aucune protection de l’application.
+  Portrait et paysage à texte 1,5 ont été rejoués avec succès.
+- Fiches : création/modification, moyen long sur sa ligne, Autre compte
+  conditionnel, icône des modèles, clavier et texte agrandi validés.
+- Cinq captures fictives extraites dans .pr-work/visual-fix087/ et relues :
+  carte centrée, champs portrait/paysage, camembert Net −40,00 et légende signée.
+  Les captures de composants n’incluent pas toujours le cadre extérieur,
+  les insets et le thème de l’application ; elles ne certifient pas une parité
+  visuelle exhaustive avec les maquettes.
+- Recompilations des seuls tests réutilisant les tâches inchangées : 14 puis
+  10 secondes. Validation finale des 93 JVM et lint : 15 secondes.
 
-Après reconnexion et déverrouillage, reprendre le harnais avec le même lot et
-un reçu correspondant aux sources courantes. Aucun nouvel appairage,
-redémarrage, flashage ou changement des réglages Android n’a été tenté.
+Les noms exceptionnellement longs et le texte agrandi peuvent faire grandir
+les champs afin de rester lisibles. Aucun nouvel appairage, redémarrage,
+flashage ou changement des réglages Android n’a été tenté.
 
 ## Portée
 
