@@ -1,0 +1,15 @@
+<resources>
+    <string name="settings_protection">Vault protection</string>
+    <string name="settings_android_auth">Android authentication</string>
+    <string name="settings_active">Active</string>
+    <string name="settings_short_resume">Short resume</string>
+    <string name="settings_resume_limit">Less than 30 seconds</string>
+    <string name="settings_encrypted_archives">Encrypted archives</string>
+    <string name="settings_backup_folder">Backup folder</string>
+    <string name="settings_configured">Configured</string>
+    <string name="settings_not_configured">Not configured</string>
+    <string name="settings_last_backup">Last backup</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_dates_to_check">Dates to check</string>
+</resources>

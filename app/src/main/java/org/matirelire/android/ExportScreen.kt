@@ -25,7 +25,19 @@ internal fun ExportFileHost(vault: VaultController) {
         coordinator::selectDestination)
     val csvOutput = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv"),
         coordinator::selectDestination)
+    val settingsModel: DemoViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val allowed = vault.unlocked && !vault.concealed
+    LaunchedEffect(settingsModel.destination.intValue, settingsModel.settingsDetail, coordinator.settingsRead) {
+        if (settingsModel.destination.intValue != 3 || settingsModel.settingsDetail != SettingsDetail.EXPORT_READ)
+            coordinator.leaveSettingsRead()
+    }
+    LaunchedEffect(coordinator.inputRequested, allowed) {
+        if (allowed && coordinator.inputRequested) {
+            coordinator.consumeInputRequest()
+            try { input.launch(arrayOf("application/octet-stream", "*/*")) }
+            catch (_: Exception) { coordinator.clear() }
+        }
+    }
     LaunchedEffect(coordinator.outputName, allowed) {
         if (allowed) coordinator.outputName?.let { name ->
             coordinator.consumeOutputName()
@@ -38,7 +50,7 @@ internal fun ExportFileHost(vault: VaultController) {
         if (allowed && coordinator.destination != null) coordinator.writeDestination()
     }
     if (!allowed) return
-    coordinator.source?.let { selection ->
+    coordinator.source?.takeUnless { it == ExportSource.EncryptedFile && settingsModel.settingsDetail == SettingsDetail.EXPORT_READ }?.let { selection ->
         val locale = LocalConfiguration.current.locales[0]
         ExportOptionsDialog(selection, coordinator.busy, coordinator::clear,
             onExport = { encrypted, password -> coordinator.prepare(encrypted, password, locale) },

@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import android.content.res.Configuration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -60,7 +61,7 @@ internal fun CategoryTree(model: DemoViewModel, selected: String, selectable: Li
                             .clickable(enabled = query.isBlank(), role = Role.Button) {
                                 expanded = if (row.name in expanded) expanded - row.name else expanded + row.name
                             }.semantics { contentDescription = model.categoryPath(row.name); stateDescription = expandedDescription },
-                            contentAlignment = Alignment.Center) { Text(if (open) "▾" else "▸") }
+                            contentAlignment = Alignment.Center) { Box(Modifier.then(if (open) Modifier else Modifier.rotate(-90f))) { AppDropdownChevron() } }
                     } else Box(Modifier.size(48.dp).testTag("$stateKey-leaf-${row.name}").clearAndSetSemantics { },
                         contentAlignment = Alignment.Center) { Text("•", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("$stateKey-select-${row.name}")
@@ -123,16 +124,15 @@ internal fun CategorySelectorField(model: DemoViewModel, selected: String, optio
 
 @Composable
 internal fun ReferenceCreateDialog(model: DemoViewModel, category: Boolean, initialParent: String?, stateKey: String,
-    onCreated: (String) -> Unit, onDismiss: () -> Unit) {
+    onCreated: (String) -> Unit, onDismiss: () -> Unit, embedded: Boolean = false) {
     var name by referenceMemory(model, "$stateKey-name") { "" }
     var parent by referenceMemory(model, "$stateKey-parent") { initialParent.orEmpty() }
     var error by referenceMemory(model, "$stateKey-error") { false }
     var icon by referenceMemory(model, "$stateKey-icon") { null as String? }
     var inheritIcon by referenceMemory(model, "$stateKey-inherit") { false }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn)) {
-        Surface(Modifier.padding(12.dp).widthIn(max = 500.dp).fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-            Column(Modifier.padding(20.dp).imePadding().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment), style = MaterialTheme.typography.titleLarge)
+    val formContent: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!embedded) Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment), style = MaterialTheme.typography.titleLarge)
                 PinnedLabelField(name, { name = it; error = false }, stringResource(R.string.reference_name),
                     Modifier.fillMaxWidth().testTag("reference-create-name"), maxLength = 60)
                 if (category) CategorySelectorField(model, parent, model.categories, "$stateKey-parent-selector", { parent = it },
@@ -146,7 +146,9 @@ internal fun ReferenceCreateDialog(model: DemoViewModel, category: Boolean, init
                         if (created != null) onCreated(created) else error = true
                     }, enabled = name.isNotBlank(), modifier = Modifier.testTag("reference-create-confirm")) { Text(stringResource(R.string.refs_create)) }
                 }
-            }
         }
+    }
+    if (embedded) formContent() else Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn)) {
+        Surface(Modifier.padding(12.dp).widthIn(max = 500.dp).fillMaxWidth(), shape = MaterialTheme.shapes.large) { formContent() }
     }
 }

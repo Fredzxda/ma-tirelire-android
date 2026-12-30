@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Import bancaire CSV local depuis Fonctions : compte et colonnes configurables, période, aperçu et décisions avant enregistrement. Profils et références conservés dans le coffre et les sauvegardes. Champs de saisie plus compacts en création et modification ; informations de périodicité regroupées dans le titre. Export des statistiques dans le titre et axe commun aux barres des catégories.</string>
-    <string name="release_notes_tests">Essayer un CSV fictif : colonnes, dates, montants, période incluse, doublons et associations. Vérifier la réimportation et la conservation des pointages après sauvegarde. Comparer les champs en création et modification, clavier et texte agrandi. Ouvrir les informations du titre et vérifier les barres des sous-catégories ainsi que le bouton Exporter.</string>
+    <string name="release_notes_changes">Réglages réorganisés selon les huit maquettes validées : pages cohérentes, commandes simples accessibles directement, catalogues et formulaires dans des sous-pages. Retour et Informations communs. Sauvegardes, restauration, dates de valeur et rappels conservent leurs protections et règles existantes.</string>
+    <string name="release_notes_tests">Parcourir les huit catégories et leurs sous-pages, puis revenir en arrière. Vérifier Catégories et Moyens, Devises, Chéquiers, Prévisions, calendrier et seuils. Essayer portrait, paysage, clavier et texte agrandi. Contrôler la configuration des sauvegardes et la lecture d’un export chiffré sur données fictives.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

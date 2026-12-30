@@ -175,6 +175,7 @@ class DemoViewModel : ViewModel() {
     internal var statisticsExpanded by mutableStateOf<Set<String>>(emptySet())
     internal var statisticsSelectedKey by mutableStateOf<String?>(null)
     internal var settingsSection by mutableStateOf<SettingsSection?>(null)
+    internal var settingsDetail by mutableStateOf<SettingsDetail?>(null)
     internal var accountProjectionDate by mutableStateOf<String?>(null)
         private set
     internal fun setAccountProjectionDate(value: String?) {
@@ -561,7 +562,7 @@ class DemoViewModel : ViewModel() {
         alertSettings = data.alertSettings
         statisticsPreferences = data.statisticsPreferences
         statisticsDraft = null
-        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null
+        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null; settingsDetail = null
         accountProjectionDate = data.accountProjectionDate
         templateUi = TemplateUi()
         entryTemplates.clear(); entryTemplates.addAll(data.entryTemplates)
@@ -599,7 +600,7 @@ class DemoViewModel : ViewModel() {
         csvImportState = CsvImportState()
         alertSettings = AlertSettings()
         statisticsPreferences = null; statisticsDraft = null
-        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null
+        statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null; settingsDetail = null
         accountProjectionDate = null
         templateUi = TemplateUi(); entryTemplates.clear()
         valueDateSettings = ValueDateSettings()
@@ -990,79 +991,6 @@ internal fun AccountsScreen(names: List<String>, balances: List<BigDecimal>, cle
             }
         }
         item { Text(stringResource(R.string.account_hint), color = MaterialTheme.colorScheme.secondary) }
-    }
-}
-
-@Composable
-internal fun SettingsScreen(vault: VaultController, activity: FragmentActivity) {
-    val model: DemoViewModel = viewModel()
-    var info by remember { mutableStateOf(false) }
-    var references by remember { mutableStateOf(false) }
-    var rules by remember { mutableStateOf(false) }
-    if (references) ReferenceManagementDialog(model) { model.referenceUiStates.clear(); references = false }
-    if (rules) RecurringRulesDialog(model) { rules = false }
-    if (info) AlertDialog(onDismissRequest = { info = false },
-        title = { Text(stringResource(R.string.settings)) },
-        text = { Text(listOf(R.string.security_detail, R.string.privacy_detail, R.string.language_hint)
-            .joinToString("\n\n") { activity.getString(it) }, Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = { info = false }) { Text(stringResource(android.R.string.ok)) } },
-        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
-    val section = model.settingsSection
-    if (section == null) {
-        SettingsOverview(onSelect = { model.settingsSection = it }, onInfo = { info = true })
-        return
-    }
-    androidx.activity.compose.BackHandler { model.settingsSection = null }
-    Column(Modifier.fillMaxSize()) {
-        AppScreenHeader(stringResource(section.titleRes), onBack = { model.settingsSection = null }, onInfo = { info = true })
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
-            .testTag("settings-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            when (section) {
-                SettingsSection.REFERENCES -> {
-                    AppOutlinedButton(onClick = { references = true }, enabled = !vault.busy) { Text(stringResource(R.string.refs_title)) }
-                    CurrencySettings(model)
-                    ChequebookSettings(model)
-                }
-                SettingsSection.PLANNING -> {
-                    AppOutlinedButton(onClick = { rules = true }) { Text(stringResource(R.string.repeat_manage)) }
-                    if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
-                    AnticipationSettings(model, enabled = !vault.busy)
-                    AlertsButton(model, vault)
-                }
-                SettingsSection.VALUE_DATES -> ValueDateSettingsButton(model)
-                SettingsSection.DISPLAY -> {
-                    Text(stringResource(R.string.order_title), style = MaterialTheme.typography.titleMedium)
-                    TransactionOrder.entries.forEach { order ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = model.transactionOrder == order,
-                            enabled = !vault.busy, role = androidx.compose.ui.semantics.Role.RadioButton,
-                            onValueChange = { model.setTransactionOrder(order) }), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = model.transactionOrder == order, onClick = null, enabled = !vault.busy)
-                            Text(stringResource(orderResource(order)))
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = model.showCategoryIcons,
-                        onValueChange = model::setShowCategoryIcons), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(model.showCategoryIcons, null)
-                        Text(stringResource(R.string.icons_show))
-                    }
-                }
-                SettingsSection.SECURITY, SettingsSection.BACKUPS, SettingsSection.ABOUT -> {
-                    VaultSettings(vault, activity, section)
-                    if (section == SettingsSection.BACKUPS) AppOutlinedButton(
-                        onClick = { vault.exports.open(ExportSource.EncryptedFile) }, enabled = !vault.busy,
-                        modifier = Modifier.testTag("export-read")) { Text(stringResource(R.string.export_read)) }
-                    if (section == SettingsSection.ABOUT) TextButton(onClick = vault::openReleaseNotes) {
-                        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
-                    }
-                }
-                SettingsSection.MAINTENANCE -> {
-                    InformationHeader(R.string.date_migration_title, listOf(R.string.date_migration_hint))
-                    val unresolved = model.transactions.count { OperationDates.parse(it.date) == null && OperationDates.forOrdering(it.date) == null }
-                    if (unresolved > 0) Text(stringResource(R.string.date_migration_unresolved, unresolved), color = MaterialTheme.colorScheme.error)
-                    AppOutlinedButton(onClick = vault::migrateDates, enabled = !vault.busy) { Text(stringResource(R.string.date_migration_action)) }
-                }
-            }
-        }
     }
 }
 
@@ -1492,7 +1420,7 @@ private fun TransferTargetPicker(model: DemoViewModel, draft: EntryDraft, linked
 }
 
 @Composable
-private fun repeatLabel(frequency: RepeatFrequency): String = stringResource(when (frequency) {
+internal fun repeatLabel(frequency: RepeatFrequency): String = stringResource(when (frequency) {
     RepeatFrequency.NONE -> R.string.repeat_none
     RepeatFrequency.WEEK -> R.string.repeat_week
     RepeatFrequency.TWO_WEEKS -> R.string.repeat_two_weeks
@@ -1546,32 +1474,6 @@ internal fun EntryRepeat(model: DemoViewModel, draft: EntryDraft) {
             }
         }
     }
-}
-
-@Composable
-private fun RecurringRulesDialog(model: DemoViewModel, onDismiss: () -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.repeat_manage)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.repeat_resume_hint))
-                if (model.recurrenceBlocked) Text(stringResource(R.string.repeat_blocked), color = MaterialTheme.colorScheme.error)
-                if (model.rules.isEmpty()) Text(stringResource(R.string.repeat_empty))
-                model.rules.forEach { rule ->
-                    HorizontalDivider()
-                    Text(rule.description, fontWeight = FontWeight.Bold)
-                    Text(repeatLabel(rule.frequency))
-                    Text(stringResource(R.string.repeat_next, (if (rule.active) model.nextSeriesEditableDate(rule.id) else null)?.let { OperationDates.display(it.toString(), locale) }
-                        ?: stringResource(R.string.repeat_stopped)))
-                    SeriesNextDateButton(model, rule)
-                    TextButton(onClick = { model.setSeriesActive(rule.id, !rule.active) },
-                        enabled = rule.active || rule.copy(active = true).nextDate() != null) {
-                        Text(stringResource(if (rule.active) R.string.repeat_pause else R.string.repeat_resume))
-                    }
-                }
-            }
-        }, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
-        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
 }
 
 @Composable

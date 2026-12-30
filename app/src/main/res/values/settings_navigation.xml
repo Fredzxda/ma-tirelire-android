@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_thresholds_title">Seuils par compte</string>
+    <string name="settings_catalogues">Catalogues</string>
+    <string name="settings_categories_detail">Arbre, types et visibilité</string>
+    <string name="settings_payments_detail">Restrictions par compte et sens</string>
+    <string name="settings_currencies_detail">Taux locaux</string>
+    <string name="settings_chequebooks_detail">Compte, plage et prochain numéro</string>
+</resources>

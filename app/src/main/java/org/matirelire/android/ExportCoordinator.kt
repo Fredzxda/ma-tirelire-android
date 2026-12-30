@@ -20,6 +20,8 @@ internal class ExportCoordinator(private val context: Context, private val scope
     var feedback by mutableStateOf<Int?>(null); private set
     var outputName by mutableStateOf<String?>(null); private set
     var destination by mutableStateOf<Uri?>(null); private set
+    var inputRequested by mutableStateOf(false); private set
+    var settingsRead by mutableStateOf(false); private set
     private var bytes: ByteArray? = null
     private var job: Job? = null
     private var generation = 0L
@@ -31,9 +33,20 @@ internal class ExportCoordinator(private val context: Context, private val scope
         generation++
         job?.cancel(); job = null
         source = null; busy = false; outputName = null; destination = null; feedback = null
+        inputRequested = false; settingsRead = false
         bytes?.fill(0); bytes = null
         inputPassword?.fill('\u0000'); inputPassword = null
     }
+    /** The permanent file host owns SAF, even while the gate hides the page. */
+    fun requestSettingsInput(password: String): Boolean {
+        if (busy || password.isEmpty()) return false
+        open(ExportSource.EncryptedFile)
+        if (!prepareInput(password)) return false
+        settingsRead = true; inputRequested = true
+        return true
+    }
+    fun consumeInputRequest() { inputRequested = false }
+    fun leaveSettingsRead() { if (settingsRead) clear() }
     fun consumeOutputName() { outputName = null }
     fun selectDestination(uri: Uri?) {
         if (bytes == null) {

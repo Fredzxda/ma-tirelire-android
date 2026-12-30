@@ -1,6 +1,6 @@
 # Catégories des Réglages — proposition du 30 décembre 2026
 
-**Statut : proposition à valider avant implémentation.** Les pages de Réglages sont inchangées.
+**Statut : huit maquettes validées par Frédéric dans cet échange, implémentation autorisée.** Intégrées dans 0.8.8-fix1-dev ; voir [le bilan d’implémentation et de validation](../VALIDATION-0.8.8-fix1-dev.md).
 [Ouvrir les huit maquettes interactives](reglages-categories-2026-12-30.html).
 Données et états fictifs ; aucun accès au coffre, au réseau ou au stockage navigateur.
 
@@ -50,9 +50,9 @@ restent à vérifier au moment de l’implémentation.
 
 ## Validation demandée
 
-Valider ou amender le principe « changement simple sur place ; gestion structurée
-dans une sous-page » et la présentation de chacune des huit catégories.
-La validation de ces maquettes n’ajoute pas de fonctionnalités au périmètre.
+Frédéric a validé les huit maquettes et autorisé leur implémentation. Le principe
+« changement simple sur place ; gestion structurée dans une sous-page » est retenu.
+Cette validation n’ajoute pas de nouvelles fonctionnalités au périmètre.
 
 ## Vérification de cette proposition
 

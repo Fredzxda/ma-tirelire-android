@@ -33,8 +33,9 @@ internal fun ChequebookDialog(model: DemoViewModel, close: () -> Unit) {
     Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false,securePolicy=SecureFlagPolicy.SecureOn)) {
         // The native dialog already resizes for IME. Do not subtract its height a second time.
         Surface(Modifier.fillMaxWidth().fillMaxHeight(0.94f).padding(4.dp),shape=MaterialTheme.shapes.large) {
-            BoxWithConstraints(Modifier.padding(8.dp)) {
-                val compact = maxHeight < 300.dp
+            Box(Modifier.padding(8.dp)) {
+                // IME resizing must not move focused fields between different compositions.
+                val compact = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
                 if(compact) Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.width(128.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
                         Text(stringResource(R.string.books_title),style=MaterialTheme.typography.titleMedium)
@@ -100,4 +101,10 @@ internal fun EntryChequebook(model: DemoViewModel, draft: EntryDraft) {
     }
     if(chosen!=null && Chequebooks.nextNumber(chosen,model.transactions+model.deferredForecasts)==null && draft.editingId==null)
         Text(stringResource(R.string.books_exhausted),color=MaterialTheme.colorScheme.error)
+}
+
+@Composable
+internal fun ChequebookPage(model: DemoViewModel) {
+    var form by referenceMemory(model, "chequebooks-form") { BookForm(model.activeAccountIndices().firstOrNull() ?: 0) }
+    BookFormContent(model, form, { form = it }, Modifier.fillMaxSize().imePadding().padding(16.dp))
 }

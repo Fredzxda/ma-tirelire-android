@@ -1,0 +1,15 @@
+<resources>
+    <string name="settings_protection">Protection du coffre</string>
+    <string name="settings_android_auth">Authentification Android</string>
+    <string name="settings_active">Active</string>
+    <string name="settings_short_resume">Reprise courte</string>
+    <string name="settings_resume_limit">Moins de 30 secondes</string>
+    <string name="settings_encrypted_archives">Archives chiffrées</string>
+    <string name="settings_backup_folder">Dossier de sauvegarde</string>
+    <string name="settings_configured">Configuré</string>
+    <string name="settings_not_configured">Non configuré</string>
+    <string name="settings_last_backup">Dernière sauvegarde</string>
+    <string name="settings_restore">Restauration</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_dates_to_check">Dates à vérifier</string>
+</resources>

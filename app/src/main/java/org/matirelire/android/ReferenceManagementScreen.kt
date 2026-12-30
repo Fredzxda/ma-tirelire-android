@@ -93,7 +93,7 @@ internal fun ReferenceManagementDialog(model: DemoViewModel, onDismiss: () -> Un
 
 @Composable
 private fun ReferenceEditor(model: DemoViewModel, category: Boolean, original: String,
-    onSelected: (String) -> Unit) {
+    showInformation: Boolean = true, onSelected: (String) -> Unit) {
     val stored = model.referenceOptions[(if (category) "c:" else "p:") + original] ?: ReferenceOptions()
     var name by referenceMemory(model, "editor-$category-$original-name") { original }
     var parent by referenceMemory(model, "editor-$category-$original-parent") { stored.parent.orEmpty() }
@@ -129,7 +129,7 @@ private fun ReferenceEditor(model: DemoViewModel, category: Boolean, original: S
         }) }, { kindName = it; edited() })
         ReferenceCheck(stringResource(R.string.refs_hidden), hidden) { hidden = it; edited() }
         Text(stringResource(R.string.refs_accounts), style = MaterialTheme.typography.labelLarge)
-        Text(stringResource(R.string.refs_accounts_hint), style = MaterialTheme.typography.bodySmall)
+        if (showInformation) Text(stringResource(R.string.refs_accounts_hint), style = MaterialTheme.typography.bodySmall)
         ReferenceCheck(stringResource(R.string.refs_all_accounts), accounts.isEmpty()) {
             accountIds = if (it) "" else model.accountNames.indices.joinToString(",")
             edited()
@@ -144,7 +144,7 @@ private fun ReferenceEditor(model: DemoViewModel, category: Boolean, original: S
                 edited()
             }
         }
-    } else Text(stringResource(R.string.refs_transfer_protected), style = MaterialTheme.typography.bodySmall)
+    } else if (showInformation) Text(stringResource(R.string.refs_transfer_protected), style = MaterialTheme.typography.bodySmall)
     if (error) Text(stringResource(R.string.refs_error), color = MaterialTheme.colorScheme.error)
     if (saved) Text(stringResource(R.string.refs_saved), color = MaterialTheme.colorScheme.primary)
     AppButton(onClick = {
@@ -158,7 +158,7 @@ private fun ReferenceEditor(model: DemoViewModel, category: Boolean, original: S
     }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) }
     if (!dedicatedTransfer) {
         HorizontalDivider()
-        Text(stringResource(R.string.refs_remove_hint), style = MaterialTheme.typography.bodySmall)
+        if (showInformation) Text(stringResource(R.string.refs_remove_hint), style = MaterialTheme.typography.bodySmall)
         val none = stringResource(R.string.refs_no_replacement)
         if (category) CategorySelectorField(model, replacement, model.categories.filter { it != original },
             "management-replacement-$original", { replacement = it; edited() }, stringResource(R.string.refs_replacement))
@@ -189,7 +189,7 @@ private fun ReferenceChoice(label: String, selected: String, choices: List<Pair<
         Box {
             AppOutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(selected, Modifier.weight(1f))
-                Text("▾")
+                AppDropdownChevron()
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 choices.forEach { (value, caption) ->
@@ -207,5 +207,53 @@ private fun ReferenceCheck(label: String, checked: Boolean, enabled: Boolean = t
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = checked, onCheckedChange = onChange, enabled = enabled)
         Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Full-page catalogue with independently scrollable list and properties. */
+@Composable
+internal fun ReferenceManagementPage(model: DemoViewModel, category: Boolean, onCreate: (String?) -> Unit) {
+    var selected by referenceMemory(model, "dialog-selected-$category") { "" }
+    val names = if (category) model.categories else model.payments
+    val current = selected.takeIf { it in names } ?: names.firstOrNull()
+    val picker: @Composable (Modifier) -> Unit = { modifier ->
+        if (category) CategoryTree(model, current.orEmpty(), model.categories, "management-categories", { selected = it }, modifier)
+        else Column(modifier.verticalScroll(rememberScrollState()).testTag("management-payments")) {
+            names.forEachIndexed { index, name ->
+                TextButton(onClick = { selected = name }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("management-payment-$index")) {
+                    Text(name + if (name == current) " ✓" else "")
+                }
+            }
+        }
+    }
+    val editor: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.verticalScroll(rememberScrollState()).testTag("reference-editor"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (current != null) key(category, current) {
+                ReferenceEditor(model, category, current, showInformation = false) { selected = it }
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding().padding(12.dp).testTag("settings-reference-catalog")) {
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val wide = maxWidth >= 600.dp
+        val create: @Composable () -> Unit = {
+            AppOutlinedButton(onClick = { onCreate(if (category) current else null) }, modifier = Modifier.testTag("settings-reference-create")) {
+                Text(stringResource(if (category) R.string.refs_new_category else R.string.refs_new_payment))
+            }
+        }
+        if (landscape) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.width(136.dp).fillMaxHeight().verticalScroll(rememberScrollState())) { create() }
+            picker(Modifier.weight(.44f).fillMaxHeight())
+            editor(Modifier.weight(.56f).fillMaxHeight())
+        } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            create()
+            if (wide) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                picker(Modifier.weight(1f).fillMaxHeight()); editor(Modifier.weight(1f).fillMaxHeight())
+            } else {
+                picker(Modifier.fillMaxWidth().weight(.43f))
+                HorizontalDivider()
+                editor(Modifier.fillMaxWidth().weight(.57f))
+            }
+        }
     }
 }

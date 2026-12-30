@@ -40,7 +40,7 @@ internal fun CurrencySelector(code: String, onSelect: (String) -> Unit, enabled:
             modifier = Modifier.fillMaxWidth().testTag("currency-selector")) {
             Text("$code · ${runCatching { Currency.getInstance(code).getDisplayName(locale) }.getOrDefault(code)}",
                 Modifier.weight(1f))
-            Text("▾")
+            AppDropdownChevron()
         }
     }
     val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -86,7 +86,7 @@ internal fun CurrencySelector(code: String, onSelect: (String) -> Unit, enabled:
 
 /** Quotes are user-entered, encrypted with the ledger, and never fetched from a service. */
 @Composable
-internal fun CurrencySettings(model: DemoViewModel) {
+internal fun CurrencySettings(model: DemoViewModel, showInformation: Boolean = true) {
     val locale = LocalConfiguration.current.locales[0]
     var code by referenceMemory(model, "currency-settings-code") { model.localRates.keys.firstOrNull { it != "EUR" } ?: "USD" }
     var text by referenceMemory(model, "currency-settings-rate-$code") {
@@ -96,7 +96,7 @@ internal fun CurrencySettings(model: DemoViewModel) {
     var saved by referenceMemory(model, "currency-settings-saved") { false }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            InformationHeader(R.string.currency_settings_title, listOf(R.string.currency_local_only))
+            if (showInformation) InformationHeader(R.string.currency_settings_title, listOf(R.string.currency_local_only))
             CurrencySelector(code, { code = it; failed = false; saved = false }, model = model, stateKey = "settings-currency-selector")
             if (code == "EUR") Text(stringResource(R.string.currency_eur_fixed)) else {
                 PinnedLabelField(text, { text = it; failed = false; saved = false },

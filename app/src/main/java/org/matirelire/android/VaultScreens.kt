@@ -176,7 +176,7 @@ internal fun VaultSettings(controller: VaultController, activity: FragmentActivi
 }
 
 @Composable
-private fun RestorePicker(controller: VaultController) {
+internal fun RestorePicker(controller: VaultController) {
     AppOutlinedButton(onClick = { controller.pickRestore?.invoke() }, enabled = !controller.busy) {
         Text(stringResource(if (controller.restorePending) R.string.vault_restore_change else R.string.vault_restore_pick))
     }
@@ -184,7 +184,7 @@ private fun RestorePicker(controller: VaultController) {
 }
 
 @Composable
-private fun RestoreForm(controller: VaultController, activity: FragmentActivity) {
+internal fun RestoreForm(controller: VaultController, activity: FragmentActivity) {
     var password by remember { mutableStateOf("") }
     var extraCode by remember { mutableStateOf("") }
     var codeConfirmation by remember { mutableStateOf("") }
@@ -236,7 +236,7 @@ internal fun SecretField(value: String, onValueChange: (String) -> Unit, label: 
 
 /** Input secrets are not retained while the app is in the background. */
 @Composable
-private fun ClearSecretsOnStop(clear: () -> Unit) {
+internal fun ClearSecretsOnStop(clear: () -> Unit) {
     val owner = LocalLifecycleOwner.current
     val currentClear by rememberUpdatedState(clear)
     DisposableEffect(owner) {

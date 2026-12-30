@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_thresholds_title">Account thresholds</string>
+    <string name="settings_catalogues">Catalogues</string>
+    <string name="settings_categories_detail">Tree, types and visibility</string>
+    <string name="settings_payments_detail">Restrictions by account and direction</string>
+    <string name="settings_currencies_detail">Local exchange rates</string>
+    <string name="settings_chequebooks_detail">Account, range and next number</string>
+</resources>
