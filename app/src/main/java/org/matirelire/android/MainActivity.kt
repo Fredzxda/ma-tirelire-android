@@ -213,6 +213,7 @@ class DemoViewModel : ViewModel() {
     }
     internal var operationsScrollPosition: (() -> Pair<Int, Int>)? = null
     internal var pendingOperationsScroll: Pair<Int, Int>? = null
+    internal var csvImportState by mutableStateOf(CsvImportState())
     internal val transactions = mutableStateListOf<DemoTransaction>()
     internal val destination = mutableIntStateOf(0)
     internal val account = mutableIntStateOf(0)
@@ -541,7 +542,7 @@ class DemoViewModel : ViewModel() {
     }
     internal fun cancelEntry() { templateUi = TemplateUi(); chequeProblem = false; draft = null; onChange?.invoke() }
 
-    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings, statisticsPreferences = statisticsPreferences, accountProjectionDate = accountProjectionDate)
+    internal fun exportData() = LedgerData(transactions.toList(), categories.toList(), payments.toList(), openings.toList(), draft, accountNames.toList(), transferPayment, rules.toList(), anticipation, transactionOrder, dateMigrationVersion, referenceOptions.toMap(), accountCurrencies.toList(), localRates.toMap(), archivedAccounts.toSet(), deferredForecasts = deferredForecasts.toList(), showCategoryIcons = showCategoryIcons, chequebooks = chequebooks.toList(), valueDateSettings = valueDateSettings, entryTemplates = entryTemplates.toList(), alertSettings = alertSettings, statisticsPreferences = statisticsPreferences, accountProjectionDate = accountProjectionDate, csvImportState = csvImportState)
 
     /** Apply an already persisted cleanup without resetting the current navigation. */
     internal fun applyPartyCleanup(data: LedgerData) {
@@ -556,6 +557,7 @@ class DemoViewModel : ViewModel() {
         markingMode = false; markedOnly = false; batchPlan = null
         pendingAccountAction = null
         referenceUiStates.clear()
+        csvImportState = data.csvImportState
         alertSettings = data.alertSettings
         statisticsPreferences = data.statisticsPreferences
         statisticsDraft = null
@@ -594,6 +596,7 @@ class DemoViewModel : ViewModel() {
         markingMode = false; markedOnly = false; batchPlan = null
         operationsScrollPosition = null
         pendingOperationsScroll = null
+        csvImportState = CsvImportState()
         alertSettings = AlertSettings()
         statisticsPreferences = null; statisticsDraft = null
         statisticsExpanded = emptySet(); statisticsSelectedKey = null; settingsSection = null
@@ -884,7 +887,8 @@ private fun DemoApp(vault: VaultController, activity: FragmentActivity, reminder
                             onReconcile = { model.beginReconciliation(account) },
                             onEdit = { model.editEntry(it, activity.resources.configuration.locales[0]) },
                             onNew = { model.beginEntry() },
-                            onExport = { rows -> if (!vault.busy) vault.exports.open(ExportSource.Operations(model.exportData(), rows)) })
+                            onExport = { rows -> if (!vault.busy) vault.exports.open(ExportSource.Operations(model.exportData(), rows)) },
+                            onImport = { if (!vault.busy && !model.isArchived(account)) vault.imports.open(model.exportData(), account) })
                         2 -> StatisticsScreen(model, onExport = { if (!vault.busy) vault.exports.open(it) })
                         else -> SettingsScreen(vault, activity)
                     }
@@ -1114,7 +1118,7 @@ internal fun EntryDialog(names: List<String>, model: DemoViewModel) {
                         Text(stringResource(if (draft.editingId == null) R.string.new_transaction else R.string.edit_transaction),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
                         EntryTemplateButton(model, tint = Color.White)
-                        EntryHelp(draft, linked = toDelete?.peerId != null)
+                        EntryHelp(draft, linked = toDelete?.peerId != null, recurring = toDelete?.seriesId != null)
                         if (toDelete?.peerId != null) TextButton(onClick = { detach = true },
                             colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.currency_detach)) }
                         if (draft.editingId != null) IconButton(onClick = { confirmDelete = true }) {
@@ -1507,23 +1511,7 @@ internal fun EntryRepeat(model: DemoViewModel, draft: EntryDraft) {
     val row = model.transactions.firstOrNull { it.id == draft.editingId }
     val rule = model.rules.firstOrNull { it.id == row?.seriesId }
     var expanded by remember { mutableStateOf(false) }
-    var information by remember { mutableStateOf(false) }
-    if (information) AlertDialog(onDismissRequest = { information = false },
-        title = { Text(stringResource(R.string.entry_repeat_information_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()).testTag("repeat-information-content"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (rule != null) Text(stringResource(R.string.repeat_scope_hint))
-                Text(stringResource(if (rule == null) R.string.repeat_limits_hint else R.string.repeat_remaining_hint))
-                Text(stringResource(R.string.repeat_confirm_hint))
-            }
-        }, confirmButton = { TextButton(onClick = { information = false }) { Text(stringResource(android.R.string.ok)) } },
-        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.repeat_title), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            val infoLabel = stringResource(R.string.entry_repeat_information_title)
-            IconButton(onClick = { information = true }, modifier = Modifier.testTag("repeat-information").semantics { contentDescription = infoLabel }) { Text("ⓘ") }
-        }
         Box {
             EntryCompactSelector(stringResource(R.string.repeat_title), repeatLabel(draft.repeatFrequency),
                 { expanded = true }, Modifier.fillMaxWidth().testTag("entry-frequency"))

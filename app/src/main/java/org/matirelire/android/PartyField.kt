@@ -33,7 +33,7 @@ internal fun EntryParty(model: DemoViewModel, draft: EntryDraft, modifier: Modif
 }
 
 @Composable
-internal fun EntryHelp(draft: EntryDraft, linked: Boolean) {
+internal fun EntryHelp(draft: EntryDraft, linked: Boolean, recurring: Boolean = false) {
     var open by remember { mutableStateOf(false) }
     val informationLabel = stringResource(R.string.entry_information_title)
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("entry-information").semantics { contentDescription = informationLabel }) {
@@ -43,6 +43,9 @@ internal fun EntryHelp(draft: EntryDraft, linked: Boolean) {
     if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.entry_information_title)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()).testTag("entry-information-content"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.entry_party_information))
+            if (recurring) Text(stringResource(R.string.repeat_scope_hint))
+            Text(stringResource(if (recurring) R.string.repeat_remaining_hint else R.string.repeat_limits_hint))
+            Text(stringResource(R.string.repeat_confirm_hint))
             if (draft.transferTarget != null) Text(stringResource(if (linked) R.string.transfer_edit_hint else R.string.transfer_conversion_hint))
         } }, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.ok)) } },
         properties = androidx.compose.ui.window.DialogProperties(securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn))

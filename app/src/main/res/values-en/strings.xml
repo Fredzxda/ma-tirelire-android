@@ -76,8 +76,8 @@
     <string name="release_notes_title">What is new · %1$s</string>
     <string name="release_notes_test_title">Things to check</string>
     <string name="release_notes_understood">Got it</string>
-    <string name="release_notes_changes">Centered entry cards and consistent controls. Statistics: shorter totals and a net donut using absolute magnitudes with signed amounts. Forms: Payment below Amount, Other account alongside when needed, Description beside Party. The latest recorded payment is suggested for new entries; templates and macros now use a title bar icon. Export labels clarified.</string>
-    <string name="release_notes_tests">Check card centering and separate amount/clearing actions. Compare selector heights. Try the Net donut with positive and negative groups. Create and edit an entry: full payment name, template icon and matching layout in portrait and landscape with keyboard and enlarged text.</string>
+    <string name="release_notes_changes">Local bank CSV import from Functions: account and column mapping, period, preview and explicit decisions before saving. Profiles and import references are kept in the vault and backups. More compact fields for new and existing entries; recurrence information grouped in the title bar. Statistics export moved to the title bar and category bars share the same origin.</string>
+    <string name="release_notes_tests">Try a synthetic CSV: columns, dates, amounts, inclusive period, duplicates and associations. Check reimporting and preserved clearing states after backup. Compare fields in new and edited entries with keyboard and enlarged text. Open title bar information and check subcategory bars and the Export button.</string>
     <string name="reminder_notification_title">Reminders for this notification</string>
     <string name="reminder_unavailable">The reminders for this notification are no longer available or have already been handled.</string>
     <string name="reminder_deleted">This reminder was deleted or is no longer available.</string>

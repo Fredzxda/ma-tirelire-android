@@ -76,8 +76,8 @@
     <string name="release_notes_title">Nouveautés · %1$s</string>
     <string name="release_notes_test_title">Points à vérifier</string>
     <string name="release_notes_understood">Compris</string>
-    <string name="release_notes_changes">Cartes des opérations recentrées et contrôles harmonisés. Statistiques : totaux plus compacts et camembert du net en valeurs absolues avec montants signés. Fiches : Moyen sous Montant, Autre compte à droite si nécessaire, Description et Tiers côte à côte. Dernier moyen enregistré proposé en création ; modèles et macros accessibles par une icône dans le titre. Libellés des exports précisés.</string>
-    <string name="release_notes_tests">Vérifier le centrage des cartes et les clics montant/pointage. Comparer les hauteurs des sélecteurs. Essayer le camembert Net avec des groupes positifs et négatifs. Créer puis modifier une opération : moyen complet, icône des modèles et disposition identique, en portrait et paysage avec clavier et texte agrandi.</string>
+    <string name="release_notes_changes">Import bancaire CSV local depuis Fonctions : compte et colonnes configurables, période, aperçu et décisions avant enregistrement. Profils et références conservés dans le coffre et les sauvegardes. Champs de saisie plus compacts en création et modification ; informations de périodicité regroupées dans le titre. Export des statistiques dans le titre et axe commun aux barres des catégories.</string>
+    <string name="release_notes_tests">Essayer un CSV fictif : colonnes, dates, montants, période incluse, doublons et associations. Vérifier la réimportation et la conservation des pointages après sauvegarde. Comparer les champs en création et modification, clavier et texte agrandi. Ouvrir les informations du titre et vérifier les barres des sous-catégories ainsi que le bouton Exporter.</string>
     <string name="reminder_notification_title">Rappels de cette notification</string>
     <string name="reminder_unavailable">Les rappels de cette notification ne sont plus disponibles ou ont déjà été traités.</string>
     <string name="reminder_deleted">Ce rappel a été supprimé ou n’est plus disponible.</string>

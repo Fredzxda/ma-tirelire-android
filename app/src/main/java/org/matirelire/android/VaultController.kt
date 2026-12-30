@@ -41,6 +41,8 @@ import javax.crypto.SecretKey
 class VaultController(application: Application) : AndroidViewModel(application) {
     private val app = application
     internal val exports = ExportCoordinator(application, viewModelScope)
+    internal val imports = CsvImportCoordinator(application, viewModelScope)
+    internal fun importData(): LedgerData = ledger.exportData()
     private val store = VaultStore(app)
     private lateinit var ledger: DemoViewModel
     private var alertJob: Job? = null
@@ -256,6 +258,7 @@ class VaultController(application: Application) : AndroidViewModel(application) 
         authenticating = false
         pendingInner?.fill(0); pendingInner = null
         exports.clear()
+        imports.clear()
         if (::ledger.isInitialized) { ledger.onChange = null; ledger.clearSensitive() }
         store.close()
         backupConfigured = false
@@ -524,6 +527,39 @@ class VaultController(application: Application) : AndroidViewModel(application) 
                 refreshConfig()
                 result(R.string.vault_configure_success)
             } finally { chars.fill('\u0000') }
+        }
+    }
+
+    internal fun commitCsvImport(plan: CsvImportPlan, decisions: Map<Int, CsvImportDecision>) {
+        if (!unlocked || concealed || busy || !imports.active || imports.plan !== plan) return
+        val token = imports.sessionToken
+        if (!imports.beginCommit()) return
+        work {
+            try {
+                require(ledger.exportData() == plan.before)
+                val configuration = config()
+                val archive = withContext(Dispatchers.IO) { readArchive(Uri.parse(configuration.getString("lastArchiveUri"))) }
+                val verified = try {
+                    BackupCheckpoint.matches(plan.before, configuration.getString("lastSnapshotHash"), archive,
+                        configuration.getString("lastArchiveHash"))
+                } finally { archive.fill(0) }
+                if (!verified) { message(R.string.date_migration_backup_required); return@work }
+                require(unlocked && !concealed && imports.active && imports.sessionToken == token && imports.plan === plan &&
+                    imports.profile == plan.profile && imports.account == plan.account && imports.start == plan.start && imports.end == plan.end &&
+                    ledger.exportData() == plan.before)
+                val imported = CsvImport.apply(plan, ledger.exportData(), decisions)
+                val encoded = SnapshotCodec.encode(imported.data)
+                try { store.put("ledger", encoded) } finally { encoded.fill(0) }
+                val selected = ledger.account.intValue
+                val destination = ledger.destination.intValue
+                ledger.restoreData(imported.data)
+                ledger.account.intValue = selected
+                ledger.destination.intValue = destination
+                imports.completed(imported)
+                refreshAlerts()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { if (imports.sessionToken == token) imports.failure() }
+            finally { imports.endCommit(token) }
         }
     }
 

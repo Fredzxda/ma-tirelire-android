@@ -71,6 +71,50 @@ class StatisticsDeviceTest {
             bar.getPixel(bar.width * 5 / 8, bar.height / 2))
     }
 
+    @Test fun nestedBarsShareOriginAndExportStaysInHeaderAfterScroll() {
+        val today = LocalDate.now().toString()
+        val model = DemoViewModel().apply {
+            restoreData(LedgerData(
+                transactions = listOf(DemoTransaction(1, 0, "Synthetic", BigDecimal("-12.00"), "Leaf", "Card", today)),
+                categories = listOf("Root", "Branch", "Leaf"), payments = listOf("Card"),
+                openings = listOf(BigDecimal.ZERO), draft = null, accountNames = listOf("Synthetic"),
+                referenceOptions = mapOf(
+                    ReferenceCatalog.key(true, "Branch") to ReferenceOptions(parent = "Root"),
+                    ReferenceCatalog.key(true, "Leaf") to ReferenceOptions(parent = "Branch"))))
+            openStatistics()
+            statisticsDraft = statisticsDraft!!.copy(view = StatisticsView.BARS)
+            statisticsExpanded = setOf("category:Root", "category:Branch")
+        }
+        var exported: ExportSource.Report? = null
+        ui.setContent { AppTheme { StatisticsScreen(model) { exported = it } } }
+        ui.waitUntil(10_000) {
+            runCatching { ui.onNodeWithTag("statistics-scroll").performScrollToNode(hasTestTag("statistics-bar-0")) }.isSuccess
+        }
+        val bars = (0..2).map { index ->
+            ui.onNodeWithTag("statistics-scroll").performScrollToNode(hasTestTag("statistics-bar-$index"))
+            ui.onNodeWithTag("statistics-bar-$index").fetchSemanticsNode().boundsInRoot
+        }
+        bars.drop(1).forEach {
+            assertEquals("All hierarchy levels have the same bar origin", bars.first().left, it.left, 1f)
+            assertEquals("All hierarchy levels have the same bar width", bars.first().width, it.width, 1f)
+        }
+        ui.onNodeWithTag("statistics-scroll").performScrollToNode(hasTestTag("statistics-result-0"))
+        val rootLabel = ui.onNodeWithText("Root").fetchSemanticsNode().boundsInRoot
+        ui.onNodeWithTag("statistics-scroll").performScrollToNode(hasTestTag("statistics-result-1"))
+        val branchLabel = ui.onNodeWithText("Branch").fetchSemanticsNode().boundsInRoot
+        assertTrue("Child labels retain indentation", branchLabel.left > rootLabel.left)
+        ui.onNodeWithTag("statistics-scroll").performScrollToNode(hasTestTag("statistics-bar-2"))
+        ui.onNodeWithTag("statistics-export").assertIsDisplayed().assertIsEnabled()
+            .assert(hasContentDescription(ui.activity.getString(R.string.statistics_export_title)))
+            .performClick()
+        ui.runOnIdle {
+            assertNotNull(exported)
+            assertEquals(model.exportData(), exported!!.data)
+            assertEquals(model.statisticsDraft, exported!!.preferences)
+            assertEquals(BigDecimal("12.00"), exported!!.result.expense)
+        }
+    }
+
     private fun exercise(landscape: Boolean) {
         val expected = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
         ui.runOnUiThread {

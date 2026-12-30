@@ -109,6 +109,8 @@ internal fun DemoViewModel.deleteAccount(index: Int): Boolean {
             val selectedAccounts = preferences.accounts.filter { it != index }.map(::shifted).toSet()
             preferences.copy(accounts = selectedAccounts).takeIf { selectedAccounts.isNotEmpty() }
         },
+        csvImportState = data.csvImportState.copy(receipts = data.csvImportState.receipts
+            .filter { it.account != index }.map { it.copy(account = shifted(it.account)) }),
         accountNames = data.accountNames.filterIndexed { i, _ -> i != index },
         accountCurrencies = data.accountCurrencies.filterIndexed { i, _ -> i != index },
         alertSettings = data.alertSettings.copy(thresholds = data.alertSettings.thresholds.filterKeys { it != index }.mapKeys { shifted(it.key) }),

@@ -18,6 +18,17 @@ class BackupCheckpointTest {
         assertFalse(BackupCheckpoint.matches(before.copy(transactionOrder = TransactionOrder.NEWEST),snapshotHash,archive,archiveHash))
         assertFalse(BackupCheckpoint.matches(before.copy(transactions = before.transactions.map { it.copy(amount = BigDecimal("2.00")) }),snapshotHash,archive,archiveHash))
     }
+    @Test fun importProfilesAndReceiptsRequireANewVerifiedSnapshot() {
+        val before = data()
+        val archive = byteArrayOf(1, 2, 3, 4)
+        val snapshotHash = BackupCheckpoint.snapshotHash(before)
+        val archiveHash = BackupCheckpoint.hash(archive)
+        val imported = before.copy(csvImportState = CsvImportState(
+            profiles = listOf(CsvImportProfile(name = "Synthetic")),
+            receipts = listOf(CsvImportReceipt(0, "Synthetic", "a".repeat(64), 1))))
+        assertFalse(BackupCheckpoint.matches(imported, snapshotHash, archive, archiveHash))
+        assertTrue(BackupCheckpoint.matches(imported, BackupCheckpoint.snapshotHash(imported), archive, archiveHash))
+    }
     @Test fun alteredArchiveAndMissingCheckpointAreRejected() {
         val before = data()
         val archive = byteArrayOf(1,2,3,4)

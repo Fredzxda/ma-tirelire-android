@@ -41,6 +41,7 @@ fun VaultGate(controller: VaultController, activity: FragmentActivity, content: 
         }
     }
     ExportFileHost(controller)
+    CsvImportFileHost(controller)
     // Keep registrations alive even when onStop locks and disposes the settings.
     val directoryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) controller.selectDirectory(uri)

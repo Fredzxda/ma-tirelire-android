@@ -92,7 +92,8 @@ internal fun AppSectionIcon(section: SettingsSection, modifier: Modifier = Modif
 
 @Composable
 internal fun AppScreenHeader(title: String, modifier: Modifier = Modifier,
-    onInfo: (() -> Unit)? = null, onBack: (() -> Unit)? = null, onAdd: (() -> Unit)? = null) {
+    onInfo: (() -> Unit)? = null, onBack: (() -> Unit)? = null, onAdd: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}) {
     Surface(modifier.fillMaxWidth(), color = AppPalette.Teal, contentColor = Color.White) {
         Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -101,6 +102,7 @@ internal fun AppScreenHeader(title: String, modifier: Modifier = Modifier,
             }
             Text(title, Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 10.dp),
                 style = MaterialTheme.typography.titleLarge)
+            actions()
             if (onInfo != null) IconButton(onClick = onInfo) {
                 Icon(painterResource(R.drawable.ic_ui_info), stringResource(R.string.balance_info))
             }

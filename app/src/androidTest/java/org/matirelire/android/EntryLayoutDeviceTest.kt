@@ -46,6 +46,8 @@ class EntryLayoutDeviceTest {
         } } }
         val amount = ui.onNodeWithTag("entry-amount").fetchSemanticsNode().boundsInRoot
         val currency = ui.onNodeWithTag("currency-selector").fetchSemanticsNode().boundsInRoot
+        val density = ui.activity.resources.displayMetrics.density
+        assertEquals("Compact fields keep 56 dp at normal text scale", 56f * density, amount.height, 4f)
         assertTrue(amount.left < currency.left)
         assertTrue(amount.width > currency.width)
         assertTrue(kotlin.math.abs(amount.top - currency.top) < 4)
@@ -107,14 +109,31 @@ class EntryLayoutDeviceTest {
         }
         assertEquals(payment.height, ui.onNodeWithTag("entry-payment").fetchSemanticsNode().boundsInRoot.height, 4f)
     }
-    @Test fun recurrenceHintsOnlyAppearInInformationPopup() {
+    @Test fun recurrenceHintsOnlyAppearInInformationPopup() = recurrenceHelp(false)
+    @Test fun recurringOccurrenceHelpLivesInTitleInformation() = recurrenceHelp(true)
+    private fun recurrenceHelp(editingOccurrence: Boolean) {
         val m = model()
+        if (editingOccurrence) {
+            // The occurrence is synthetic; this test exercises help, never saves it.
+            m.transactions[0] = m.transactions[0].copy(seriesId = "synthetic-series", occurrence = 1)
+        } else {
+            m.cancelEntry()
+            m.beginEntry()
+            m.updateDraft(m.draft!!.copy(repeatFrequency = RepeatFrequency.MONTH))
+        }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        ui.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { EntryRepeat(m, m.draft!!) } } }
-        ui.onNodeWithText(context.getString(R.string.repeat_limits_hint)).assertDoesNotExist()
-        ui.onNodeWithTag("repeat-information").performClick()
-        ui.onNodeWithText(context.getString(R.string.repeat_limits_hint)).assertExists()
-        ui.onNodeWithTag("repeat-information-content").assertExists()
+        ui.setContent { AppTheme { EntryDialog(m.accountNames, m) } }
+        ui.onNodeWithTag("repeat-information").assertDoesNotExist()
+        val hint = if (editingOccurrence) R.string.repeat_remaining_hint else R.string.repeat_limits_hint
+        ui.onNodeWithText(context.getString(hint)).assertDoesNotExist()
+        ui.onNodeWithText(context.getString(R.string.repeat_confirm_hint)).assertDoesNotExist()
+        ui.onNodeWithTag("entry-information").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("entry-information-content").assertExists()
+        ui.onNodeWithText(context.getString(hint)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(context.getString(R.string.repeat_confirm_hint)).performScrollTo().assertIsDisplayed()
+        if (editingOccurrence) {
+            ui.onNodeWithText(context.getString(R.string.repeat_scope_hint)).performScrollTo().assertIsDisplayed()
+        }
     }
     @Test fun creatingExistingPaymentSelectsItWithoutDuplicate() {
         val m = model()

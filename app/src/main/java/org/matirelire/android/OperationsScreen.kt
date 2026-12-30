@@ -58,7 +58,8 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
     clearedBalance: BigDecimal, transactions: List<DemoTransaction>, onAccount: (Int) -> Unit,
     onToggle: (Long) -> Unit, onReconcile: () -> Unit, onEdit: (Long) -> Unit,
     onNew: () -> Unit, model: DemoViewModel = viewModel(),
-    onExport: ((List<DemoTransaction>) -> Unit)? = null) {
+    onExport: ((List<DemoTransaction>) -> Unit)? = null,
+    onImport: (() -> Unit)? = null) {
     var showUpcoming by rememberSaveable { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -254,6 +255,8 @@ internal fun TransactionsScreen(names: List<String>, account: Int, balance: BigD
                                     label = { Text(stringResource(R.string.period_undated, undated)) })
                             }
                             OperationsMenu.FUNCTIONS -> {
+                            if (onImport != null) AppOutlinedButton(onClick = { closeMenu(); onImport() },
+                                modifier = Modifier.testTag("operations-import")) { Text(stringResource(R.string.import_title)) }
                                 if (onExport != null) AppOutlinedButton(shape = AppControlShape,
                                     colors = ButtonDefaults.outlinedButtonColors(containerColor = AppPalette.Ivory, contentColor = AppPalette.Ink),
                                     onClick = { closeMenu(); onExport(visible.toList()) }, enabled = visible.isNotEmpty(),

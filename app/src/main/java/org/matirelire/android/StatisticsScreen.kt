@@ -82,7 +82,14 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn))
     if (filters || accounts) StatisticsFilters(model, accountsOnly = accounts) { filters = false; accounts = false }
     Column(Modifier.fillMaxSize()) {
-        AppScreenHeader(stringResource(R.string.visual_statistics_nav), onInfo = { information = true })
+        AppScreenHeader(stringResource(R.string.visual_statistics_nav), onInfo = { information = true }, actions = {
+            if (onExport != null) IconButton(onClick = {
+                calculated?.takeIf { it.issue == null }?.let { onExport(ExportSource.Report(data, it, p)) }
+            }, enabled = valid && calculated != null && calculated.issue == null,
+                modifier = Modifier.testTag("statistics-export")) {
+                Icon(painterResource(R.drawable.ic_ui_export), stringResource(R.string.statistics_export_title))
+            }
+        })
         LazyColumn(Modifier.fillMaxSize().testTag("statistics-scroll"), contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)) {
             item {
@@ -105,12 +112,6 @@ internal fun StatisticsScreen(model: DemoViewModel, onExport: ((ExportSource.Rep
                     AppRectangle(stringResource(R.string.statistics_filters),
                         Modifier.weight(1f).testTag("statistics-filters"), leadingIcon = R.drawable.ic_ui_sliders) { filters = true }
                 }
-            }
-            if (onExport != null) item {
-                AppOutlinedButton(onClick = {
-                    calculated?.takeIf { it.issue == null }?.let { onExport(ExportSource.Report(data, it, p)) }
-                }, enabled = valid && calculated != null && calculated.issue == null,
-                    modifier = Modifier.fillMaxWidth().testTag("statistics-export")) { Text(stringResource(R.string.statistics_export_title)) }
             }
             if (!valid || calculated?.issue != null) item {
                 Text(stringResource(when {
@@ -179,15 +180,15 @@ private fun StatisticsResultRow(row: StatisticsDisplayRow, index: Int, model: De
     p: StatisticsPreferences, view: StatisticsView, maximum: java.math.BigDecimal, currency: String,
     separator: Boolean, total: java.math.BigDecimal) {
     val expanded = row.key in model.statisticsExpanded
-    Column(Modifier.fillMaxWidth().testTag("statistics-result-$index").padding(start = (row.depth * 12).dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    Column(Modifier.fillMaxWidth().testTag("statistics-result-$index")) {
+        Row(Modifier.fillMaxWidth().padding(start = (row.depth * 12).dp).heightIn(min = 48.dp)
             .background(if (expanded || row.key == model.statisticsSelectedKey) AppPalette.Sage else Color.Transparent,
                 RoundedCornerShape(4.dp)), verticalAlignment = Alignment.CenterVertically) {
             if (row.expandable) IconButton(onClick = {
                 model.statisticsExpanded = if (expanded) model.statisticsExpanded - row.key else model.statisticsExpanded + row.key
             }, modifier = Modifier.size(48.dp).testTag("statistics-expand-$index")) {
                 Box(Modifier.then(if (expanded) Modifier else Modifier.rotate(-90f))) { AppDropdownChevron() }
-            } else Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Text("·") }
+            } else Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) { Text("·") }
             Text(if (row.isDirect) stringResource(R.string.statistics_direct)
                 else row.label.ifEmpty { stringResource(R.string.statistics_no_party) },
                 style = MaterialTheme.typography.bodyMedium,
@@ -199,7 +200,9 @@ private fun StatisticsResultRow(row: StatisticsDisplayRow, index: Int, model: De
             if (p.metric != StatisticsMetric.NET) Text(statisticsPercent(row.metricValue(p.metric), total),
                 modifier = Modifier.padding(end = 4.dp).testTag("statistics-percent-$index"), style = MaterialTheme.typography.bodyMedium)
         }
-        if (view == StatisticsView.BARS) StatisticsDivergingBar(row.barValue(p.metric), maximum)
+        if (view == StatisticsView.BARS) Box(Modifier.fillMaxWidth().testTag("statistics-bar-$index")) {
+            StatisticsDivergingBar(row.barValue(p.metric), maximum)
+        }
         if (view == StatisticsView.TABLE) {
             Text(stringResource(R.string.statistics_income, money(row.income, currency)), Modifier.padding(8.dp))
             Text(stringResource(R.string.statistics_expense, money(row.expense, currency)), Modifier.padding(8.dp))

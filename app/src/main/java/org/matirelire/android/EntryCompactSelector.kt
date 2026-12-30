@@ -14,7 +14,7 @@ internal fun EntryCompactSelector(label: String, value: String, onClick: () -> U
     modifier: Modifier = Modifier, enabled: Boolean = true,
     singleLine: Boolean = false, showChevron: Boolean = true) {
     val prompt = stringResource(R.string.choose_reference)
-    Box(modifier.heightIn(min = 56.dp).semantics(mergeDescendants = true) {}) {
+    Box(modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {}) {
         PinnedLabelField(value, {}, label, Modifier.fillMaxWidth().clearAndSetSemantics {},
             readOnly = true, placeholder = prompt, singleLine = singleLine,
             trailingIcon = if (showChevron) ({ AppDropdownChevron() }) else null)

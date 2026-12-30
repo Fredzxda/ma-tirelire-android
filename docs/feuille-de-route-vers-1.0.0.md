@@ -25,6 +25,8 @@ contrôles, ajoute le camembert Net et réorganise création/modification avec l
 dernier moyen proposé et une icône des modèles. Voir les [décisions](corrections-0.8.7-fix1.md)
 et la [validation](VALIDATION-0.8.7-fix1-dev.md). Le prochain lot reste 0.8.8-dev.
 
+Le 30 décembre, 0.8.8-dev intègre l’import bancaire CSV local, l’aperçu et le rapprochement avant validation, avec corrections des champs de saisie et des statistiques. Validation locale : compilation, lint et 63 tests JVM ; 14 tests synthétiques ASUS réussis, version installée et relancée. Le parcours réel du fournisseur de documents et la restauration restent à vérifier. Les catégories internes des Réglages sont proposées en maquettes uniquement, avant validation de Frédéric. Voir le [périmètre du lot](import-csv-0.8.8.md) et la [validation et ses limites](VALIDATION-0.8.8-dev.md). Prochain lot fonctionnel : OFX/QIF en 0.8.9-dev.
+
 ## Déjà disponible
 
 - Coffre local chiffré, authentification Android automatique, code supplémentaire

@@ -23,6 +23,20 @@ class AccountLifecycleTest {
             repeatFrequency = RepeatFrequency.MONTH, repeatCount = "3"))
         assertTrue(m.saveEntry(Locale.US, "unused", today = today))
     }
+    @Test fun deletionRemapsImportReceiptsAndKeepsSurvivingProfiles() {
+        val m = model()
+        addUsd(m)
+        val profile = CsvImportProfile(name = "Synthetic")
+        m.csvImportState = CsvImportState(listOf(profile), listOf(
+            CsvImportReceipt(0, "Synthetic", "a".repeat(64), 1),
+            CsvImportReceipt(1, "Synthetic", "b".repeat(64), null),
+            CsvImportReceipt(2, "Synthetic", "c".repeat(64), null)))
+        assertTrue(m.deleteAccount(1))
+        assertEquals(listOf(0, 1), m.csvImportState.receipts.map { it.account })
+        assertEquals(listOf("a".repeat(64), "c".repeat(64)), m.csvImportState.receipts.map { it.key })
+        assertEquals(listOf(profile), m.csvImportState.profiles)
+        assertEquals(m.exportData(), SnapshotCodec.decode(SnapshotCodec.encode(m.exportData())))
+    }
     @Test fun requestCancelAndStaleIdentityNeverChangeLedger() {
         val m = model(); val before = m.exportData(); var writes = 0; m.onChange = { writes++ }
         m.requestAccountAction(0, AccountActionKind.ARCHIVE)
